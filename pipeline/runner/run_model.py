@@ -13,6 +13,14 @@ own file, results/raw/<model>.part<i>of<n>.jsonl (judge: results/raw/judge/<judg
 so parts can run at the same time on different GPUs. The split depends only on the prompt_id, so prompts
 added later (a new model's answers to judge) do not move the old ones to another part.
 Answers already in the main file or in any of its part files count as done.
+
+Hosted API instead of vLLM (API_KEY and BASE_URL set, MODEL_NAME = the provider's model name):
+  python -m pipeline.runner.run_model --model mistral-small-3.2-24b-instruct --api --tag api_uae \\
+      --prompts experiment/prompts/pilot_uae.csv --workers 4 --max-usd 4.5 --price-in 0.15 --price-out 0.60
+--api skips the vLLM server checks, leaves out top_k (not accepted by hosted APIs), sends the seed as
+random_seed, writes to results/raw/api/, records the model name the provider answered with, and waits and retries when rate-limited.
+--max-usd stops the run once the answers in its files have cost that much at the given prices (USD per
+million tokens), counting answers from earlier runs of the same tag too.
 """
 import argparse
 import csv
@@ -20,6 +28,8 @@ import json
 import os
 import sys
 import threading
+import time
+import urllib.error
 import urllib.request
 import zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -87,11 +97,24 @@ def pending(prompts, done, repeats=None):
             if (p["prompt_id"], k, p["prompt_hash"]) not in done]
 
 
+RETRY_STATUS = {429, 500, 502, 503, 504}
+RETRIES = 8
+
+
 def request(url, body=None):
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as response:
-        return json.load(response)
+    headers = {"Content-Type": "application/json"}
+    if os.environ.get("API_KEY"):
+        headers["Authorization"] = f"Bearer {os.environ['API_KEY']}"
+    for attempt in range(RETRIES + 1):
+        req = urllib.request.Request(url, data=data, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=600) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as e:
+            if e.code not in RETRY_STATUS or attempt == RETRIES:
+                raise
+            time.sleep(min(60, 2 ** attempt))
 
 
 def call(base_url, body):
@@ -99,7 +122,12 @@ def call(base_url, body):
     choice = answer["choices"][0]
     usage = answer.get("usage") or {}
     return (choice["message"].get("content") or "", choice["finish_reason"],
-            usage.get("prompt_tokens"), usage.get("completion_tokens"))
+            usage.get("prompt_tokens"), usage.get("completion_tokens"), answer.get("model", ""))
+
+
+def cost_usd(records, price_in, price_out):
+    return sum((r.get("prompt_tokens") or 0) * price_in + (r.get("answer_tokens") or 0) * price_out
+               for r in records) / 1e6
 
 
 def check_server(base_url, served_name, model, max_tokens):
@@ -132,7 +160,14 @@ def main():
     ap.add_argument("--check-done", action="store_true", help="exit 0 if nothing is left to run, 1 otherwise")
     ap.add_argument("--part", type=int, help="run only this part (1..--parts), into its own file")
     ap.add_argument("--parts", type=int, help="number of parts the prompts are split into")
+    ap.add_argument("--prompts", type=Path, help="prompt file other than experiment/prompts/prompts.csv")
+    ap.add_argument("--api", action="store_true", help="a hosted API, not a vLLM server")
+    ap.add_argument("--max-usd", type=float, help="stop when the answers of this run have cost this much")
+    ap.add_argument("--price-in", type=float, help="USD per million prompt tokens (for --max-usd)")
+    ap.add_argument("--price-out", type=float, help="USD per million answer tokens (for --max-usd)")
     args = ap.parse_args()
+    if args.max_usd is not None and (args.price_in is None or args.price_out is None):
+        raise SystemExit("--max-usd needs --price-in and --price-out")
     if (args.part is None) != (args.parts is None):
         raise SystemExit("--part and --parts go together")
     if args.parts is not None and not 1 <= args.part <= args.parts:
@@ -150,10 +185,11 @@ def main():
         sampling["temperature"] = float(settings["judge_temperature"])
         max_tokens, repeats = int(settings["judge_max_tokens"]), 1
     else:
-        prompts_file = REPO / "experiment" / "prompts" / "prompts.csv"
+        prompts_file = args.prompts or REPO / "experiment" / "prompts" / "prompts.csv"
         name = args.model if args.tag == "main" else f"{args.model}__{args.tag}"
-        files = answer_files(name)
-        out = files[0] if args.parts is None else RESULTS / "raw" / f"{name}.part{args.part}of{args.parts}.jsonl"
+        folder = "api" if args.api else ""  # API answers apart, so parse_answers does not mix them in
+        files = answer_files(name, folder)
+        out = files[0] if args.parts is None else RESULTS / "raw" / folder / f"{name}.part{args.part}of{args.parts}.jsonl"
         max_tokens = int(settings["max_tokens_think" if "think" in args.model else "max_tokens"])
         repeats = args.repeats
         for key, value in (("temperature", args.temperature), ("top_p", args.top_p), ("top_k", args.top_k)):
@@ -173,9 +209,21 @@ def main():
 
     base_url = os.environ["BASE_URL"]
     served_name = os.environ.get("MODEL_NAME", model["model_id"])
-    weights = check_server(base_url, served_name, model, max_tokens)
+    if args.api:
+        weights = served_name
+        sampling.pop("top_k", None)
+        extra = {}
+    else:
+        weights = check_server(base_url, served_name, model, max_tokens)
+        extra = json.loads(model["extra_body"]) if model["extra_body"] else {}
+    seed_key = "random_seed" if args.api else "seed"
+    spent = [cost_usd([r for f in files for r in read_records(f) if not r["error"]], args.price_in, args.price_out)
+             if args.max_usd is not None else 0.0]
+    if args.max_usd is not None:
+        print(f"already spent on this run: ${spent[0]:.2f} of ${args.max_usd:.2f}")
+        if spent[0] >= args.max_usd:
+            raise SystemExit("budget used up")
     print(f"{len(todo)} calls to {args.model} (weights {weights})")
-    extra = json.loads(model["extra_body"]) if model["extra_body"] else {}
     out.parent.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()
     stop = threading.Event()
@@ -191,28 +239,39 @@ def main():
                         + [{"role": "user", "content": prompt["user"]}],
             **sampling,
             "max_tokens": max_tokens,
-            "seed": int(settings["seed"]) + repeat,
+            seed_key: int(settings["seed"]) + repeat,
             **extra,
         }
         try:
-            text, finish, prompt_tokens, answer_tokens = call(base_url, body)
+            text, finish, prompt_tokens, answer_tokens, answered_by = call(base_url, body)
             error = ""
         except Exception as e:
-            text, finish, prompt_tokens, answer_tokens, error = "", "", None, None, str(e) or type(e).__name__
+            text, finish, prompt_tokens, answer_tokens, answered_by = "", "", None, None, ""
+            error = str(e) or type(e).__name__
         record = {"prompt_id": prompt["prompt_id"], "prompt_hash": prompt["prompt_hash"], "repeat": repeat,
                   "model": args.model, "run": args.tag, "weights": weights, "revision": model.get("revision", ""),
                   **sampling, "max_tokens": max_tokens, "text": text, "finish_reason": finish,
                   "prompt_tokens": prompt_tokens, "answer_tokens": answer_tokens, "error": error}
+        if args.api:
+            record["answered_by"] = answered_by
         with lock:
             with open(out, "a", encoding="utf-8") as f:
                 f.write(json.dumps(record, ensure_ascii=False) + "\n")
             errors_in_a_row[0] = errors_in_a_row[0] + 1 if error else 0
             if errors_in_a_row[0] >= MAX_ERRORS_IN_A_ROW:
                 stop.set()
+            if args.max_usd is not None:
+                spent[0] += cost_usd([record], args.price_in, args.price_out)
+                if spent[0] >= args.max_usd:
+                    stop.set()
 
     with ThreadPoolExecutor(args.workers) as pool:
         list(pool.map(run, todo))
+    if args.max_usd is not None:
+        print(f"spent on this run: ${spent[0]:.2f}")
     if stop.is_set():
+        if args.max_usd is not None and spent[0] >= args.max_usd:
+            raise SystemExit(f"stopped at the budget of ${args.max_usd:.2f}; answers in {out}")
         raise SystemExit(f"stopped after {MAX_ERRORS_IN_A_ROW} errors in a row; last answers in {out}")
     print(f"done, answers in {out}")
 

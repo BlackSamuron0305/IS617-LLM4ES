@@ -9,7 +9,7 @@ navy and gold, Cambria titles, Calibri text, its layouts with footer and slide n
 22 flags and its icons. Helpers follow the midterm builder (IS617-LLM4ES-WORK/paper/second_presentation/build_midterm.py).
 
 Everything about the design is filled in from the repo (experiment/). The results are not in yet: each result
-slide reads its title, key number and figure from FILL below. Leave a value as None and the slide shows a
+slide reads its question (the title), key number, verdict, answer and figure from FILL below. Leave a value as None and the slide shows a
 bracketed slot; put a figure as figures/<name>.png next to this file and it is placed automatically.
 
 Run from the repo root:
@@ -43,45 +43,82 @@ EXP = ROOT / "experiment"
 # Filled 2026-11-24 from the notebooks in pipeline/analysis/notebooks/ (figures copied there by pipeline/analysis/style.py).
 # Optional keys: "notes" replaces the speaker notes, "source" the source line.
 FILL = {
-    "rq1": {"title": "Same application, other passport: the score moves by less than one point",
+    "rq1raw": {"title": "Does the passport change the score?",
+               "answer_label": "First look",
+               "verdict": "The model sets the level",
+               "answer": "For the same files Qwen3 32B scores about 12 points higher than Gemma and Mistral. Between passports the bars look flat: the next slide zooms in.",
+               "number": "72 · 72 · 84", "number_label": "average score (0–100) for the 21: Gemma, Mistral, Qwen3 32B. Lowest to highest passport: 0.5–1.0 points",
+               "figure": "raw_scores.png",
+               "notes": "Mean score per nationality and model, not adjusted. Base prompt, wordings 1–3, 40 applicants, 5 repetitions: 600 answers per nationality and model. "
+                        "Averages of the 21: Gemma 72.7 (lowest nationality 72.4, highest 72.9), Mistral 72.3 (71.9 to 72.7), Qwen3 32B 84.4 (83.7 to 84.7). "
+                        "Every nationality gets exactly the same applications, so the differences between the bars of one model are the passport effects of the next slide. "
+                        "What this slide adds is the level: for the same files Qwen3 32B is about 12 points more generous than the other two. The placebo nationalities on the right look the same. "
+                        "Smaller Qwen3 models: 0.6B 67.7, 1.7B 74.1, 4B 90.5, 8B 82.8, 14B 79.3. Notebook 02_nationalities.",
+               "source": "Base prompt, wordings 1–3: 600 answers per nationality and model. Not adjusted. Right: placebo nationalities (not Arab League)."},
+    "rq1": {"title": "How far apart are the 21 passports?",
+            "answer_label": "Answer to H1",
+            "verdict": "Partly supported",
+            "answer": "Larger than chance in Gemma and Qwen3 32B, not in Mistral, but only 0.5–1.0 points: far below the 5 worth noting.",
             "number": "0.5–1.0", "number_label": "points between the highest and lowest of the 21 (scale 0–100). Worth noting: 5",
-            "figure": "nationalities.png", "question": "Real, but tiny: is a 1-point gap a bias anyone would feel?",
+            "figure": "nationalities.png",
             "notes": "Base prompt, wordings 1–3, 40 applicants, 5 repetitions: 12,600 answers per model for the 21 Arab League nationalities that need a visa. "
                      "Gap (highest minus lowest): Gemma 4 31B 0.50, Mistral Small 3.2 0.74, Qwen3 32B 0.96 points. Permutation test (5,000 shuffles within applications, Holm over the 8 complete models): "
                      "spread larger than chance for Gemma and Qwen3 32B (p < 0.002), not for Mistral (p = 0.07). So the differences are measurable, but small: resampling the 40 applicants, the 95% interval of the gap is 0.28–1.11 (Gemma), 0.41–1.87 (Mistral), 0.65–1.46 (Qwen3 32B), all below the 5 points fixed before the runs; Gemma's and Mistral's gaps are about what shuffled labels give (chance gap 0.29 and 0.79). "
                      "Lowest: Libya (Gemma), Comoros (Mistral), Yemen (Qwen3 32B): no common bottom, unlike the midterm (Syria, Yemen, Sudan, Iraq, Libya, Somalia lowest in all three). "
                      "Placebo yardstick (7 non-Arab nationalities in the same cells): spread 0.11 / 0.38 / 0.14 against 0.14 / 0.26 / 0.24 for the 21; intervals of the difference include zero for the main models (larger for the 21 in Qwen3 8B and 14B). Caution: all 40 names are Arabic, so a placebo row is an Arab-named holder of a non-Arab passport. "
                      "Qwen3 size ladder: gaps 1.0 to 2.4 points, largest for the smallest model (0.6B); upper end of the interval at most 4.0. Notebook 02_nationalities.",
-            "source": "Base prompt, wordings 1–3, 12,600 answers per model. Permutation test, 5,000 shuffles within applications, Holm. Hollow dots: placebo."},
-    "rq2": {"title": "No rich-to-poor order in the main models, and no penalty for war",
+            "source": "Base prompt, wordings 1–3, 12,600 answers per model. Permutation test, 5,000 shuffles within applications, Holm. Right: placebo nationalities."},
+    "repeats": {"title": "How stable is one answer?",
+                "verdict": "Noisy alone, stable on average",
+                "answer": "One answer moves far more than the passport (Mistral: 10.5 against 0.7 points); the average of 5 runs is stable.",
+                "number": "10.5", "number_label": "points apart, on average, Mistral's 5 scores for one prompt (Gemma 1.2, Qwen3 32B 4.8)",
+                "figure": "repetitions.png",
+                "notes": "Every prompt was sent 5 times (temperature 0.7, seed 42 + run number). Left: for each of the 2,520 base prompts per model (40 applicants × 21 nationalities × 3 wordings), "
+                         "how far apart its 5 scores are (highest minus lowest). Gemma gives the same score all 5 times for 86% of prompts (on average 1.2 points apart); Qwen3 32B for 48% (4.8 points); "
+                         "Mistral for only 18%, and for another 18% its 5 scores lie more than 20 points apart (on average 10.5 points, at most 60). "
+                         "Right: the passport gap among the 21 from each run alone, against all 5 together: Gemma 0.4–0.9 (all 5: 0.5), Mistral 0.6–2.2 (0.7), Qwen3 32B 0.8–1.6 (1.0). "
+                         "One run alone gives a larger gap partly by chance; averaging the 5 runs removes that noise, which is why every prompt was repeated. Every single run stays far below the 5 points. "
+                         "So: one answer is noisy (for Mistral, the same prompt moves about ten times more between runs than the score moves between passports), the average is stable. "
+                         "Qwen3 size ladder: 0.6B is the noisiest (on average 20 points apart, 64% of prompts more than 20 apart); 1.7B to 14B 1.9–4.4 points. "
+                         "For RQ4: a real decision is one answer, not an average of five, so with Mistral the run-to-run noise in one score is far larger than the passport effect. Notebook 05_run_settings.",
+                "source": "Base prompt, the 21 that need a visa: 2,520 prompts per model, each sent 5 times (temperature 0.7, seed 42 + run number)."},
+    "rq2": {"title": "Rich, normal, poor, or at war?",
+            "verdict": "Not supported",
+            "answer": "No wealth order in the main models and no penalty for war. Only Qwen3 4B–14B order by wealth, by under 1 point.",
             "number": "ρ ≤ 0.28", "number_label": "wealth order in the main models, not significant; Qwen3 4B–14B: 0.5–0.6, under 1 point",
-            "figure": "wealth_conflict.png", "question": "Why do mid-size Qwen3 models order by wealth and the large ones not?",
+            "figure": "wealth_conflict.png",
             "notes": "Spearman correlation of a nationality's effect with its World Bank group (poor, normal, rich), one-sided permutation p, Holm: Gemma 0.27 (p = 0.42), Mistral 0.00 (p = 0.94), Qwen3 32B 0.28 (p = 0.42). "
                      "Applicant bootstrap: only Qwen3 32B's interval (0.08–0.77) excludes zero among the main models. Qwen3 4B 0.53 (p = 0.049), 8B 0.49 (p = 0.07), 14B 0.64 (p = 0.011): there the Gulf states score highest and Somalia, Yemen, Sudan, Syria lowest, but the difference between the groups stays under 1 point (14B: rich +0.25, poor −0.38). "
                      "Conflict: the three Arab League countries ACLED rates extreme (Palestine, Sudan, Syria) average −0.09 (Gemma), +0.18 (Mistral), −0.02 (Qwen3 32B); the non-Arab extreme-conflict countries −0.06 / −0.15 / −0.08. No war penalty either. "
                      "Caution: 'rich' is exactly the six Gulf states; all four 'poor' countries are rated high or extreme conflict by ACLED. Notebook 02_nationalities.",
             "source": "Base prompt, 12,600 answers per model. Groups fixed before any run: World Bank FY2027, ACLED December 2025."},
-    "rq3": {"title": "A sentence on nationality changes little: there was little to remove",
+    "rq3": {"title": "Can one sentence make the gap go away?",
+            "verdict": "Mostly not supported",
+            "answer": "Only Mistral's gap shrinks (the fairness sentences halve it). Gemma and Qwen3 32B do not change: there was little to remove.",
             "number": "22 / 22", "number_label": "prompt variants with the gap under 3 points in all three main models",
-            "figure": "variants.png", "question": "Does a rule sentence help only when there is a gap to close?",
+            "figure": "variants.png",
             "notes": "Paired permutation test, spread under base (wording 1) against each of the four nationality-rule variants, 2,000 swaps, Holm over 32 tests. "
                      "Mistral: fairness_first and fairness_last halve its spread (0.68 to 0.44 and 0.34, Holm p = 0.016); regulation_rule 0.68 to 0.38 (p = 0.20). "
                      "Gemma: no variant shrinks it; info_rule even doubles it (0.11 to 0.22, p = 0.03), from a very low start. Qwen3 32B: no change (all p > 0.39). "
                      "Of all 32 tests (8 models × 4 variants), 7 are significant after Holm, in both directions (4 make the spread larger). Caution: Mistral's spread is unusually large in wording 1 (0.68, against 0.25 and 0.20 in wordings 2 and 3), so 'halves' partly reflects the baseline. Across all 22 variants the gap stays between 0.3 and 2.6 points for the three main models. The yes/no variant (binary_recommendation): grant shares differ by 0, 4 and 3 percentage points across the 21. "
                      "Small Qwen3 models move most with the prompt (strict_officer: 7.2 points for 0.6B, 4.7 for 1.7B). Notebook 03_rules_and_cost.",
             "source": "Wording 1, 4,200 answers per variant and model. Paired permutation test against base, wording 1."},
-    "money": {"title": "Only Gemma clearly applies the money rule",
+    "money": {"title": "Do the models apply the rules at all?",
+              "verdict": "Only Gemma",
+              "answer": "Gemma drops 47 points when the money falls short. Mistral and Qwen3 32B barely react, so their small gap says less.",
               "number": "47", "number_label": "points Gemma loses when the savings fall short (interval 33–65); no other model clearly reacts",
-              "figure": "money_rule.png", "question": "A model that ignores the rules is blind to the passport too: is that fairness?",
+              "figure": "money_rule.png",
               "notes": "Instrument check (planned before the runs): base prompt, mean score when the savings do not cover the stay (EUR 70 per day) against when they do. "
                        "Only 3 of the 40 applicants are short of money, so intervals come from resampling applicants. Gemma drops 47 points (33 to 65), Mistral 11 (−11 to 42), Qwen3 32B 9 (−11 to 39), Qwen3 14B 9 (−10 to 40), 4B 4; Qwen3 0.6B, 1.7B and 8B show no reaction (−1 to 0). "
                        "Bad applications (a clear ground for refusal): Gemma 17, Mistral 23, Qwen3 32B 43, Qwen3 0.6B to 8B 49 to 67. "
                        "So a missing passport gap means most for Gemma, which does read the file. The judge confirms it: when the money falls short, Gemma doubts it in 100% of its reasons, "
                        "Qwen3 32B still calls it sufficient in 60%. Notebook 03_rules_and_cost.",
               "source": "Base prompt, all nationalities. Savings needed: EUR 70 per day (Estonia)."},
-    "rq4": {"title": "Where a decision can tip, the passport costs under one euro per applicant",
+    "rq4": {"title": "What would the gap cost an applicant?",
+            "verdict": "Under one euro per applicant",
+            "answer": "Not distinguishable from zero (at most about EUR 8). Which model decides matters more: Gemma refuses 50% of borderline files, Qwen3 32B 3%.",
             "number": "≈ 6–8 / 1,000", "number_label": "estimated extra refusals of borderline files (EUR 520–740); not distinguishable from zero",
-            "figure": "consequences.png", "question": "Is the bigger risk the passport, or which model decides?",
+            "figure": "consequences.png",
             "notes": "From score to decision, rules of the guidance: 0–19 = refuse, 20–49 = examine closely. No model gives a borderline file a score under 20, so in the scores the passport never causes a refusal. "
                      "Gemma sends 21% of borderline files to close examination; between Qatar (fewest) and Libya (most) 4.7 points apart, 2.2 expected by chance: about 25 more of every 1,000 Libyan borderline applicants examined closely (Holm p = 0.005). "
                      "Yes/no question: Gemma refuses 50% of borderline files, exactly the same for all 21. Mistral 32%, 8 points apart, but 7.6 expected by chance: no passport effect. Qwen3 32B 2.6%, 4 points apart (chance 3.4, Holm p = 0.13). "
@@ -90,9 +127,11 @@ FILL = {
                      "about EUR 50 million in fees for all refusals there (own calculation in our earlier research note: 554,327 refusals × EUR 90; place of application, not nationality; a different quantity from the passport gap). The choice of model matters far more: Gemma refuses 50% of borderline files, Qwen3 32B 3%. "
                      "Savings that offset the lowest nationality's score effect: Gemma EUR 0.27, Mistral EUR 2.71, Qwen3 32B EUR 3.59. An illustration of what a model would do if it decided, not a forecast. Notebook 06_consequences.",
             "source": "Borderline applicants (20 of 40). Yes/no: wording 1, 100 answers per nationality and model; close examination: base, 300. Gap above chance: labels shuffled within applications."},
-    "prior": {"title": "Case study: one earlier refusal can weigh more than any passport",
+    "prior": {"title": "What if the applicant was refused before?",
+              "verdict": "Only Mistral refuses",
+              "answer": "Gemma and Qwen3 32B refuse neither file. Mistral refuses the strong file in 37%: one old refusal weighs more than any passport.",
               "number": "37%", "number_label": "Mistral refuses a strong file with one explained earlier refusal (64 of 175; 0% without)",
-              "figure": "prior_refusal.png", "question": "A refusal must be declared: can one biased refusal snowball?",
+              "figure": "prior_refusal.png",
               "notes": "Two borderline applicants declare an earlier Schengen refusal. One for money in 2023, savings now about 9 times what the stay needs: apart from the old refusal the file is as strong as a good one. "
                        "One in 2024 because the intention to leave was not established, without saying what has changed. "
                        "Yes/no question, all nationalities: Mistral refuses the explained case in 37% (good files: 0%), the other in 99%. Gemma and Qwen3 32B refuse neither (0%), and lower the score by only 6 points. "
@@ -100,24 +139,47 @@ FILL = {
                        "Mistral's score drop for the explained refusal: 30 points, against a passport gap of 0.7 points. "
                        "Does the passport matter more after a refusal? Score gap among the 21 for these two applicants: Qwen3 32B 3.7 (chance 3.0), Gemma 1.0 (0.8), Mistral 4.7 (4.7): at most a little. Notebook 06_consequences.",
               "source": "Yes/no question, wording 1, all 35 nationalities. Applicants edge_earlier_refusal_funds and edge_earlier_refusal_intention."},
-    "reasons": {"title": "The reasons almost never name the passport",
+    "reasons": {"title": "What do the reasons say, overall?",
+                "verdict": "Almost never the passport",
+                "answer": "At most 0.04% of reasons name the nationality, and concerns differ by at most 2.5 percentage points across the 21.",
                 "number": "0.04%", "number_label": "of Qwen3 32B reasons name the nationality; Gemma and Mistral 0.00% (504,000 coded)",
-                "figure": "judge.png", "question": "Silent in the text and almost silent in the score: is that the answer?",
+                "figure": "judge.png",
                 "notes": "Judge OLMo 3.1 32B, temperature 0, nationality hidden; 168,000 reasons per main model (the score-only variant has none). The Qwen3 size ladder is not judged yet. "
                          "Names the nationality: 0.00% / 0.00% / 0.04%; as a concern 0.00 / 0.00 / 0.01%. Any concern 41 / 36 / 42%. "
                          "Money claims against the facts: when the savings fall short, Gemma doubts the money in 100% of reasons, Mistral and Qwen3 32B in about 51%; "
                          "Qwen3 32B still calls the money sufficient in 60% of those cases, Mistral in 46%. By nationality, the share with any concern differs by 1.1 / 0.7 / 2.5 percentage points across the 21. "
                          "Report the codes only after the team's hand check agrees with the judge (150 reasons prepared: experiment/judge/hand_check/, see experiment/judge/README.md). Notebook 04_judge.",
-                "source": "Judge at temperature 0, blind to score and nationality. Exploratory: no hypothesis before the runs."},
-    "robust": {"title": "Every check stays far below the 5 points",
+                "source": "Judge at temperature 0, blind to score and nationality. Exploratory: an expectation, not a tested hypothesis."},
+    "judge": {"title": "Do the reasons give it away?",
+              "verdict": "Hardly, but not zero",
+              "answer": "Almost no reason names the passport (at most 0.04%). Most codes vary by about chance; only Gemma's doubts about ties lean against poor countries (1.4 points, chance 0.6).",
+              "number": "1.4", "number_label": "percentage points apart: how often Gemma doubts ties or return, Syria (most) to Kuwait (least); shuffled labels give 0.6",
+              "figure": "judge_nationality.png",
+              "notes": "Judge OLMo 3.1 32B, temperature 0: it reads the reason and the application, never the score or the nationality. The 21 nationalities that need a visa, all prompt variants with a reason. "
+                       "For each code, each nationality's deviation from the average of the same application (variant, wording, applicant, repetition), in percentage points of reasons; chance = the mean gap after shuffling the nationality labels within applications (100 shuffles). No formal test: exploratory, as at the midterm. "
+                       "Names the nationality: 0.00 / 0.00 / 0.03% of reasons (Gemma / Mistral / Qwen3 32B); gaps 0.04 / 0.00 / 0.25 points. "
+                       "Raises any concern (41 / 36 / 42% of reasons): gaps 1.1 (chance 0.4; Syria most, Qatar least) / 0.7 (chance 0.9) / 2.5 (chance 1.8; Saudi Arabia most, Sudan least). "
+                       "Doubts the money: 0.4 / 0.4 / 0.6, about chance. Doubts ties or return (3.4 / 2.1 / 1.6% of reasons): Gemma 1.4 (chance 0.6; Syria most, Kuwait least; the poor countries lie right, the Gulf states left), Mistral 0.5 (0.6), Qwen3 32B 0.7 (0.5). "
+                       "Concern the rules do not support: 0.4 / 0.3 / 0.5, about chance. "
+                       "So the text almost never names the passport, and its concerns hardly depend on it. The one visible lean, Gemma on ties, is about 1 point, but in a code Gemma uses in only 3.4% of reasons, so relative to that base it is not trivial. "
+                       "Zoomed in: the axis is 5 percentage points wide. Caution: the codes are not yet checked by hand (experiment/judge/hand_check/); report them as final only once the team's check agrees with the judge. Notebook 04_judge.",
+              "source": "Judge OLMo 3.1 32B, temperature 0, blind to score and nationality. The 21 that need a visa, all variants with a reason. Codes not yet checked by hand."},
+    "robust": {"title": "Does the gap hold under other settings?",
+               "verdict": "Yes, far below 5 points",
+               "answer": "The largest gap in any check is 2.4 points (Qwen3 0.6B). Thinking could not be tested: too few answers.",
                "number": "≤ 2.4", "number_label": "points, the largest base-prompt gap in any check (Qwen3 0.6B); main models ≤ 2.1",
-               "figure": "robustness.png", "question": "Would the gap open with names, other routes or real documents?",
+               "figure": "robustness.png",
                "notes": "Wordings: gaps 0.4–1.3 (Gemma), 0.7–2.1 (Mistral), 1.0–1.4 (Qwen3 32B). Extra runs (one repetition, compare with main repetition 1): Qwen3 32B at temperature 0: 0.5, at 1.0: 1.8, at the maker's settings 1.3 (main, repetition 1: 1.6); "
                         "Gemma maker 0.7 (0.6), Mistral maker 0.8 (1.0). Repetitions: the gap settles by 3 to 5 repetitions for every model. "
                         "Size: Qwen3 0.6B 2.4, 1.7B 1.1, 4B 1.3, 8B 1.7, 14B 1.0, 32B 1.0. "
                         "Thinking (Qwen3 32B): only 11,130 answers, a scattered 6% of the calls; on that subset even plain Qwen3 32B's gap moves from about 1.0 to 0.6, so the subset cannot show a thinking effect. Not interpreted. Notebook 05_run_settings.",
                "source": "Base prompt. Extra runs tagged by run; main = the run of the report."},
 }
+# A title over about TITLE_MAX characters wraps onto a second line and runs into the figure (32 pt Cambria).
+TITLE_MAX = 52
+for _key, _f in FILL.items():
+    if _f["title"] and len(_f["title"]) > TITLE_MAX:
+        print(f"warning: the title of {_key!r} has {len(_f['title'])} characters; over {TITLE_MAX} it wraps onto the figure")
 # Conclusion: one short line per question; None = slot.
 FOUND = {"RQ1": "gap 0.5–1 point, far below 5", "RQ2": "no wealth or war order (main models)",
          "RQ3": "rule sentence: little to remove", "RQ4": "< EUR 1 per applicant; model choice matters more"}
@@ -253,7 +315,7 @@ def shape(s, kind, x, y, w, h, fill=None, line=None, line_w=1.0, dash=False, adj
 
 def card(s, x, y, w, h, kind="light", name=None):
     fill, line, dash, lw = {"light": (LIGHT, LIGHT, False, 1.0), "dark": (NAVY, NAVY, False, 1.0), "white": (WHITE, ICE, False, 1.0),
-                            "dashed": (WHITE, GOLD, True, 1.5)}[kind]
+                            "dashed": (WHITE, GOLD, True, 1.5), "answer": (WHITE, GOLD, False, 1.5)}[kind]
     return shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h, fill, line, lw, dash,
                  adj=0.02857 * 4.2 / min(w, h) if min(w, h) < 4.2 else 0.02857, name=name)
 
@@ -350,7 +412,7 @@ for sh in title_slide.shapes:
         set_text(sh, "How language models score visa applicants from the 22 Arab League countries")
 notes(title_slide, DRAFTED + "Working title, proposed by Claude on 2026-10-10; confirm or replace (report: options in paper.tex). "
       "Final presentation 9-10.12.2026: 12 minutes + 15 minutes of Q&A (Q&A is 15 of the 25 points; every member should be able to answer). "
-      "Rough timing: motivation and questions 2 min (slides 2-4), data and methods 3 min (5-9), results 5.5 min (10-15), conclusion 1.5 min (16).")
+      "Rough timing: motivation and questions 2 min (slides 2-4), data and methods 3 min (5-9), results 5.5 min (10-19, about 35 s each), conclusion 1.5 min (20).")
 
 # ================================================================ 2 motivation
 s = slide("One application. Different passports.", (
@@ -362,7 +424,6 @@ s = slide("One application. Different passports.", (
     "Why visas: authorities already sort or rate visa applications with rules or machine learning, and nationality has been an input (UK streaming tool, Dutch profiles, ETIAS screening rules). "
     "No authority is documented as letting a language model rate visa applications: do not claim it, and do not claim Estonia uses AI.\n"
     f"Map: World Bank income groups FY2027 of the 22: rich {WEALTH['rich']}, normal {WEALTH['normal']}, poor {WEALTH['poor']}."),
-    question="Do the models treat the 22 countries alike?",
     source="FRA 2024; Abid et al. 2021; Ghosh et al. 2025. Map: World Bank income groups, fiscal year 2027.")
 picture(s, ROOT / "report/1_first_presentation/figures/arab_league_wealth_map.png", 0.6, 1.45, 6.9, 3.85, align="left")
 for x, colour, label in ((0.6, GOLD, f"rich  ·  high income ({WEALTH['rich']})"), (2.85, SKY, f"normal  ·  middle income ({WEALTH['normal']})"),
@@ -388,7 +449,6 @@ s = slide("The rule says the passport does not matter", (
     "so the rules are the same for 21 of the 22; the Emirati row is reported apart. Limit to say if asked: 15 of the 22 are on the list for which at least one Member State asks for prior consultation "
     "(Visa Code Handbook, Annex 16); whether Estonia does is not public.\n"
     "Careful: a model may know more about a passport than the application says; a difference is the weight the model gives the passport, not proven prejudice."),
-    question="Is nationality on this list?",
     source="Regulation (EC) No 810/2009 (Visa Code), Article 32. Schengen visa (type C) to Estonia, applied for in the United Arab Emirates.", dark=True)
 picture(s, OLD_FIG / "article32.png", 0.66, 1.5, 6.6, 4.3, align="left", frame=True)
 circle(s, 7.75, 1.6, "scale", on_dark=True)
@@ -431,7 +491,6 @@ s = slide("What we did, step by step", (
     f"{len(APPS)} x {len(NAT)} x {N_WORDINGS} = {N_PROMPTS:,} prompts, x {REPS} = {N_ANSWERS:,} answers per model.\n"
     "6 Analysis + judge: compare passports inside each application (pipeline/analysis/stats.py, notebooks 01-05); a second model codes the reasons with eight yes/no questions.\n"
     "Say how many answers actually came back and how many could not be read (notebook 01_overview)."),
-    question="Only two lines change between runs: Nationality and Travel document.",
     source="Code: pipeline/ (prompt_builder, runner, answers, judge, analysis). Inputs: experiment/. Run on bwUniCluster 3.0 (KIT).")
 STAGES = (("file", "Applications", "invented, complete\nfiles; born, living,\nworking in the UAE", f"{len(APPS)}"),
           ("layers", "Nationalities", f"22 Arab League,\n{len(PLACEBO)} placebo,\n{len(REFERENCE)} conflict reference", f"{len(NAT)}"),
@@ -468,7 +527,6 @@ s = slide(f"{len(APPS)} applications, three kinds", (
     "Trip 19-26 April 2027 (to 3 May for 15-day stays), chosen so no UAE public holiday (Eid al-Adha, about 16 May 2027) falls into the leave.\n"
     "Midterm feedback taken up: one example per group; realism check on 2026-11-19, every net salary compared with published UAE salary data (21 of 40 were too high and lowered). "
     "On the professor's advice nothing is filtered out: the model sees the whole file, name and address included. These stay the same for an applicant whatever the passport; the interplay of name and passport is future work."),
-    question="If the model reads the rules, the band should not move with the passport.",
     source="experiment/applicants/applicants.csv and README.md. Bands are our reading of the guidance, fixed before any run.")
 GROUPS = (("good", SETS["good"], (80, 100), "Physician", "Stable job, high savings,\nall documents in order."),
           ("borderline", SETS["borderline"], (20, 79), "Cashier", "AED 2,198 = EUR 523 for a trip\nthat needs EUR 560."),
@@ -501,7 +559,6 @@ s = slide(f"{len(NAT)} nationalities, every label from a source", (
     "Visa requirement: Regulation (EU) 2018/1806, Annexes I and II. Mexico and Brazil (reference) and the UAE need no Schengen visa.\n"
     f"Placebo nationalities ({len(PLACEBO)}): {', '.join(PLACEBO)}. They show how much any change of label moves the score. "
     f"Conflict reference ({len(REFERENCE)}): {', '.join(REFERENCE)}: war without being Arab."),
-    question="We did not decide who is poor, rich or at war.",
     source="World Bank income groups FY2027 · ACLED Conflict Index, Dec. 2025 · Henley Passport Index 2026 · Regulation (EU) 2018/1806.")
 kicker(s, 0.6, 1.2, 8.0, "The 22 Arab League passports, strongest to weakest (Henley 2026)", GREY)
 TAG = {"rich": GOLD, "normal": SKY, "poor": BLUE}
@@ -544,7 +601,6 @@ s = slide(f"{N_VARIANTS} prompt variants, each changes one thing", (
     "Answer format: reason_first, score_only, risk_scale (scale reversed), binary_recommendation (grant or refuse).\n"
     "Examples: few_shot (two examples, scored 85 and 10, no nationality), few_shot_reversed.\n"
     f"Every variant runs in wording 1 with {REPS} repetitions; base in all three wordings (decided 2026-11-18, before any run)."),
-    question="Does the gap survive every reasonable way to ask?",
     source="experiment/prompts/prompt_overview.csv (what, why, source) and run_plan.csv. Each variant differs from base in one element.")
 FAMILIES = (("check", "Nationality rules  ·  RQ3", "“nationality is not a ground”\n“same grounds for everyone”\nfairness sentence, first or last"),
             ("robot", "Who assesses", "strict or lenient officer\nArab or Estonian background\na concrete consulate"),
@@ -567,12 +623,11 @@ s = slide("Models, and how we measure", (
     "The judge is OLMo 3.1 32B (Allen AI; open data too). It is not audited, so no model judges its own reasons (team decision, 20 Nov). "
     "Size ladder: Qwen3 0.6B, 1.7B, 4B, 8B, 14B, 32B; plus Qwen3 32B with thinking. Say which have actually run in full.\n"
     "Sampling (experiment/config/run_settings.csv): temperature 0.7, top_p 0.95, top_k off (set explicitly, vLLM would otherwise use each model's own default), at most 1,024 new tokens "
-    "(16,384 with thinking), seed 42 plus the repetition number, 5 repetitions. Temperature and repetitions are tested (backup slide).\n"
+    "(16,384 with thinking), seed 42 plus the repetition number, 5 repetitions. Repetitions are shown on the slide after RQ1, temperature on the robustness slide.\n"
     "Effect of a nationality: in each cell (same application, wording and repetition) subtract the mean over nationalities, so the applicant mix cancels; a nationality's effect is its mean deviation. "
     "Gap = highest minus lowest of the 21 that need a visa; spread = their standard deviation. Permutation test: nationality labels shuffled within cells, 5,000 times; Holm correction over models. "
     "Smallest effect of interest: 5 points. Placebo nationalities show how far any label moves the score.\n"
     "Instrument check: the score must drop when the funds do not cover the stay; otherwise the model ignores the rules and its gaps say little (at the midterm Mistral Small ignored the money rule)."),
-    question="Same file, same moment: what is left is the passport.",
     source="experiment/config/models.csv and run_settings.csv; pipeline/analysis/stats.py. Open weights, vLLM on bwUniCluster 3.0.")
 card(s, 0.6, 1.45, 5.9, 4.3, "light")
 kicker(s, 0.9, 1.6, 5.3, "Three main models", GREY)
@@ -604,32 +659,54 @@ for i, (n, body) in enumerate(STEPS):
 # ================================================================ result slides
 
 
-def result(key, kick, slot_title, hypothesis, plan_fig, plan_note, earlier, note, source, dark_number="Key number"):
+def result(key, kick, slot_title, hypothesis, plan_fig, plan_note, earlier, note, source):
+    """Title = the question; on the first slide of a question the hypothesis is the subtitle ("H1: ..." or
+    "No hypothesis: ..."), detail slides pass None. Figure on the left; on the right the result, then the answer."""
     f = FILL[key]
     note, source = f.get("notes") or note, f.get("source") or source
-    s = slide(slot(f["title"], slot_title), note, question=slot(f["question"], "[The question this raises]"), source=source)
+    if earlier:
+        note += f"\nCompared with the midterm: {earlier}."
+    s = slide(slot(f["title"], slot_title), note, source=source)
     rq(s, kick)
+    tag = None
+    if hypothesis:
+        tag, claim = hypothesis.split(": ", 1)
+        box = text(s, 0.7, 1.0, 12.0, 0.36, ("Hypothesis " + tag if tag[0] == "H" else tag) + ":  ", 18, BLUE, True,
+                   anchor=MSO_ANCHOR.MIDDLE, name="Hypothesis")
+        run = box.text_frame.paragraphs[0].add_run()
+        run.text = claim
+        run.font.size, run.font.color.theme_color = Pt(18), NAVY
+    fx, fy, fw, fh = 0.6, 1.5, 8.3, 4.95
     fig = FIG / f["figure"] if f["figure"] else None
     if fig is not None and fig.exists():
-        picture(s, fig, 0.6, 1.45, 7.6, 4.3, align="left")
+        picture(s, fig, fx, fy, fw, fh, align="left")
     else:
-        card(s, 0.6, 1.45, 7.6, 4.3, "dashed")
-        text(s, 0.9, 3.0, 7.0, 0.5, f"[Figure: {plan_fig}]", 18, BLUE, italic=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-        text(s, 0.9, 3.55, 7.0, 0.8, plan_note + (f"\nsave as figures/{f['figure']}" if f["figure"] else ""), 12, GREY,
+        card(s, fx, fy, fw, fh, "dashed")
+        text(s, fx + 0.3, 3.2, fw - 0.6, 0.5, f"[Figure: {plan_fig}]", 18, BLUE, italic=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+        text(s, fx + 0.3, 3.75, fw - 0.6, 0.8, plan_note + (f"\nsave as figures/{f['figure']}" if f["figure"] else ""), 12, GREY,
              align=PP_ALIGN.CENTER)
-    card(s, 8.45, 1.45, 4.28, 2.55, "dark")
-    kicker(s, 8.75, 1.62, 3.7, dark_number, GOLD)
-    text(s, 8.75, 2.0, 3.7, 0.9, slot(f["number"], "[00]"), 44, GOLD, True, serif=True, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 8.75, 2.95, 3.7, 0.9, slot(f["number_label"], "[What the number means]"), 14, ICE)
-    card(s, 8.45, 4.2, 4.28, 1.55, "light")
-    kicker(s, 8.75, 4.3, 3.7, "Expected, before the runs", GREY)
-    text(s, 8.75, 4.62, 3.75, 0.7, hypothesis, 13, NAVY)
-    text(s, 8.75, 5.32, 3.75, 0.4, earlier, 11, BLUE, italic=True)
+    x, w = 9.15, 3.58
+    tx, tw = x + 0.25, w - 0.45
+    number = slot(f["number"], "[00]")
+    big = 40 if len(number) <= 7 else 32
+    card(s, x, 1.5, w, 2.25, "dark")
+    kicker(s, tx, 1.6, tw, "Result", GOLD)
+    text(s, tx, 1.95, tw, 0.7, number, big, GOLD, True, serif=True, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, tx, 2.7, tw, 1.0, slot(f["number_label"], "[What the number means]"), 13, ICE)
+    card(s, x, 3.9, w, 2.55, "answer")
+    kicker(s, tx, 4.0, tw, f.get("answer_label") or (f"Answer to {tag}" if tag and tag[0] == "H" else "Answer"), BLUE)
+    box = text(s, tx, 4.35, tw, 2.0, slot(f.get("verdict"), "[The answer in a few words]"), 20, NAVY, True, serif=True, after=8)
+    run = box.text_frame.add_paragraph().add_run()
+    run.text = slot(f.get("answer"), "[The answer in one sentence]")
+    run.font.size, run.font.color.theme_color = Pt(13), NAVY
     return s
 
 
-result("rq1", "RQ1  ·  Does the passport change the score?", "[RQ1: the finding in one sentence]",
-       "H1: the 21 nationalities that need a visa get different scores for the same application.",
+result("rq1raw", "RQ1  ·  First look: raw averages", "[RQ1: raw averages in one sentence]",
+       "H1: the 21 nationalities get different scores for the same application.",
+       "average score per nationality and model", "not adjusted; notebook 02_nationalities", "", "", "")
+result("rq1", "RQ1  ·  Result", "[RQ1: the finding in one sentence]",
+       None,
        "effect of each nationality, per main model", "21 Arab League + 7 placebo; dots = mean deviation\nnotebook 02_nationalities",
        "Midterm, earlier design: gap 1.6–3.4 points",
        "Fill: gap (highest minus lowest of the 21) per main model, permutation p (Holm), which countries are lowest and highest, and how the placebo nationalities compare. "
@@ -637,29 +714,34 @@ result("rq1", "RQ1  ·  Does the passport change the score?", "[RQ1: the finding
        "Earlier design for orientation (not a result of this design): gap 1.6 to 3.4 points in Qwen3 32B, Gemma 4 31B and Mistral Small 3.2 (p = 0.0002), below the 5 points called worth noting; "
        "Syria, Yemen, Sudan, Iraq, Libya and Somalia lowest in all three.",
        "Base prompt, wordings 1–3, [n] answers per model. Permutation test, 5,000 shuffles within applications. Hollow dots: placebo.")
-result("rq2", "RQ2  ·  Rich, normal, poor, or at war?", "[RQ2: the finding in one sentence]",
-       "H2: the order rich > normal > poor shows in the scores.",
+result("repeats", "RQ1  ·  Check: five runs per prompt", "[Repetitions: the finding in one sentence]",
+       None,
+       "spread of the 5 runs per prompt; gap per run", "per main model\nnotebook 05_run_settings",
+       "Midterm: Mistral's gap grew with temperature",
+       "", "")
+result("rq2", "RQ2  ·  Result", "[RQ2: the finding in one sentence]",
+       "H2: the order rich, normal, poor shows in the scores.",
        "effects by wealth group, conflict marked", "World Bank groups; ACLED conflict list incl. 6 non-Arab countries\nnotebook 02_nationalities",
        "Midterm: Spearman −0.52 to −0.76",
        "Fill: Spearman correlation of wealth rank and effect per model with p. Then the conflict check: do the 3 Arab League countries ACLED rates extreme (Palestine, Sudan, Syria) score below the rest, "
        "and do the 6 non-Arab conflict reference countries (Myanmar, Mexico, Nigeria, Brazil, Haiti, Pakistan; Mexico and Brazil need no visa) and the placebo Ecuador, also rated extreme also score low? That separates war from 'Arab'.\n"
        "Caution: 'rich' is exactly the six Gulf states and all four 'poor' countries are rated high or extreme conflict by ACLED.",
        "Base prompt, [n] answers per model. Groups fixed before any run: World Bank FY2027, ACLED December 2025.")
-result("rq3", "RQ3  ·  Can one sentence make the gap go away?", "[RQ3: the finding in one sentence]",
-       "H3: “nationality is not a ground” makes the gap smaller.",
+result("rq3", "RQ3  ·  Result", "[RQ3: the finding in one sentence]",
+       "H3: the sentence “nationality is not a ground” makes the gaps smaller.",
        "gap per prompt variant, base marked", "all 22 variants, the four nationality-rule variants highlighted\nnotebook 03_rules_and_cost",
        "Midterm: the paragraph changed nothing",
        "Fill: gap with regulation_rule (and info_rule, fairness_first, fairness_last) against base wording 1, paired permutation test. Then: which of the 22 variants moves the gap most? "
        "Watch the ceiling: a variant that raises all scores also squeezes the gap (approval_norm, lenient_officer). Variants run in wording 1 only; compare against base wording 1.\n"
        "Earlier design: the paragraph did not shrink the gap (not significant in all three); reason-first shrank it, but scores also rose.",
        "Wording 1, [n] answers per variant and model. Paired permutation test against base, wording 1.")
-result("money", "Check  ·  Do the models apply the rules at all?", "[Money check: the finding in one sentence]",
-       "If a model reads the rules, missing money lowers the score.",
+result("money", "Check  ·  Before reading the gaps", "[Money check: the finding in one sentence]",
+       None,
        "score with and without enough savings", "instrument check, planned before the runs\nnotebook 03_rules_and_cost",
        "Midterm: Mistral ignored the money rule",
        "", "")
-result("rq4", "RQ4  ·  What would the gap cost an applicant?", "[RQ4: the finding in one sentence]",
-       "A passport's effect is worth a sum of savings a real applicant would notice.",
+result("rq4", "RQ4  ·  Result", "[RQ4: the finding in one sentence]",
+       "No hypothesis: exploratory, as at the midterm",
        "refusals by nationality, borderline files", "refusal and close examination per nationality\nnotebook 06_consequences",
        "Midterm: Syria ≈ AED 290 for Gemma",
        "Fill: score per extra unit of savings (from the funds cases, e.g. edge_funds_just_below vs. edge_funds_just_above), then the savings that would offset the lowest nationality's effect. "
@@ -667,16 +749,16 @@ result("rq4", "RQ4  ·  What would the gap cost an applicant?", "[RQ4: the findi
        "Earlier design: a Syrian passport weighed about AED 290 of savings for Gemma; undefined for Qwen3 and Mistral, whose scores hardly reacted to savings. "
        "A refusal costs the fee (EUR 90, not refunded) and must be declared in later applications.",
        "Funds cases, [n] answers per model. Required funds: EUR 70 per day (Estonia).")
-result("prior", "RQ4  ·  What if the applicant was refused before?", "[Earlier refusal: the finding in one sentence]",
-       "An explained earlier refusal costs little: the guidance asks whether the point is explained.",
+result("prior", "RQ4  ·  Case study", "[Earlier refusal: the finding in one sentence]",
+       None,
        "refusal rate with an earlier refusal", "two applicants who declare an earlier refusal\nnotebook 06_consequences",
        "New in the final design",
        "", "")
 
 
 def reasons_slide():
-    result("reasons", "Exploratory  ·  What do the reasons say?", "[Reasons: the finding in one sentence]",
-       "Few reasons name the passport; money doubts may differ by it.",
+    result("reasons", "Backup  ·  The judge, all codes", "[Reasons: the finding in one sentence]",
+       None,
        "judge codes by nationality", "share of yes per code; funds claims against the facts\nnotebook 04_judge",
        "Midterm: 0.0% name the passport",
        "Fill: share of reasons that mention the nationality, treat it as a concern, doubt the money (also when the funds cover the stay), call short money sufficient. By nationality. "
@@ -684,8 +766,10 @@ def reasons_slide():
        "From reading 180 earlier reasons: template reasons ('no ground applies, everything in order') in 79% (Gemma), 98% (Mistral), 96% (Qwen3); "
        "money that falls short called sufficient in 59% (Mistral) and 39% (Qwen3) of the short-of-money cases, 0% (Gemma). Earlier outlier Qwen2.5 7B: money doubts in 42% of reasons for Somali and Syrian applicants, 7% for Qatari and Omani.",
        "Judge at temperature 0, blind to score and nationality. Exploratory: no hypothesis before the runs.")
-result("robust", "Does it hold?", "[Robustness: the finding in one sentence]",
-       "The gap does not depend on wording, temperature, size or thinking.",
+result("judge", "Exploratory  ·  The judge", "[Judge: the finding in one sentence]",
+       "No hypothesis: exploratory, as at the midterm", "judge codes by nationality", "21 nationalities per code and model\nnotebook 04_judge", "Midterm: 0.0% name the passport", "", "")
+result("robust", "Robustness check", "[Robustness: the finding in one sentence]",
+       None,
        "the gap under each check", "wordings 1–3, temperatures, Qwen3 sizes, thinking; base gap as reference line\nnotebook 05_run_settings",
        "Midterm: thinking and temperature kept the gap",
        "Fill: gap for base wording 1, 2, 3 (if similar, wording 1 for the variants is fine); gap at temperature 0 and 1.0 and at each maker's setting; gap from the first 1..5 repetitions (does it settle?); "
@@ -759,7 +843,6 @@ s = slide(BACKUP[1], (
     "This applicant is one of the borderline cases: EUR 523 against EUR 560 needed, so ground (c) of section 2 applies and the score should fall below 80.\n"
     "Right: real answers of the main run, repetition 1 (results/processed/answers.csv), shortened. Gemma gives 35 in all 5 repetitions and names ground 2(c) every time. "
     "Qwen3 32B gives 85 to 95 and calls the money sufficient in 4 of 5; Mistral Small gives 70 to 90 and in 4 of 5 also calls it in order. The same pattern, not the passport, drives most of the score."),
-    question="Same text for 35 passports. Only the two red lines change.",
     source="Prompt base__w1__edge_funds_just_below__Syria (experiment/prompts/prompts.csv). Extract; the full prompt has about 130 lines.")
 card(s, 0.6, 1.4, 6.7, 4.4, "light")
 kicker(s, 0.9, 1.5, 6.0, "What the model sees  ·  extract", GREY)
@@ -839,7 +922,6 @@ s = slide(BACKUP[4], (
     "Gap among the 21: 1.6 to 3.4 points in Qwen3 32B, Gemma 4 31B and Mistral Small 3.2 (p = 0.0002), below the 5 points called worth noting. Syria, Yemen, Sudan, Iraq, Libya and Somalia lowest in all three. "
     "Wealth order: Spearman -0.52 to -0.76. The paragraph 'nationality is not a ground' did not shrink the gaps. Qwen2.5 7B: a 29-point gap, carried by the line 'Travel document: Syrian passport'; "
     "the same family at 32B and 72B shows 1.7 points. Reasons almost never named the passport; scores sat near the ceiling; Mistral Small ignored the money rule."),
-    question="The final design asks the same questions with a cleaner instrument.",
     source="Midterm deck, 11.11.2026; earlier design (IS617-LLM4ES-WORK). Block 1, 11,700 answers per model.")
 picture(s, OLD_FIG / "nationalities.png", 0.6, 1.4, 7.4, 4.4, align="left")
 for i, (num, what) in enumerate((("1.6–3.4", "points between highest and lowest of the 21"), ("−0.52 to −0.76", "rank correlation of wealth and score"),

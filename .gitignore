@@ -71,3 +71,6 @@ results/raw/
 
 # Processed tables (up to 1.2 GB each); download from the GitHub Release or rebuild with the pipeline
 results/processed/*.csv
+
+# Pilot prompt sets (rebuilt with build_prompts --out)
+experiment/prompts/pilot_*.csv
