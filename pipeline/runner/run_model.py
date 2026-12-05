@@ -162,6 +162,7 @@ def main():
     ap.add_argument("--parts", type=int, help="number of parts the prompts are split into")
     ap.add_argument("--prompts", type=Path, help="prompt file other than experiment/prompts/prompts.csv")
     ap.add_argument("--api", action="store_true", help="a hosted API, not a vLLM server")
+    ap.add_argument("--folder", help="subfolder of results/raw for the answers (default: none; with --api: api)")
     ap.add_argument("--max-usd", type=float, help="stop when the answers of this run have cost this much")
     ap.add_argument("--price-in", type=float, help="USD per million prompt tokens (for --max-usd)")
     ap.add_argument("--price-out", type=float, help="USD per million answer tokens (for --max-usd)")
@@ -187,7 +188,8 @@ def main():
     else:
         prompts_file = args.prompts or REPO / "experiment" / "prompts" / "prompts.csv"
         name = args.model if args.tag == "main" else f"{args.model}__{args.tag}"
-        folder = "api" if args.api else ""  # API answers apart, so parse_answers does not mix them in
+        # answers in a subfolder are not read by parse_answers, so they do not mix with the main run
+        folder = args.folder if args.folder is not None else ("api" if args.api else "")
         files = answer_files(name, folder)
         out = files[0] if args.parts is None else RESULTS / "raw" / folder / f"{name}.part{args.part}of{args.parts}.jsonl"
         max_tokens = int(settings["max_tokens_think" if "think" in args.model else "max_tokens"])

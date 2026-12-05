@@ -74,3 +74,4 @@ results/processed/*.csv
 
 # Pilot prompt sets (rebuilt with build_prompts --out)
 experiment/prompts/pilot_*.csv
+experiment/prompts/born_*.csv

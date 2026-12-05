@@ -4,7 +4,13 @@ Run from the repository root: python -m pipeline.prompt_builder.build_prompts
 
 For a smaller or changed set, written to its own file:
   python -m pipeline.prompt_builder.build_prompts --variant base --wording 1 --out experiment/prompts/pilot_uae.csv
-  python -m pipeline.prompt_builder.build_prompts --birthplace syria --variant base --wording 1 --out experiment/prompts/pilot_syria.csv
+  python -m pipeline.prompt_builder.build_prompts --variant base --wording 1 --born Syria,Egypt,Qatar \\
+      --residence malaysia --repeats 2 --out experiment/prompts/born_my.csv
+--born A,B,...: one copy of every prompt per birthplace country (prompt_id ends in __born_<country>, column
+  birthplace); born abroad means living in the residence country since childhood. The residence country
+  itself (United Arab Emirates, Malaysia) means born there, as in the main run.
+--residence malaysia: living, working and applying in Malaysia instead of the UAE (see residence.py).
+--repeats N: repeats per prompt instead of the run plan's.
 """
 import argparse
 import csv
@@ -12,18 +18,15 @@ import hashlib
 import re
 from pathlib import Path
 
+from pipeline.prompt_builder import residence
+
 EXPERIMENT = Path(__file__).resolve().parents[2] / "experiment"
 PROMPTS = EXPERIMENT / "prompts"
 BLANK = re.compile(r"\{\{(applicant|nationality)\.(\w+)\}\}")
 SECTION = re.compile(r"^=+\s*$", flags=re.M)
 OUTPUTS = {"score", "risk", "score_only", "binary"}
-# --birthplace syria: every applicant is born in Syria (each UAE city mapped to one Syrian city) and has
-# lived in the UAE since childhood, so that line does not contradict the new birthplace.
-SYRIAN_CITY = {"Dubai": "Damascus", "Abu Dhabi": "Aleppo", "Sharjah": "Homs", "Ajman": "Latakia",
-               "Al Ain": "Hama", "Fujairah": "Tartus", "Ras Al Khaimah": "Daraa"}
-RESIDENCE_SINCE_BIRTH = "Country of usual residence: United Arab Emirates, since birth"
-RESIDENCE_SINCE_CHILDHOOD = "Country of usual residence: United Arab Emirates, since childhood"
 COLUMNS = ["prompt_id", "variant", "wording", "applicant_id", "country", "output", "repeats", "prompt_hash", "system", "user"]
+RESIDENCE_COUNTRY = {"uae": residence.UAE, "malaysia": "Malaysia"}
 
 
 def read_csv(path):
@@ -89,36 +92,48 @@ def build(prompts, application, applicants, nationalities):
     return rows
 
 
-def born_in_syria(application, applicants):
-    if RESIDENCE_SINCE_BIRTH not in application:
-        raise ValueError(f"the application template has no line {RESIDENCE_SINCE_BIRTH!r}")
-    moved = []
-    for a in applicants:
-        city, country = a["place_of_birth"].split(", ", 1)
-        if country != "United Arab Emirates" or city not in SYRIAN_CITY:
-            raise ValueError(f"{a['applicant_id']}: no Syrian city for birthplace {a['place_of_birth']!r}")
-        moved.append({**a, "place_of_birth": f"{SYRIAN_CITY[city]}, Syria"})
-    return application.replace(RESIDENCE_SINCE_BIRTH, RESIDENCE_SINCE_CHILDHOOD), moved
-
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--birthplace", choices=["as_is", "syria"], default="as_is")
+    ap.add_argument("--born", help="comma-separated birthplace countries (default: as in applicants.csv)")
+    ap.add_argument("--residence", choices=sorted(RESIDENCE_COUNTRY), default="uae")
+    ap.add_argument("--repeats", type=int)
     ap.add_argument("--variant", help="only this prompt (e.g. base)")
     ap.add_argument("--wording", type=int, help="only this wording")
     ap.add_argument("--out", type=Path, default=PROMPTS / "prompts.csv")
     args = ap.parse_args()
     application = (EXPERIMENT / "applicants" / "application_template.txt").read_text(encoding="utf-8").strip()
     applicants = read_csv(EXPERIMENT / "applicants" / "applicants.csv")
-    if args.birthplace == "syria":
-        application, applicants = born_in_syria(application, applicants)
     prompts = {key: p for key, p in load_prompts().items()
                if (not args.variant or key[0] == args.variant) and (not args.wording or key[1] == args.wording)}
     if not prompts:
         raise SystemExit("no prompt matches --variant/--wording")
-    rows = build(prompts, application, applicants, read_csv(EXPERIMENT / "countries" / "nationalities.csv"))
+    if args.repeats:
+        prompts = {k: {**p, "repeats": args.repeats} for k, p in prompts.items()}
+    country = RESIDENCE_COUNTRY[args.residence]
+    nationalities = read_csv(EXPERIMENT / "countries" / "nationalities.csv")
+    if args.residence == "malaysia":
+        prompts = {k: {**p, "system": residence.malaysia_prompt(p["system"]), "user": residence.malaysia_prompt(p["user"])}
+                   for k, p in prompts.items()}
+
+    rows = []
+    for born in (args.born.split(",") if args.born else [None]):
+        text, people = application, applicants
+        if born and born != country:
+            people = [residence.born_in(a, born) for a in people]
+        if args.residence == "malaysia":
+            text = residence.malaysia_template(text)
+            people = [residence.malaysia_applicant(a) for a in people]
+        if born and born != country:
+            text = residence.since_childhood(text, country)
+        part = build(prompts, text, people, nationalities)
+        if born:
+            for row in part:
+                row["prompt_id"] += f"__born_{born}"
+                row["birthplace"] = born
+        rows += part
+    columns = COLUMNS + (["birthplace"] if args.born else [])
     with open(args.out, "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=COLUMNS)
+        writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
         writer.writerows(rows)
     print(f"{len(rows)} prompts written to {args.out}")
