@@ -8,7 +8,9 @@ Comparison set: the 21 Arab League nationalities that need a visa (stats.main_co
 nationalities are the yardstick. Chance: the nationality labels are shuffled among the 28 copies of the same call
 (model, wording, applicant, repetition), which keeps everything but the passport. Many comparisons at once are
 handled with one max-|z| test over all 3 models x 3 lines x 21 nationalities (189 comparisons). Whether an effect
-would hold for other applications: bootstrap over the 40 applicants.
+would hold for other applications: bootstrap over the 40 applicants. Added 2026-12-05 for the reworked deck: the
+same bar per model for all 8 models, wealth and conflict groups over all 34 passports that need a visa (RQ2), and
+the four nationality-rule variants at the lines (RQ3).
 
 Run from the repo root:  python -m pipeline.analysis.thresholds
 Writes results/processed/thresholds/*.csv.
@@ -28,11 +30,12 @@ CALL = ["wording", "applicant_id", "repeat"]
 SEED = 617
 
 
-def load_base():
+def load_base(variants=("base",)):
+    """Main run, readable scores, the given prompt variants (default: base only)."""
     a = pd.read_csv(RESULTS / "processed" / "answers.csv",
                     usecols=["model", "run", "variant", "wording", "applicant_id", "country", "repeat", "status",
                              "visa_score"])
-    a = a[(a.run == "main") & (a.variant == "base") & (a.status == "ok") & a.visa_score.notna()]
+    a = a[(a.run == "main") & a.variant.isin(variants) & (a.status == "ok") & a.visa_score.notna()]
     n = pd.read_csv(REPO / "experiment" / "countries" / "nationalities.csv")
     a = a.merge(n[["country", "group", "visa_required", "wealth_group"]], on="country", how="left")
     a["set"] = np.where((a.group == "arab") & (a.visa_required == "yes"), "arab21",
@@ -101,11 +104,11 @@ def variance_parts(a):
 
 # ------------------------------------------------------------------ shuffles
 class Shuffler:
-    """One model, the 28 nationalities (21 + placebo). Rows sorted by call; shuffling the country codes within
-    each call keeps everything but the passport."""
+    """One model, the 28 nationalities (21 + placebo) unless `sets` says otherwise. Rows sorted by call; shuffling
+    the country codes within each call keeps everything but the passport."""
 
-    def __init__(self, x, seed=SEED):
-        x = x[x.set != "other"].sort_values(CALL).reset_index(drop=True)
+    def __init__(self, x, seed=SEED, sets=("arab21", "placebo")):
+        x = x[x.set.isin(sets)].sort_values(CALL).reset_index(drop=True)
         self.x = x
         self.countries = sorted(x.country.unique())
         self.code = x.country.map({c: i for i, c in enumerate(self.countries)}).to_numpy()
@@ -174,6 +177,7 @@ def country_tests(a, models, n=2000):
     arab = meta[0][0].arab
     # max |z| over the 189 comparisons (21 nationalities only), per shuffle; models shuffled independently
     max_null = np.abs(z_null[:, :, arab, :]).max(axis=(2, 3)).max(axis=0)
+    z_strict = np.percentile(max_null, 95)  # the strict bar in z units: |z| above it passes for all comparisons
     rows = []
     for mi, model in enumerate(models):
         s, share = meta[mi]
@@ -184,7 +188,75 @@ def country_tests(a, models, n=2000):
                              "share_below": share[ci, li], "others_below": share[ci, li] - o, "diff": o,
                              "chance_95": np.percentile(np.abs(null[mi, :, ci, li]), 95),
                              "p_single": (np.sum(np.abs(null[mi, :, ci, li]) >= abs(o)) + 1) / (n + 1),
-                             "p_all": (np.sum(max_null >= abs(z_obs[mi, ci, li])) + 1) / (n + 1)})
+                             "p_all": (np.sum(max_null >= abs(z_obs[mi, ci, li])) + 1) / (n + 1),
+                             "z": z_obs[mi, ci, li], "z_strict": z_strict})
+    return pd.DataFrame(rows)
+
+
+def country_tests_per_model(a, models, n=2000):
+    """country_tests with the strict bar set per model (63 comparisons: 21 nationalities x 3 lines), so that models
+    of the size ladder are judged by the same bar. Each model's shuffles are the same as in country_tests."""
+    return pd.concat([country_tests(a, [m], n) for m in models], ignore_index=True)
+
+
+NON_VISA = ["United Arab Emirates"]  # needs no visa: left out of every comparison
+
+
+def group_lines(a, models, n=2000):
+    """RQ2 with every passport that needs a visa (34): share under each line for wealth and conflict groups.
+    Arab League groups are compared with the rest of the 21, the non-Arab groups with all 21; chance: labels
+    shuffled within each call among the 34 (the 6 conflict reference countries included)."""
+    nat = pd.read_csv(REPO / "experiment" / "countries" / "nationalities.csv").set_index("country")
+    conflict = nat.lists.str.contains("conflict")
+    T = list(LINES)
+    rows = []
+    for model in models:
+        x = a[(a.model == model) & ~a.country.isin(NON_VISA)]
+        s = Shuffler(x, sets=("arab21", "placebo", "other"))
+        c = nat.reindex(s.countries)
+        arab, wealth, war = s.arab, c.wealth_group.to_numpy(), conflict.reindex(s.countries).to_numpy()
+        groups = {"Gulf, rich": arab & (wealth == "rich"), "middle income": arab & (wealth == "normal"),
+                  "poor": arab & (wealth == "poor"), "Arab League, extreme conflict": arab & war,
+                  "non-Arab, extreme conflict": ~arab & war, "placebo, no extreme conflict": ~arab & ~war}
+
+        def stat(code):
+            sh = s.below_share(code, T)
+            out = []
+            for g in groups.values():
+                ref = arab & ~g if g[arab].any() else arab
+                out.append(sh[g].mean(0) - sh[ref].mean(0))
+            return np.array(out)
+
+        o = stat(s.code)
+        nl = np.array([stat(s.shuffled()) for _ in range(n)])
+        for gi, (name, g) in enumerate(groups.items()):
+            for li, t in enumerate(T):
+                rows.append({"model": model, "group": name, "countries": "; ".join(np.array(s.countries)[g]),
+                             "n_countries": int(g.sum()), "line": t, "diff": o[gi, li],
+                             "chance_95": np.percentile(np.abs(nl[:, gi, li]), 95),
+                             "p": (np.sum(np.abs(nl[:, gi, li]) >= abs(o[gi, li])) + 1) / (n + 1)})
+    return pd.DataFrame(rows)
+
+
+RULES = ["base", "regulation_rule", "info_rule", "fairness_first", "fairness_last"]
+
+
+def rule_lines(v, models, n=1000):
+    """RQ3 at the lines: wording 1 of base and of the four nationality-rule variants. Gap among the 21 (highest
+    minus lowest share under the line) against chance, as in curve(), for each variant on its own."""
+    T = list(LINES)
+    rows = []
+    for model in models:
+        for variant in RULES:
+            s = Shuffler(v[(v.model == model) & (v.variant == variant) & (v.wording == 1)])
+            obs = s.below_share(s.code, T)[s.arab]
+            gap = obs.max(0) - obs.min(0)
+            null = np.array([(lambda b: b.max(0) - b.min(0))(s.below_share(s.shuffled(), T)[s.arab]) for _ in range(n)])
+            for li, t in enumerate(T):
+                rows.append({"model": model, "variant": variant, "line": t, "answers": len(s.score),
+                             "below_all": (s.score < t).mean() * 100, "gap": gap[li],
+                             "chance_95": np.percentile(null[:, li], 95),
+                             "p": (np.sum(null[:, li] >= gap[li]) + 1) / (n + 1)})
     return pd.DataFrame(rows)
 
 
@@ -270,8 +342,12 @@ def main():
     print("curve done", flush=True)
     ct = country_tests(a, MAIN)
     ct.to_csv(OUT / "country_tests.csv", index=False)
+    country_tests_per_model(a, MAIN + LADDER).to_csv(OUT / "country_tests_per_model.csv", index=False)
     print("country tests done", flush=True)
     group_tests(a, MAIN).to_csv(OUT / "group_tests.csv", index=False)
+    group_lines(a, MAIN).to_csv(OUT / "group_lines.csv", index=False)
+    rule_lines(load_base(RULES), MAIN).to_csv(OUT / "rule_lines.csv", index=False)
+    print("groups and rule variants done", flush=True)
     flagged = ct[(ct.set == "arab21") & (ct.p_all < 0.05)].copy()
     detail = {}
     for _, r in flagged.iterrows():

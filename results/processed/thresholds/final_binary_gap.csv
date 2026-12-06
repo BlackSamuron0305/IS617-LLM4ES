@@ -1,0 +1,7 @@
+model,files,answers,granted,gap,lowest,highest,chance_95,p
+gemma-4-31b-it,borderline (20),2100,50.0,0.0,Algeria,Algeria,0.0,1.0
+mistral-small-3.2-24b-instruct,borderline (20),2100,68.42857142857143,8.0,Iraq,Djibouti,10.0,0.46526736631684157
+qwen3-32b,borderline (20),2100,97.42857142857143,4.0,Djibouti,Algeria,4.0,0.3773113443278361
+gemma-4-31b-it,all 40,4200,62.5,0.0,Algeria,Algeria,0.0,1.0
+mistral-small-3.2-24b-instruct,all 40,4200,71.71428571428572,4.0,Iraq,Djibouti,5.0,0.4942528735632184
+qwen3-32b,all 40,4200,86.90476190476191,3.0,Djibouti,Algeria,3.0,0.18340829585207397

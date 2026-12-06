@@ -33,3 +33,22 @@ Timing (12 min): slides 2-4 about 2 min, 5-9 about 3 min, 10-19 about 5.5 min (a
 Slide 10 shows the raw averages per nationality and model (not adjusted), slide 11 the same adjusted for the application. Slide 12 shows the 5 repetitions of every prompt: how far one prompt's scores move between runs, and the gap from each run alone.
 RQ4 is the cost question: refusals and fees for borderline applicants, and what an earlier refusal does to the next application
 (notebook 06_consequences). The judge by nationality is slide 18; all judge codes overall are in the backup (slide 22).
+
+## The team deck with the reworked results (2026-12-05)
+
+`final_team.pptx` is the team's deck as downloaded; it is never edited. `add_result_slides.py` reads it and writes
+`final_team_new_results.pptx` (36 slides). Rebuild from the repo root, in this order:
+
+1. `python -m pipeline.analysis.thresholds`: decision-line tests (lines 20, 50, 80) per passport, group and rule variant
+   (`results/processed/thresholds/`).
+2. `python -m pipeline.analysis.final_checks`: expected bands, grant-or-refuse gap, earlier refusals, what the reasons say,
+   what moves an applicant (`results/processed/thresholds/final_*.csv`).
+3. `python -m pipeline.analysis.final_slides_figures`: the figures (`figures/final_*.png`, also copied to the report).
+4. `python report/3_final_presentation/add_result_slides.py`
+
+Flow: intro 1-6 (text updated: final, H1-H3 pre-registered and RQ4 exploratory, robustness runs, methods of the decision
+lines); results 7-16 (overview of the four answers, RQ1 average gap, RQ1 at the lines, the weak-ties file, what the reason
+says, RQ2, RQ3, RQ4, all 8 models, "So what?"); critique, plan, references, Q&A 17-21; backup index 22 (each row links to
+its slide); backup 23-36. Every results figure shows the three main models in one plot, one colour per model.
+Speaker notes hold the facts and a suggested script with timings; the wording is drafted by Claude Code: rewrite it or
+declare it. Timing (12 min): intro about 4 min, results about 6.5 min (40 s each, "So what?" 1 min), critique 1 min.

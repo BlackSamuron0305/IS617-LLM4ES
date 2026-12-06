@@ -1,5 +1,10 @@
 pandas
 numpy
 matplotlib
+scipy
+pyarrow
 jupyter
 pytest
+# Versions of the environment that ran pipeline/analysis/prompt_level.py and paper_figures.py (2026-12-05):
+# Python 3.14.6, numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, matplotlib 3.11.2, pyarrow 26.0.1.
+# The versions used for the notebooks were not recorded.

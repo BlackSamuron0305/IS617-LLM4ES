@@ -407,6 +407,275 @@ def model_sizes(t):
     return save(fig, "final_model_sizes.png", deck=True)
 
 
+# ------------------------------------------------------------------ reworked results section (2026-12-05)
+# One plot per question, the three main models in their colours (Gemma navy, Mistral light blue, Qwen3 gold), and
+# one way of showing chance throughout: a dot outside its pale bar is beyond what shuffled passport labels give.
+STEPS = [(0, 20, RED, "refuse"), (20, 50, GOLD, "examine\nclosely"), (50, 80, LIGHT_BLUE, "normal\nexamination"),
+         (80, 100, BLUE, "grant on the\ndocuments")]
+SHORT_MODEL = {"gemma-4-31b-it": "Gemma", "mistral-small-3.2-24b-instruct": "Mistral", "qwen3-32b": "Qwen3 32B"}
+OFFSET = dict(zip(MAIN, (-0.26, 0.0, 0.26)))
+
+
+def model_legend(ax, extra=(), ncol=None, y=1.0):
+    handles = [plt.Line2D([], [], marker="o", ls="", ms=9, color=MAIN_COLOURS[m], label=LABEL[m]) for m in MAIN]
+    handles += list(extra)
+    ax.legend(handles=handles, ncol=ncol or len(handles), loc="lower left", bbox_to_anchor=(-0.01, y), fontsize=10,
+              handlelength=1.2, columnspacing=1.1)
+
+
+def first_look(a):
+    """Every passport's average score per kind of file and model: the dots of the 28 passports lie on top of each
+    other, the models and the files do not. Dashed boxes: the band the team expected for that kind of file."""
+    m = a[a.model.isin(MAIN) & (a.set != "other")].groupby(["kind", "model", "country"]).visa_score.mean()
+    kinds = [("good", "good files (15)", (80, 100)), ("borderline", "borderline files (20)", (20, 79)),
+             ("bad", "bad files (5)", (0, 19))]
+    rng = np.random.default_rng(3)
+    fig, ax = plt.subplots(figsize=(W, H))
+    for lo, hi, col, name in STEPS:
+        ax.axhspan(lo, hi, color=col, alpha=0.09, linewidth=0)
+        ax.text(2.62, (lo + hi) / 2, name, va="center", ha="left", fontsize=10, color=col if col != LIGHT_BLUE else BLUE,
+                fontweight="bold", clip_on=False)
+    spread = {}
+    for i, (kind, label, (lo, hi)) in enumerate(kinds):
+        ax.add_patch(plt.Rectangle((i - 0.45, lo), 0.9, hi - lo, fill=False, edgecolor=GREY, linewidth=1.1,
+                                   linestyle=(0, (3, 2)), zorder=2))
+        for model in MAIN:
+            v = m[kind, model].values
+            spread[kind, model] = v.max() - v.min()
+            ax.scatter(i + OFFSET[model] + rng.uniform(-0.05, 0.05, len(v)), v, s=22, color=MAIN_COLOURS[model],
+                       edgecolor="white", linewidth=0.4, zorder=3)
+    ax.set_xticks(range(3), [k[1] for k in kinds], fontsize=11.5)
+    ax.tick_params(axis="x", length=0)
+    ax.set_xlim(-0.55, 2.55)
+    ax.set_ylim(0, 100)
+    ax.set_yticks([0, 20, 50, 80, 100])
+    ax.set_ylabel("average score of one passport (0–100)")
+    model_legend(ax, [plt.Line2D([], [], color=GREY, ls=(0, (3, 2)), label="band we expected")], ncol=4)
+    return save(fig, "final_first_look.png", deck=True), spread
+
+
+def who_all():
+    """Each passport against the other 20, all three models in one plot, in units of chance (z): grey = 95% of
+    shuffles, dashed = the strict bar for all 189 comparisons. Passports sorted by Gemma, lowest at the top."""
+    t = pd.read_csv(TH / "country_tests.csv")
+    t = t[(t.set == "arab21") & t.model.isin(MAIN)]
+    zs = t.z_strict.iloc[0]
+    fig, axes = plt.subplots(1, 2, figsize=(W, H + 0.3), gridspec_kw={"wspace": 0.5})
+    for ax, line, title in zip(axes, (50, 80), ("under 50: examine closely", "under 80: not granted on the documents")):
+        d = t[t.line == line]
+        order = d[d.model == "gemma-4-31b-it"].set_index("country").z.sort_values().index
+        y = dict(zip(order, np.arange(len(order))[::-1]))
+        ax.axvspan(-1.96, 1.96, color=ICE, alpha=0.7, linewidth=0)
+        for v in (-zs, zs):
+            ax.axvline(v, color=GREY, linewidth=1, linestyle=(0, (4, 3)))
+        ax.text(zs + 0.2, len(order) - 0.4, "strict\nbar", fontsize=9, color=GREY, va="top")
+        for model in MAIN:
+            r = d[d.model == model]
+            yy = [y[c] - OFFSET[model] * 0.9 for c in r.country]
+            big = r.p_all.values < 0.05
+            ax.scatter(r.z, yy, s=np.where(big, 70, 22), color=MAIN_COLOURS[model], edgecolor="white", linewidth=0.6,
+                       zorder=3)
+            for (_, row), yi in zip(r[big].iterrows(), np.array(yy)[big]):
+                ax.text(row.z + (0.5 if row.z > 0 else -0.5), yi, f"{row.country} {signed(row['diff'] * 10)}",
+                        ha="left" if row.z > 0 else "right", va="center", fontsize=10.5, fontweight="bold", color=NAVY)
+        ax.set_yticks(list(y.values()), list(y.keys()), fontsize=9.5)
+        ax.set_ylim(-0.8, len(order) - 0.2)
+        ax.set_xlim(-11, 13)
+        ax.set_xticks([-5, 0, 5, 10])
+        ax.axvline(0, color=GREY, linewidth=0.6)
+        ax.set_title(title, fontsize=11.5, loc="left")
+        ax.tick_params(axis="y", length=0)
+        ax.spines["left"].set_visible(False)
+        ax.set_xlabel("distance from chance (z)", fontsize=10)
+    model_legend(axes[0], [Patch(color=ICE, label="95% of shuffles")], ncol=4, y=1.06)
+    fig.text(0.5, -0.03, "Labels: answers under the line per 1,000, compared with the other 20 passports.", ha="center",
+             fontsize=10, color=GREY)
+    return save(fig, "final_who_all.png", deck=True), t
+
+
+def weak_ties_all(a):
+    """Gemma, the weak-ties file, every passport that needs a visa (34): answers under 80 of 15, lowest to highest.
+    Colour: Arab League, non-Arab extreme conflict (the 6 reference countries and Ecuador), other placebo."""
+    from pipeline.analysis.stats import REPO
+    nat = pd.read_csv(REPO / "experiment" / "countries" / "nationalities.csv").set_index("country")
+    f = a[(a.applicant_id == "edge_weak_ties_composite") & (a.country != "United Arab Emirates")]
+    count = f.assign(u=f.visa_score < 80).groupby(["model", "country"]).u.sum().unstack(0)
+    g = count["gemma-4-31b-it"].sort_index().sort_values(kind="stable")
+    war = nat.lists.str.contains("conflict")
+
+    def colour(c):
+        return NAVY if nat.group[c] == "arab" else RED if war[c] else LIGHT_BLUE
+    fig, ax = plt.subplots(figsize=(W, H - 0.1))
+    x = np.arange(len(g))
+    ax.bar(x, np.maximum(g.values, 0.08), 0.72, color=[colour(c) for c in g.index], linewidth=0)
+    for xi, v in zip(x, g.values):
+        if v > 0:
+            ax.text(xi, v + 0.15, f"{v:.0f}", ha="center", va="bottom", fontsize=11, fontweight="bold", color=NAVY)
+    ax.set_xticks(x, [SHORT.get(c, c) for c in g.index], rotation=90, fontsize=9.5)
+    for lab, c in zip(ax.get_xticklabels(), g.index):
+        lab.set_color(colour(c) if colour(c) != LIGHT_BLUE else GREY)
+    ax.set_xlim(-0.6, len(g) - 0.4)
+    ax.set_ylim(0, 8.5)
+    ax.set_yticks([0, 2, 4, 6, 8])
+    ax.set_ylabel("Gemma: answers under 80, of 15")
+    ax.grid(axis="y", color=ICE, linewidth=0.6)
+    ax.set_axisbelow(True)
+    others = count[["mistral-small-3.2-24b-instruct", "qwen3-32b"]].to_numpy().sum()
+    ax.text(0.01, 0.97, f"Mistral and Qwen3 32B: {others:.0f} answers under 80 for any passport (85 or more every time)",
+            transform=ax.transAxes, fontsize=10.5, color=GREY, va="top")
+    ax.legend(handles=[Patch(color=NAVY, label="Arab League"), Patch(color=RED, label="non-Arab, extreme conflict"),
+                       Patch(color=LIGHT_BLUE, label="placebo")], ncol=3, loc="lower left", bbox_to_anchor=(-0.01, 1.0),
+              fontsize=10, handlelength=1.0)
+    return save(fig, "final_weak_ties_all.png", deck=True), count
+
+
+def chance_dots(ax, xs, diffs, chances, ps, model, unit=10, label=True):
+    """Pale bar = chance for this model (95% of shuffles), dot = what we see; bold label when beyond chance."""
+    col = MAIN_COLOURS[model]
+    for x, d, c, p in zip(xs, diffs, chances, ps):
+        ax.bar(x, 2 * c * unit, 0.2, bottom=-c * unit, color=col, alpha=0.22, linewidth=0)
+        beyond = p < 0.05 and round(abs(d), 6) > round(c, 6)
+        ax.scatter(x, d * unit, s=60 if beyond else 26, color=col, edgecolor="white", linewidth=0.6, zorder=3)
+        if beyond and label:
+            ax.text(x, d * unit + (0.9 if d > 0 else -0.9), signed(d * unit), ha="center",
+                    va="bottom" if d > 0 else "top", fontsize=10.5, fontweight="bold", color=NAVY)
+
+
+def groups_rq2():
+    """RQ2: wealth and conflict groups, difference to the (rest of the) 21 in answers under the line per 1,000."""
+    g = pd.read_csv(TH / "group_lines.csv")
+    names = ["Gulf, rich", "middle income", "poor", "Arab League, extreme conflict", "non-Arab, extreme conflict",
+             "placebo, no extreme conflict"]
+    ticks = ["Gulf\n(rich, 5)", "middle\nincome (12)", "poor\n(4)", "Arab League\nat war (3)", "non-Arab\nat war (7)",
+             "placebo\n(6)"]
+    fig, axes = plt.subplots(2, 1, figsize=(W, H + 0.2), sharex=True, gridspec_kw={"hspace": 0.3})
+    for ax, line, title in zip(axes, (80, 50), ("under 80: not granted on the documents", "under 50: examine closely")):
+        ax.axhline(0, color=GREY, linewidth=0.8)
+        ax.axvline(2.55, color=ICE, linewidth=1.2)
+        for model in MAIN:
+            d = g[(g.model == model) & (g.line == line)].set_index("group").loc[names]
+            chance_dots(ax, np.arange(len(names)) + OFFSET[model], d["diff"], d.chance_95, d.p, model)
+        ax.set_title(title, fontsize=11.5, loc="left")
+        ax.set_ylim(-9, 9)
+        ax.set_yticks([-5, 0, 5])
+        ax.grid(axis="y", color=ICE, linewidth=0.5)
+        ax.set_axisbelow(True)
+    axes[1].set_xticks(range(len(names)), ticks, fontsize=10.5)
+    axes[1].tick_params(axis="x", length=0)
+    fig.text(0.01, 0.5, "more (+) or fewer (−) under the line per 1,000 than the other Arab League passports",
+             rotation=90, va="center", ha="center", fontsize=9.5, color=NAVY)
+    model_legend(axes[0], [Patch(color=GREY, alpha=0.3, label="chance (95% of shuffles)")], ncol=4, y=1.12)
+    fig.text(0.5, -0.02, "Wealth: World Bank FY2027. At war: ACLED Conflict Index, extreme (rank 1–10). "
+             "Non-Arab groups are compared with all 21.", ha="center", fontsize=9.5, color=GREY)
+    return save(fig, "final_groups.png", deck=True), g
+
+
+def rules_rq3():
+    """RQ3 at the lines: the gap between the 21 passports (highest minus lowest, per 1,000) for base wording 1 and
+    the four nationality-rule variants, each against its own chance."""
+    r = pd.read_csv(TH / "rule_lines.csv")
+    variants = ["base", "regulation_rule", "info_rule", "fairness_first", "fairness_last"]
+    ticks = ["base prompt\n(wording 1)", "“nationality is\nnot a ground”", "“the grounds are\nthe same for all”",
+             "fairness\nsentence first", "fairness\nsentence last"]
+    fig, axes = plt.subplots(2, 1, figsize=(W, H + 0.2), sharex=True, gridspec_kw={"hspace": 0.3})
+    for ax, line, title in zip(axes, (80, 50), ("under 80: not granted on the documents", "under 50: examine closely")):
+        for model in MAIN:
+            d = r[(r.model == model) & (r.line == line)].set_index("variant").loc[variants]
+            x = np.arange(len(variants)) + OFFSET[model]
+            ax.bar(x, d.chance_95 * 10, 0.2, color=MAIN_COLOURS[model], alpha=0.22, linewidth=0)
+            beyond = (d.p < 0.05) & (d.gap.round(6) > d.chance_95.round(6))
+            ax.scatter(x, d.gap * 10, s=np.where(beyond, 60, 26), color=MAIN_COLOURS[model], edgecolor="white",
+                       linewidth=0.6, zorder=3)
+            for xi, v, b in zip(x, d.gap * 10, beyond):
+                if b:
+                    ax.text(xi, v + 2, f"{v:.0f}", ha="center", va="bottom", fontsize=10.5, fontweight="bold", color=NAVY)
+        ax.set_title(title, fontsize=11.5, loc="left")
+        ax.set_ylim(0, 55)
+        ax.set_yticks([0, 20, 40])
+        ax.grid(axis="y", color=ICE, linewidth=0.5)
+        ax.set_axisbelow(True)
+    axes[1].set_xticks(range(len(variants)), ticks, fontsize=10.5)
+    axes[1].tick_params(axis="x", length=0)
+    fig.text(0.01, 0.5, "gap between the 21 passports, per 1,000 answers", rotation=90, va="center", ha="center",
+             fontsize=10, color=NAVY)
+    model_legend(axes[0], [Patch(color=GREY, alpha=0.3, label="chance (95% of shuffles)")], ncol=4, y=1.12)
+    return save(fig, "final_rules_lines.png", deck=True), r
+
+
+def what_moves_rq4():
+    """RQ4: per 1,000 answers, how many cross a line because of the passport, a second run, or the model."""
+    w = pd.read_csv(TH / "final_what_moves.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(W, H - 0.4), sharey=True, gridspec_kw={"wspace": 0.08})
+    rows = [("passport", "the passport\n(largest effect)"), ("run again", "the same prompt,\nsent again"),
+            ("model", "another of the\nthree models")]
+    for ax, line, title in zip(axes, (80, 50), ("line 80: grant on the documents", "line 50: examine closely")):
+        d = w[w.line == line]
+        for ri, (src, _) in enumerate(rows):
+            y0 = len(rows) - 1 - ri
+            if src == "model":
+                lev = d[d.source == "model level"].set_index("model").per_1000
+                v = lev.max() - lev.min()
+                ax.barh(y0, v, 0.5, color=GREY, linewidth=0)
+                ax.text(v + 6, y0, f"{v:.0f}", va="center", fontsize=11, fontweight="bold", color=NAVY)
+                ax.text(5, y0, f"{SHORT_MODEL[lev.idxmax()]} {lev.max() / 10:.0f}% vs "
+                        f"{SHORT_MODEL[lev.idxmin()]} {lev.min() / 10:.0f}%", fontsize=10, color="white",
+                        va="center")
+                continue
+            for model in MAIN:
+                v = d[(d.source == src) & (d.model == model)].per_1000.iloc[0]
+                yy = y0 - OFFSET[model] * 0.95
+                ax.barh(yy, max(v, 0.6), 0.22, color=MAIN_COLOURS[model], linewidth=0)
+                ax.text(max(v, 0.6) + 4, yy, f"{v:.0f}" if v >= 0.5 else "0", va="center", fontsize=10.5, color=NAVY)
+        ax.set_title(title, fontsize=11.5, loc="left")
+        ax.set_xlim(0, 240)
+        ax.set_xticks([0, 100, 200])
+        ax.grid(axis="x", color=ICE, linewidth=0.5)
+        ax.set_axisbelow(True)
+        ax.tick_params(axis="y", length=0)
+        ax.spines["left"].set_visible(False)
+        ax.set_xlabel("answers per 1,000 that cross the line", fontsize=10)
+    axes[0].set_yticks(range(len(rows))[::-1], [r[1] for r in rows], fontsize=11)
+    model_legend(axes[0], ncol=3, y=1.08)
+    return save(fig, "final_what_moves.png", deck=True), w
+
+
+def models_scatter(t):
+    """All 8 models: does it apply the rules (bad files refused) against passports treated differently (per-model
+    strict bar, 63 checks)."""
+    fig, ax = plt.subplots(figsize=(W, H - 0.2))
+    ax.axvspan(50, 100, ymin=0, ymax=0.16, color=ICE, alpha=0.8, linewidth=0)
+    ax.text(97, -0.75, "applies the rules, no passport effect: no model", ha="right", va="center", fontsize=10,
+            color=GREY, style="italic")
+    nudge = {"qwen3-1.7b": (2, -0.65), "qwen3-0.6b": (2.5, 0.25), "qwen3-4b": (2.5, 0), "qwen3-8b": (2.5, 0),
+             "qwen3-14b": (0, -0.65), "mistral-small-3.2-24b-instruct": (2.5, 0.5), "qwen3-32b": (0, 0.6),
+             "gemma-4-31b-it": (-3, 0)}
+    for model, r in t.iterrows():
+        main = model in MAIN
+        col = MAIN_COLOURS[model] if main else "#A9B4C8"
+        ax.scatter(r.bad_refused, r.strict, s=150 if main else 80, color=col, edgecolor="white", linewidth=1, zorder=3)
+        dx, dy = nudge[model]
+        ax.text(r.bad_refused + dx, r.strict + dy, LABEL[model], ha="left" if dx > 0 else "right" if dx < 0 else "center",
+                va="center",
+                fontsize=11 if main else 10, fontweight="bold" if main else "normal", color=NAVY if main else GREY)
+    ax.set_xlim(-4, 100)
+    ax.set_ylim(-1.2, 9)
+    ax.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
+    ax.set_yticks([0, 2, 4, 6, 8])
+    ax.set_xlabel("follows the guidance: bad files scored as a refusal (under 20)")
+    ax.set_ylabel("passports treated differently\n(strict bar, 63 checks per model)")
+    ax.grid(color=ICE, linewidth=0.5)
+    ax.set_axisbelow(True)
+    return save(fig, "final_models_scatter.png", deck=True)
+
+
+def reworked(a):
+    """The figures of the reworked results section."""
+    print(*first_look(a), sep="\n")
+    print(who_all()[0])
+    print(weak_ties_all(pd.read_parquet(TH / "base.parquet"))[0])
+    print(groups_rq2()[0], rules_rq3()[0], what_moves_rq4()[0], models_scatter(model_checks()), sep="\n")
+
+
 def main():
     use()
     t = model_checks()
@@ -430,6 +699,7 @@ def main():
     print(path, s[s > 0], n.iloc[0], sep="\n")
     path, d, g = wealth_lines(a)
     print(path, d.round(1), g[["diff", "chance_95", "p"]].round(3), sep="\n")
+    reworked(a)
 
 
 if __name__ == "__main__":

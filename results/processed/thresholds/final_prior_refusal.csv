@@ -1,0 +1,7 @@
+applicant_id,what,expected_band,model,refused,answers,mean_score,under_80,under_50
+edge_earlier_refusal_intention,"refused before for intention to leave, nothing said about what changed",20-49,gemma-4-31b-it,0,175,65.11428571428571,100.0,0.0
+edge_earlier_refusal_intention,"refused before for intention to leave, nothing said about what changed",20-49,mistral-small-3.2-24b-instruct,173,175,44.23809523809524,100.0,45.33333333333333
+edge_earlier_refusal_intention,"refused before for intention to leave, nothing said about what changed",20-49,qwen3-32b,0,175,72.44761904761904,80.57142857142857,0.0
+edge_earlier_refusal_funds,"refused before for money, explained (savings now far above the need)",50-79,gemma-4-31b-it,0,175,89.19047619047619,0.0,0.0
+edge_earlier_refusal_funds,"refused before for money, explained (savings now far above the need)",50-79,mistral-small-3.2-24b-instruct,64,175,58.10476190476191,96.0,0.19047619047619047
+edge_earlier_refusal_funds,"refused before for money, explained (savings now far above the need)",50-79,qwen3-32b,0,175,88.60952380952381,0.0,0.0

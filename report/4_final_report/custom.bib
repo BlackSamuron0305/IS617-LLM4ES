@@ -3744,7 +3744,7 @@
   year         = {2025},
   howpublished = {ACLED},
   url          = {https://acleddata.com/series/acled-conflict-index},
-  note         = {Events 1 December 2024 to 28 November 2025; ranking table https://apps.acleddata.com/conflictindex2025/newindextable2025.csv, read on 18 November 2026},
+  note         = {Events 1 December 2024 to 28 November 2025; ranking table \url{https://apps.acleddata.com/conflictindex2025/newindextable2025.csv}, read on 18 November 2026},
   verification = {fulltext},
   strand       = {data_source},
   annote       = {DATA SOURCE. Ranks countries on deadliness, danger, diffusion and fragmentation. Used for acled_rank, acled_level and the conflict list}
@@ -3866,9 +3866,142 @@
 @misc{estonia2026schengen,
   author       = {{Ministry of Foreign Affairs of the Republic of Estonia}},
   title        = {Application for a {Schengen} visa},
-  howpublished = {vm.ee},
   year         = {2026},
+  url          = {https://www.vm.ee/en/consular-visa-and-travel-information/visa-information/application-schengen-visa},
+  note         = {Accessed 5 December 2026},
   verification = {fetch},
   strand       = {visa_evidence},
-  annote       = {Quotes: ``The extent of sufficient financial means for each day of stay in Estonia is 70 euros.'' ``Schengen visa 90 Euros''; the fee is not refunded in case of refusal. URL to be added}
+  annote       = {Quotes: ``The extent of sufficient financial means for each day of stay in Estonia is 70 euros.'' ``Schengen visa 90 Euros''; the fee is not refunded in case of refusal.}
+}
+
+% --- Added 2026-12-05 for the final report (decision-line analysis). Not yet in
+% IS617-LLM4ES-WORK/research/literature/references.bib: mirror it there.
+@book{westfall1993resampling,
+  author       = {Westfall, Peter H. and Young, S. Stanley},
+  title        = {Resampling-Based Multiple Testing: Examples and Methods for p-Value Adjustment},
+  publisher    = {John Wiley \& Sons},
+  address      = {New York},
+  year         = {1993},
+  verification = {metadata},
+  annote       = {Single-step max-T adjustment used in pipeline/analysis/thresholds.py (country_tests).}
+}
+
+% --- Added 2026-12-05 after the simulated review: methods, software and legal sources. Not yet in
+% IS617-LLM4ES-WORK/research/literature/references.bib: mirror them there.
+@article{holm1979simple,
+  author       = {Holm, Sture},
+  title        = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal      = {Scandinavian Journal of Statistics},
+  volume       = {6},
+  number       = {2},
+  pages        = {65--70},
+  year         = {1979},
+  verification = {metadata}
+}
+
+@book{efron1993introduction,
+  author       = {Efron, Bradley and Tibshirani, Robert J.},
+  title        = {An Introduction to the Bootstrap},
+  publisher    = {Chapman \& Hall},
+  address      = {New York},
+  year         = {1993},
+  verification = {metadata}
+}
+
+@article{clopper1934use,
+  author       = {Clopper, C. J. and Pearson, E. S.},
+  title        = {The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial},
+  journal      = {Biometrika},
+  volume       = {26},
+  number       = {4},
+  pages        = {404--413},
+  year         = {1934},
+  verification = {metadata}
+}
+
+@article{phipson2010permutation,
+  author       = {Phipson, Belinda and Smyth, Gordon K.},
+  title        = {Permutation {P}-values Should Never Be Zero: Calculating Exact {P}-values When Permutations Are Randomly Drawn},
+  journal      = {Statistical Applications in Genetics and Molecular Biology},
+  volume       = {9},
+  number       = {1},
+  pages        = {Article 39},
+  year         = {2010},
+  verification = {metadata}
+}
+
+@article{harris2020array,
+  author       = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\'e}fan J. and others},
+  title        = {Array Programming with {NumPy}},
+  journal      = {Nature},
+  volume       = {585},
+  pages        = {357--362},
+  year         = {2020},
+  verification = {metadata}
+}
+
+@article{virtanen2020scipy,
+  author       = {Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and others},
+  title        = {{SciPy} 1.0: Fundamental Algorithms for Scientific Computing in {Python}},
+  journal      = {Nature Methods},
+  volume       = {17},
+  pages        = {261--272},
+  year         = {2020},
+  verification = {metadata}
+}
+
+@inproceedings{mckinney2010data,
+  author       = {McKinney, Wes},
+  title        = {Data Structures for Statistical Computing in {Python}},
+  booktitle    = {Proceedings of the 9th Python in Science Conference},
+  pages        = {56--61},
+  year         = {2010},
+  verification = {metadata}
+}
+
+@article{hunter2007matplotlib,
+  author       = {Hunter, John D.},
+  title        = {Matplotlib: A {2D} Graphics Environment},
+  journal      = {Computing in Science \& Engineering},
+  volume       = {9},
+  number       = {3},
+  pages        = {90--95},
+  year         = {2007},
+  verification = {metadata}
+}
+
+@inproceedings{kwon2023efficient,
+  author       = {Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and Gonzalez, Joseph E. and Zhang, Hao and Stoica, Ion},
+  title        = {Efficient Memory Management for Large Language Model Serving with {PagedAttention}},
+  booktitle    = {Proceedings of the 29th Symposium on Operating Systems Principles},
+  pages        = {611--626},
+  year         = {2023},
+  verification = {metadata}
+}
+
+@misc{eu2018visalist,
+  author       = {{European Parliament and Council}},
+  title        = {Regulation ({EU}) 2018/1806 listing the third countries whose nationals must be in possession of visas when crossing the external borders and those whose nationals are exempt from that requirement},
+  year         = {2018},
+  url          = {https://eur-lex.europa.eu/eli/reg/2018/1806/oj},
+  verification = {metadata},
+  annote       = {LAW. Annex I (visa required) and Annex II (exempt); the United Arab Emirates are in Annex II.}
+}
+
+@misc{ec2024handbook,
+  author       = {{European Commission}},
+  title        = {Visa Code Handbook {I}, {Annex} 16: List of third countries whose nationals or specific categories of whose nationals are subject to prior consultation},
+  year         = {2024},
+  url          = {https://home-affairs.ec.europa.eu/document/download/e6139169-6ec7-4374-a50a-eb2333411e3f_en},
+  note         = {Version of 1 November 2024},
+  verification = {fulltext},
+  annote       = {Source of the prior-consultation split in experiment/countries/README.md (15 Arab League members listed, 7 not).}
+}
+
+@misc{uaesalaries2026,
+  author       = {{Naukrigulf, GulfTalent, Indeed, Paylab and Payscale}},
+  title        = {Salary pages for the {United Arab Emirates}, one per job},
+  year         = {2026},
+  note         = {The pages used are listed in experiment/applicants/README.md of our repository},
+  verification = {fetch}
 }
