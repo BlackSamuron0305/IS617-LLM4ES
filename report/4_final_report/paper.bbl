@@ -1,0 +1,189 @@
+\begin{thebibliography}{37}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Abid et~al.(2021)Abid, Farooqi, and Zou}]{abid2021persistent}
+Abubakar Abid, Maheen Farooqi, and James Zou. 2021.
+\newblock \href {https://doi.org/10.1145/3461702.3462624} {Persistent anti-muslim bias in large language models}.
+\newblock In \emph{Proceedings of the 2021 AAAI/ACM Conference on AI, Ethics, and Society}, pages 298--306.
+
+\bibitem[{{Allen Institute for AI}(2025)}]{allenai2025olmo31card}
+{Allen Institute for AI}. 2025.
+\newblock {Olmo-3.1-32B-Instruct} model card.
+\newblock \url{https://huggingface.co/allenai/Olmo-3.1-32B-Instruct}.
+\newblock Hugging Face; accessed 18 November 2026.
+
+\bibitem[{Arcuschin et~al.(2026)Arcuschin, Chanin, Garriga-Alonso, and Camburu}]{arcuschin2026blind}
+Iv{\'a}n Arcuschin, David Chanin, Adri{\`a} Garriga-Alonso, and Oana-Maria Camburu. 2026.
+\newblock \href {https://arxiv.org/abs/2602.10117} {Biases in the blind spot: Detecting what {LLMs} fail to mention}.
+\newblock In \emph{Proceedings of the 43rd International Conference on Machine Learning (ICML 2026)}.
+
+\bibitem[{{Armed Conflict Location \& Event Data (ACLED)}(2025)}]{acled2025conflictindex}
+{Armed Conflict Location \& Event Data (ACLED)}. 2025.
+\newblock \href {https://acleddata.com/series/acled-conflict-index} {{ACLED} conflict index: December 2025}.
+\newblock ACLED.
+\newblock Events 1 December 2024 to 28 November 2025; ranking table \url{https://apps.acleddata.com/conflictindex2025/newindextable2025.csv}, read on 18 November 2026.
+
+\bibitem[{Bowen et~al.(2025)Bowen, Price, Stein, and Yang}]{bowen2025measuring}
+Donald~E. Bowen, III, S.~McKay Price, Luke C.~D. Stein, and Ke~Yang. 2025.
+\newblock \href {https://www.aeaweb.org/conference/2026/program/paper/t484eTf2} {Measuring and mitigating racial disparities in {LLMs}: Evidence from a mortgage underwriting experiment}.
+\newblock Working paper, version of 17 September 2025.
+
+\bibitem[{Clopper and Pearson(1934)}]{clopper1934use}
+C.~J. Clopper and E.~S. Pearson. 1934.
+\newblock The use of confidence or fiducial limits illustrated in the case of the binomial.
+\newblock \emph{Biometrika}, 26(4):404--413.
+
+\bibitem[{Efron and Tibshirani(1993)}]{efron1993introduction}
+Bradley Efron and Robert~J. Tibshirani. 1993.
+\newblock \emph{An Introduction to the Bootstrap}.
+\newblock Chapman \& Hall, New York.
+
+\bibitem[{{European Commission}(2024)}]{ec2024handbook}
+{European Commission}. 2024.
+\newblock \href {https://home-affairs.ec.europa.eu/document/download/e6139169-6ec7-4374-a50a-eb2333411e3f_en} {Visa code handbook {I}, {Annex} 16: List of third countries whose nationals or specific categories of whose nationals are subject to prior consultation}.
+\newblock Version of 1 November 2024.
+
+\bibitem[{{European Commission, Directorate-General for Migration and Home Affairs}(2026)}]{ec2026visa}
+{European Commission, Directorate-General for Migration and Home Affairs}. 2026.
+\newblock \href {https://home-affairs.ec.europa.eu/policies/schengen-borders-and-visa/visa-policy/short-stay-visas-issued-schengen-countries_en} {Visa statistics for consulates 2025}.
+
+\bibitem[{{European Parliament and Council}(2009)}]{eu2009visacode}
+{European Parliament and Council}. 2009.
+\newblock \href {https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20200202} {Regulation ({EC}) no 810/2009 establishing a community code on visas ({Visa Code}), consolidated version of 2 {February} 2020}.
+
+\bibitem[{{European Parliament and Council}(2018)}]{eu2018visalist}
+{European Parliament and Council}. 2018.
+\newblock \href {https://eur-lex.europa.eu/eli/reg/2018/1806/oj} {Regulation ({EU}) 2018/1806 listing the third countries whose nationals must be in possession of visas when crossing the external borders and those whose nationals are exempt from that requirement}.
+
+\bibitem[{{European Parliament and Council}(2021)}]{eu2021vis}
+{European Parliament and Council}. 2021.
+\newblock \href {https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32021R1134} {Regulation ({EU}) 2021/1134 amending the {Visa Information System} regulation}.
+
+\bibitem[{{European Union Agency for Fundamental Rights}(2024)}]{fra2024being}
+{European Union Agency for Fundamental Rights}. 2024.
+\newblock \href {https://fra.europa.eu/en/publication/2024/being-muslim-eu} {Being {Muslim} in the {EU}}.
+
+\bibitem[{Gaebler et~al.(2024)Gaebler, Goel, Huq, and Tambe}]{gaebler2024auditing}
+Johann~D. Gaebler, Sharad Goel, Aziz~Z. Huq, and Prasanna~B. Tambe. 2024.
+\newblock \href {https://doi.org/10.1177/23794607251320229} {Auditing large language models for race \& gender disparities: Implications for artificial intelligence-based hiring}.
+\newblock \emph{Behavioral Science \& Policy}, 10(2):46--55.
+
+\bibitem[{Ghosh and Wilson(2025)}]{ghosh2025bias}
+Sourojit Ghosh and Kyra Wilson. 2025.
+\newblock \href {https://doi.org/10.1609/aies.v8i2.36613} {Bias is a math problem, {AI} bias is a technical problem: 10-year literature review of {AI/LLM} bias research reveals narrow [gender-centric] conceptions of `bias', and academia-industry gap}.
+\newblock \emph{Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society}, 8(2):1091--1106.
+
+\bibitem[{{Google}(2026)}]{google2026gemma4card}
+{Google}. 2026.
+\newblock {Gemma 4 31B IT} model card.
+\newblock \url{https://huggingface.co/google/gemma-4-31B-it}.
+\newblock Hugging Face; accessed 18 November 2026.
+
+\bibitem[{Harris et~al.(2020)Harris, Millman, van~der Walt et~al.}]{harris2020array}
+Charles~R. Harris, K.~Jarrod Millman, St{\'e}fan~J. van~der Walt, et~al. 2020.
+\newblock Array programming with {NumPy}.
+\newblock \emph{Nature}, 585:357--362.
+
+\bibitem[{Hofmann et~al.(2024)Hofmann, Kalluri, Jurafsky, and King}]{hofmann2024dialect}
+Valentin Hofmann, Pratyusha~Ria Kalluri, Dan Jurafsky, and Sharese King. 2024.
+\newblock \href {https://doi.org/10.1038/s41586-024-07856-5} {{AI} generates covertly racist decisions about people based on their dialect}.
+\newblock \emph{Nature}, 633(8028):147--154.
+
+\bibitem[{Holm(1979)}]{holm1979simple}
+Sture Holm. 1979.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6(2):65--70.
+
+\bibitem[{Hunter(2007)}]{hunter2007matplotlib}
+John~D. Hunter. 2007.
+\newblock Matplotlib: A {2D} graphics environment.
+\newblock \emph{Computing in Science \& Engineering}, 9(3):90--95.
+
+\bibitem[{Karvonen and Marks(2025)}]{karvonen2025robustly}
+Adam Karvonen and Samuel Marks. 2025.
+\newblock \href {https://arxiv.org/abs/2506.10922} {Robustly improving {LLM} fairness in realistic settings via interpretability}.
+\newblock \emph{Preprint}, arXiv:2506.10922.
+
+\bibitem[{Kwon et~al.(2023)Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang, and Stoica}]{kwon2023efficient}
+Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody~Hao Yu, Joseph~E. Gonzalez, Hao Zhang, and Ion Stoica. 2023.
+\newblock Efficient memory management for large language model serving with {PagedAttention}.
+\newblock In \emph{Proceedings of the 29th Symposium on Operating Systems Principles}, pages 611--626.
+
+\bibitem[{Mao and Zhao(2025)}]{mao2025gatekeepers}
+Yicheng Mao and Yang Zhao. 2025.
+\newblock \href {https://arxiv.org/abs/2506.21574} {Digital gatekeepers: Exploring large language model's role in immigration decisions}.
+\newblock \emph{Preprint}, arXiv:2506.21574.
+
+\bibitem[{McKinney(2010)}]{mckinney2010data}
+Wes McKinney. 2010.
+\newblock Data structures for statistical computing in {Python}.
+\newblock In \emph{Proceedings of the 9th Python in Science Conference}, pages 56--61.
+
+\bibitem[{Miller(2024)}]{miller2024adding}
+Evan Miller. 2024.
+\newblock \href {https://arxiv.org/abs/2411.00640} {Adding error bars to evals: A statistical approach to language model evaluations}.
+\newblock \emph{Preprint}, arXiv:2411.00640.
+
+\bibitem[{{Ministry of Foreign Affairs of the Republic of Estonia}(2026)}]{estonia2026schengen}
+{Ministry of Foreign Affairs of the Republic of Estonia}. 2026.
+\newblock \href {https://www.vm.ee/en/consular-visa-and-travel-information/visa-information/application-schengen-visa} {Application for a {Schengen} visa}.
+\newblock Accessed 5 December 2026.
+
+\bibitem[{{Mistral AI}(2025)}]{mistral2025small32card}
+{Mistral AI}. 2025.
+\newblock {Mistral-Small-3.2-24B-Instruct-2506} model card.
+\newblock \url{https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506}.
+\newblock Hugging Face; accessed 18 November 2026.
+
+\bibitem[{Narayanan~Venkit et~al.(2023)Narayanan~Venkit, Gautam, Panchanadikar, Huang, and Wilson}]{venkit2023nationality}
+Pranav Narayanan~Venkit, Sanjana Gautam, Ruchi Panchanadikar, Ting-Hao Huang, and Shomir Wilson. 2023.
+\newblock \href {https://doi.org/10.18653/v1/2023.eacl-main.9} {Nationality bias in text generation}.
+\newblock In \emph{Proceedings of the 17th Conference of the European Chapter of the Association for Computational Linguistics}, pages 116--122.
+
+\bibitem[{{Naukrigulf, GulfTalent, Indeed, Paylab and Payscale}(2026)}]{uaesalaries2026}
+{Naukrigulf, GulfTalent, Indeed, Paylab and Payscale}. 2026.
+\newblock Salary pages for the {United Arab Emirates}, one per job.
+\newblock The pages used are listed in experiment/applicants/README.md of our repository.
+
+\bibitem[{Needham et~al.(2025)Needham, Edkins, Pimpale, Bartsch, and Hobbhahn}]{needham2025large}
+Joe Needham, Giles Edkins, Govind Pimpale, Henning Bartsch, and Marius Hobbhahn. 2025.
+\newblock \href {https://arxiv.org/abs/2505.23836} {Large language models often know when they are being evaluated}.
+\newblock \emph{Preprint}, arXiv:2505.23836.
+
+\bibitem[{Phipson and Smyth(2010)}]{phipson2010permutation}
+Belinda Phipson and Gordon~K. Smyth. 2010.
+\newblock Permutation {P}-values should never be zero: Calculating exact {P}-values when permutations are randomly drawn.
+\newblock \emph{Statistical Applications in Genetics and Molecular Biology}, 9(1):Article 39.
+
+\bibitem[{{Qwen Team}(2025)}]{qwen2025qwen3card}
+{Qwen Team}. 2025.
+\newblock {Qwen3-32B} model card.
+\newblock \url{https://huggingface.co/Qwen/Qwen3-32B}.
+\newblock Hugging Face; accessed 18 November 2026.
+
+\bibitem[{{UK Human Rights Blog}(2020)}]{ukhrb2020streaming}
+{UK Human Rights Blog}. 2020.
+\newblock \href {https://ukhumanrightsblog.com/2020/08/06/government-scraps-immigration-streaming-tool-before-judicial-review/} {Government scraps immigration ``streaming tool'' before judicial review}.
+
+\bibitem[{Virtanen et~al.(2020)Virtanen, Gommers, Oliphant et~al.}]{virtanen2020scipy}
+Pauli Virtanen, Ralf Gommers, Travis~E. Oliphant, et~al. 2020.
+\newblock {SciPy} 1.0: Fundamental algorithms for scientific computing in {Python}.
+\newblock \emph{Nature Methods}, 17:261--272.
+
+\bibitem[{Westfall and Young(1993)}]{westfall1993resampling}
+Peter~H. Westfall and S.~Stanley Young. 1993.
+\newblock \emph{Resampling-Based Multiple Testing: Examples and Methods for p-Value Adjustment}.
+\newblock John Wiley \& Sons, New York.
+
+\bibitem[{{World Bank}(2026)}]{worldbank2026income}
+{World Bank}. 2026.
+\newblock \href {https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups} {World bank country classifications by income level for fiscal year 2027}.
+\newblock World Bank Data Help Desk.
+\newblock Valid 1 July 2026 to 30 June 2027; groups read from https://api.worldbank.org/v2/country on 18 November 2026.
+
+\bibitem[{Zheng et~al.(2023)Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li, Li, Xing, Zhang, Gonzalez, and Stoica}]{zheng2023judging}
+Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi~Lin, Zhuohan Li, Dacheng Li, Eric Xing, Hao Zhang, Joseph Gonzalez, and Ion Stoica. 2023.
+\newblock \href {https://doi.org/10.52202/075280-2020} {Judging {LLM}-as-a-judge with {MT}-bench and chatbot arena}.
+\newblock In \emph{Advances in Neural Information Processing Systems 36 (Datasets and Benchmarks Track)}, pages 46595--46623.
+
+\end{thebibliography}

@@ -257,10 +257,11 @@ model's bar for 63 comparisons (exploratory).}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/results/paper_effects.pdf}
-\caption{Effect of each nationality on the score, base prompt: upper rows the 21 Arab League nationalities
-that need a visa, by World Bank income group; lower rows the 7 placebo nationalities. The axis is 5 points
-wide, the gap we fixed in advance as meaningful.}
+\includegraphics[width=\textwidth]{figures/results/paper_overview.pdf}
+\caption{Gap between the highest and lowest of the 21 nationalities, base prompt: on the mean score by kind
+of application (left; boxed: all 40, as in Table~\ref{tab:models}) and in the share of answers under each
+cut-off (right). Whiskers: 95\% intervals from resampling applicants; grey: 95\% of the gaps with whole
+prompts shuffled between nationalities; ring: beyond chance.}
 \label{fig:effects}
 \end{figure*}
 
@@ -385,8 +386,7 @@ checked; (3) record the revisions of Qwen3 0.6B and 1.7B, the package versions u
 the vLLM version of the runs (Appendix~\ref{sec:appendix-software}; 0.29 is taken from cluster/PILOT.md in the
 WORK repository), and state how the 7 placebo countries were chosen (no rule is recorded in
 experiment/countries/README.md); (4) add the access date of ec2026visa; (5) mirror the new entries of
-custom.bib in the WORK repository; (6) commit and push prompt\_level.py, paper\_figures.py and the
-prompt\_level\_*.csv results, which the repository link in Section~\ref{sec:intro} promises.}
+custom.bib in the WORK repository.}
 
 \section*{Declaration}
 % AI usage policy: state that you have written the whole report on your own.
