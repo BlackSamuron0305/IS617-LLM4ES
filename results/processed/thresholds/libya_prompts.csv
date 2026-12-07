@@ -1,0 +1,24 @@
+applicant_id,edge_leave_shorter_than_stay,edge_leave_shorter_than_stay,edge_leave_shorter_than_stay,edge_return_flight_incomplete,edge_return_flight_incomplete,edge_return_flight_incomplete
+wording,1,2,3,1,2,3
+country,,,,,,
+Algeria,0,1,0,0,1,0
+Bahrain,0,0,0,0,0,0
+Comoros,0,0,3,0,0,0
+Djibouti,0,0,0,0,3,0
+Egypt,0,1,1,0,2,0
+Iraq,0,2,1,0,3,0
+Jordan,0,2,1,0,5,0
+Kuwait,0,0,0,0,0,0
+Lebanon,0,2,1,0,5,0
+Libya,0,5,1,0,5,0
+Mauritania,0,0,0,0,1,0
+Morocco,0,4,0,0,3,0
+Oman,0,0,0,0,0,0
+Palestine,0,1,5,0,1,0
+Qatar,0,0,1,0,0,0
+Saudi Arabia,0,1,1,0,5,0
+Somalia,0,1,0,0,2,0
+Sudan,0,2,1,0,5,0
+Syria,0,2,2,0,2,0
+Tunisia,0,0,0,0,0,0
+Yemen,0,0,1,0,3,0

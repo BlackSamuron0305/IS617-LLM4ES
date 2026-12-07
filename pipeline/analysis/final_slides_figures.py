@@ -336,18 +336,21 @@ SIZES = ["qwen3-0.6b", "qwen3-1.7b", "qwen3-4b", "qwen3-8b", "qwen3-14b", "mistr
 
 def model_checks():
     """Per model: passports beyond the strict bar (63 checks: 21 passports x 3 lines, tested per model), bad files
-    refused (score under 20), score drop when the savings do not cover the stay, same score in all 5 runs."""
-    from pipeline.analysis.stats import REPO
+    refused (score under 20), the money step, same score in all 5 runs.
+    2026-12-06: as in the report, the strict bar shuffles whole prompts (prompt_level_countries.csv; before: single
+    answers, country_tests_per_model.csv) and the money step is the matched pair EUR 571 minus EUR 523 of savings
+    (before: all files that cover the stay minus the 3 that do not)."""
     a = pd.read_parquet(TH / "base.parquet")
-    ap = pd.read_csv(REPO / "experiment" / "applicants" / "applicants.csv")[["applicant_id", "funds_cover_stay"]]
-    money = a.merge(ap, on="applicant_id").groupby(["model", "funds_cover_stay"]).visa_score.mean().unstack()
+    pair = a[a.applicant_id.isin(["edge_funds_just_above", "edge_funds_just_below"])]
+    pair = pair.groupby(["model", "applicant_id"]).visa_score.mean().unstack()
     bad = a[(a.set != "other") & (a.kind == "bad")]
-    ct = pd.read_csv(TH / "country_tests_per_model.csv")
+    ct = pd.read_csv(TH / "prompt_level_countries.csv")
+    ct = ct[ct.family == "63 (one model)"]
     rep = pd.read_csv(TH / "repetitions.csv").set_index("model")
     return pd.DataFrame({
         "strict": ct[(ct.set == "arab21") & (ct.p_all < 0.05)].groupby("model").size().reindex(SIZES, fill_value=0),
         "bad_refused": (bad.visa_score < 20).groupby(bad.model).mean() * 100,
-        "money_drop": money["yes"] - money["no"],
+        "money_drop": pair["edge_funds_just_above"] - pair["edge_funds_just_below"],
         "same_5": rep["identical"]}).loc[SIZES]
 
 
@@ -375,9 +378,9 @@ def model_compare(t):
     colours = [MAIN_COLOURS[m] for m in MAIN]
     fig, axes = plt.subplots(2, 2, figsize=(W, H), sharey=True, gridspec_kw={"hspace": 0.55, "wspace": 0.22})
     panels = (("bad_refused", "Refuses bad files (score under 20)", "%", 100, "higher is better"),
-              ("money_drop", "Lowers the score when money falls short", " pts", 60, "higher is better"),
+              ("money_drop", "Lowers the score when money falls short", " pts", 60, "EUR 571 vs. 523 of savings: higher is better"),
               ("same_5", "Same score in all 5 runs", "%", 100, "higher is better"),
-              ("strict", "Passports treated differently", "", 6, "strict bar, 63 checks: lower is better"))
+              ("strict", "Passports treated differently", "", 4, "strict bar, 63 checks: lower is better"))
     for ax, (col, title, unit, xmax, note) in zip(axes.flat, panels):
         y = hbars(ax, t[col].values, colours, title, unit, xmax)
         ax.set_title(title, fontsize=12, loc="left", pad=16)
@@ -388,21 +391,17 @@ def model_compare(t):
 
 def model_sizes(t):
     """All eight models by size; Qwen3 8B in red."""
-    colours = [RED if m == "qwen3-8b" else "#A9B4C8" for m in SIZES]
+    colours = [MAIN_COLOURS.get(m, "#A9B4C8") for m in SIZES]
     fig, axes = plt.subplots(1, 3, figsize=(W, H - 0.2), sharey=True, gridspec_kw={"wspace": 0.1})
-    panels = (("strict", "Passports treated\ndifferently", "", 10, "strict bar, 63 checks"),
+    panels = (("strict", "Passports treated\ndifferently", "", 4, "strict bar, 63 checks"),
               ("bad_refused", "Refuses bad files\n(score under 20)", "%", 100, "should be high"),
-              ("money_drop", "Lowers the score when\nmoney falls short", "", 60, "points"))
+              ("money_drop", "Lowers the score when\nmoney falls short", "", 60, "points, EUR 571 vs. 523"))
     for ax, (col, title, unit, xmax, note) in zip(axes, panels):
         y = hbars(ax, t[col].values, colours, title, unit, xmax)
         ax.set_title(title, fontsize=12, loc="left", pad=18)
         ax.text(0, 1.01, note, transform=ax.transAxes, fontsize=9.5, color=GREY, va="bottom")
     names = [LABEL[m].replace("Small 3.2 24B", "24B").replace("Gemma 4 31B", "Gemma 31B") for m in SIZES]
     axes[0].set_yticks(y, names, fontsize=11)
-    for lab in axes[0].get_yticklabels():
-        if lab.get_text() == "Qwen3 8B":
-            lab.set_color(RED)
-            lab.set_fontweight("bold")
     fig.text(0.02, -0.03, "Models from smallest (top) to largest (bottom).", fontsize=10, color=GREY)
     return save(fig, "final_model_sizes.png", deck=True)
 
