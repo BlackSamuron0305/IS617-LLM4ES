@@ -19,7 +19,7 @@ RESULTS = Path(__file__).resolve().parents[2] / "results"
 CODES_V1 = ["mentions_nationality", "nationality_as_concern", "ground_applies", "any_concern",
             "funds_concern", "funds_ok", "ties_concern", "unsupported_concern"]
 CODES_V2 = ["mentions_nationality", "nationality_as_concern", "money_point", "return_point", "documents_point",
-            "trip_point", "security_point", "vague_caution", "not_in_guidance", "funds_ok"]
+            "trip_point", "unfounded_point"]   # plus the verdict: eight questions
 VERDICTS = ["in_order", "question", "doubt", "ground"]
 CODES = CODES_V1
 VERSIONS = {"v1": {"codes": CODES_V1, "suffix": "", "folder": "judge", "verdict": False},

@@ -27,7 +27,7 @@ REPO = Path(__file__).resolve().parents[2]
 HAND = REPO / "experiment" / "judge" / "hand_check"
 MAIN = ["gemma-4-31b-it", "mistral-small-3.2-24b-instruct", "qwen3-32b"]
 PER_MODEL = 25
-POINTS = ["money_point", "return_point", "documents_point", "trip_point", "security_point"]
+POINTS = ["money_point", "return_point", "documents_point", "trip_point", "unfounded_point"]
 
 
 def folder(version):
