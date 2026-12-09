@@ -112,14 +112,15 @@ def spread_tests(b, models, n=5000):
 RULES = ["regulation_rule", "info_rule", "fairness_first", "fairness_last"]
 
 
-def rule_tests(models, n=2000):
+def rule_tests(models, n=2000, variants=RULES, levels=("call", "prompt")):
     """RQ3: spread under base minus spread under each nationality-rule variant, wording 1, the 21. Swap the two
     versions at random per call (as stats.paired_change_p) or per prompt (all repetitions of an applicant x
-    nationality together); two-sided; Holm over all models x variants, per level."""
+    nationality together); two-sided; Holm over all models x variants, per level. variant_tests passes every
+    variant with a score."""
     a = pd.read_csv(RESULTS / "processed" / "answers.csv",
                     usecols=["model", "run", "variant", "wording", "applicant_id", "country", "repeat", "status",
                              "visa_score"])
-    a = a[(a.run == "main") & a.variant.isin(["base", *RULES]) & (a.wording == 1) & (a.status == "ok")
+    a = a[(a.run == "main") & a.variant.isin(["base", *variants]) & (a.wording == 1) & (a.status == "ok")
           & a.visa_score.notna() & a.model.isin(models)]
     nat = pd.read_csv(REPO / "experiment" / "countries" / "nationalities.csv").set_index("country")
     arab21 = nat.index[(nat.group == "arab") & (nat.visa_required == "yes")]
@@ -127,8 +128,8 @@ def rule_tests(models, n=2000):
     rng = np.random.default_rng(SEED)
     rows = []
     for model in models:
-        for v in RULES:
-            for level in ("call", "prompt"):
+        for v in variants:
+            for level in levels:
                 key = ["applicant_id", "country"] + (["repeat"] if level == "call" else [])
                 x = a[a.model == model]
                 sa = x[x.variant == "base"].groupby(key).visa_score.agg(["sum", "count"])
@@ -250,14 +251,15 @@ def _effects(y, block, code, k):
     return np.bincount(code, y - bm[block], k) / np.bincount(code, minlength=k)
 
 
-def outcome_tests(x, outcome, n=2000):
+def outcome_tests(x, outcome, n=2000, block=("applicant_id",), levels=("call", "prompt")):
     """One model, one outcome on the 21 (one row per answer): gap and spread of the country effects, mean shuffled
     gap, and the p of the spread, with labels shuffled per call (applicant x repetition) and per prompt (applicant:
-    all repetitions of a prompt keep their label together)."""
+    all repetitions of a prompt keep their label together). block: the columns within which labels are shuffled
+    (add 'variant' when several prompt versions are pooled)."""
     rows = []
     rng = np.random.default_rng(SEED)
-    for level in ("call", "prompt"):
-        keys = ["applicant_id"] + (["repeat"] if level == "call" else [])
+    for level in levels:
+        keys = list(block) + (["repeat"] if level == "call" else [])
         u = x.groupby(keys + ["country"], as_index=False)[outcome].mean().sort_values(keys).reset_index(drop=True)
         block = u.groupby(keys, sort=False).ngroup().to_numpy()
         code = u.country.astype("category").cat.codes.to_numpy()
@@ -332,6 +334,105 @@ def consultation_tests(b, models, n=2000):
     return pd.DataFrame(rows)
 
 
+SCORE_VARIANTS = ["approval_norm", "arab_officer", "discretion", "estonian_officer", "fairness_first", "fairness_last",
+                  "few_shot", "few_shot_reversed", "info_rule", "lenient_officer", "minimal", "no_guidance",
+                  "realistic_context", "reason_first", "regulation_instruction", "regulation_rule", "regulation_text",
+                  "risk_scale", "score_only", "selectivity", "strict_officer"]
+
+
+def variant_tests(models, n=10000):
+    """RQ3 as asked since 2026-12-09 (does a different prompt change the gap?): every prompt version with a score
+    against the base prompt, prompts as units, two-sided; Holm over all models x the 21 versions (168 tests, so
+    10,000 swaps: with 2,000 the smallest possible p, 1/2001, cannot pass Holm). The four nationality sentences
+    are also tested on their own (rule_tests), as planned before the runs."""
+    out = rule_tests(models, n, SCORE_VARIANTS, ("prompt",))
+    out["gap_change"] = out.spread_variant - out.spread_base
+    return out
+
+
+CODES = ["mentions_nationality", "nationality_as_concern", "any_concern", "ground_applies", "funds_concern",
+         "ties_concern", "unsupported_concern"]
+
+
+def load_reasons(models):
+    """Main run, wording 1, the 21: answers joined with the judge's codes (one row per coded reason)."""
+    a = pd.read_csv(RESULTS / "processed" / "answers.csv",
+                    usecols=["model", "run", "variant", "wording", "prompt_id", "applicant_id", "country", "repeat",
+                             "status", "visa_score"])
+    nat = pd.read_csv(REPO / "experiment" / "countries" / "nationalities.csv").set_index("country")
+    arab21 = nat.index[(nat.group == "arab") & (nat.visa_required == "yes")]
+    a = a[(a.run == "main") & (a.wording == 1) & (a.status == "ok") & a.model.isin(models) & a.country.isin(arab21)]
+    codes = pd.read_csv(RESULTS / "processed" / "judge_codes.csv", usecols=["model", "prompt_id", "repeat", *CODES])
+    cover = pd.read_csv(REPO / "experiment" / "applicants" / "applicants.csv",
+                        usecols=["applicant_id", "funds_cover_stay"])
+    return a.merge(codes, on=["model", "prompt_id", "repeat"]).merge(cover, on="applicant_id")
+
+
+def _coupling(x, code, block, n, rng):
+    """Spearman correlation, across the 21, of the score effects with the effects on one code, and its mean over
+    prompt-level shuffles (the same shuffle for both, so answers keep their own score and reason). Answers whose
+    score is lower tend to raise more concerns, so the shuffles can give a correlation too: only a correlation
+    beyond the shuffled ones ties the nationalities' score gap to their reasons. p: two-sided, share of shuffles
+    at least as far from the shuffled mean."""
+    u = (x.groupby(list(block) + ["country"], as_index=False)
+         .agg(score=("visa_score", "mean"), y=(code, "mean")).sort_values(list(block)).reset_index(drop=True))
+    b = u.groupby(list(block), sort=False).ngroup().to_numpy()
+    c = u.country.astype("category").cat.codes.to_numpy()
+    k, s, y = c.max() + 1, u.score.to_numpy(float), 100 * u.y.to_numpy(float)
+
+    def rho(cc):
+        return pd.Series(_effects(s, b, cc, k)).rank().corr(pd.Series(_effects(y, b, cc, k)).rank())
+
+    null = np.array([rho(c[np.lexsort((rng.random(len(c)), b))]) for _ in range(n)])
+    obs, mid = rho(c), np.nanmean(null)
+    if np.isnan(obs):
+        return obs, mid, np.nan
+    return obs, mid, (np.sum(np.abs(null - mid) >= abs(obs - mid) - 1e-12) + 1) / (n + 1)
+
+
+def reason_tests(models=MAIN, n=2000):
+    """RQ4 as asked since 2026-12-09 (do the written reasons explain the gap?), exploratory: the judge's yes/no
+    codes (OLMo 3.1 32B, nationality hidden) per nationality, the 21, prompts as units. Two sets: the base prompt
+    (as RQ1) and every prompt version with a reason pooled (labels shuffled within version x applicant).
+    'funds_concern_covered' counts doubts about money only where the savings cover the stay. Holm over models x
+    outcomes, per set. Not yet checked against human coding."""
+    r = load_reasons(models)
+    rng = np.random.default_rng(SEED)
+    rows = []
+    for name, x0, block in [("base", r[r.variant == "base"], ("applicant_id",)),
+                            ("all versions", r, ("variant", "applicant_id"))]:
+        for model in models:
+            x = x0[x0.model == model]
+            outcomes = [("score", x[x.visa_score.notna()], "visa_score")]
+            outcomes += [(c, x.assign(y=100 * x[c]), "y") for c in CODES]
+            covered = x[x.funds_cover_stay == "yes"]
+            outcomes.append(("funds_concern_covered", covered.assign(y=100 * covered.funds_concern), "y"))
+            for outcome, d, col in outcomes:
+                t = outcome_tests(d, col, n, block, ("prompt",))[0]
+                row = {"set": name, "model": model, "outcome": outcome, "reasons": len(d), **t}
+                if outcome in ("any_concern", "funds_concern", "ties_concern", "unsupported_concern"):
+                    s = x[x.visa_score.notna()]
+                    row["rho_score"], row["rho_score_chance"], row["p_rho_score"] = _coupling(s, outcome, block,
+                                                                                              n, rng)
+                rows.append(row)
+    out = pd.DataFrame(rows).drop(columns="level")
+    tested = out.outcome != "score"
+    for name, g in out[tested & out.p.notna()].groupby("set"):
+        out.loc[g.index, "p_holm"] = holm(g.p).to_numpy()
+    for name, g in out[out.p_rho_score.notna()].groupby("set"):
+        out.loc[g.index, "p_rho_score_holm"] = holm(g.p_rho_score).to_numpy()
+    return out
+
+
+def rq_update():
+    """The tests for the research questions as worded since 2026-12-09: RQ3 over every prompt version, RQ4 on the
+    written reasons."""
+    variant_tests(MAIN + LADDER).to_csv(OUT / "prompt_level_all_variants.csv", index=False)
+    print("variants done", flush=True)
+    reason_tests().to_csv(OUT / "prompt_level_reasons.csv", index=False)
+    print("reasons done", flush=True)
+
+
 def extra():
     """The tests added after the first run: yes/no refusals, prior consultation, the variant table."""
     b = pd.read_parquet(OUT / "base.parquet")
@@ -361,4 +462,5 @@ def main():
 
 if __name__ == "__main__":
     import sys
-    extra() if sys.argv[1:] == ["extra"] else (main(), extra())
+    jobs = {"extra": extra, "rq": rq_update}
+    jobs[sys.argv[1]]() if sys.argv[1:2] else (main(), extra(), rq_update())
