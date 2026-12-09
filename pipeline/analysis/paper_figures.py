@@ -1,9 +1,10 @@
-"""Figures for the final report, sized for print (ACL: column 3.03 in, page 6.3 in) with 7-8 pt labels.
-Written 2026-12-05 after reviewers found the slide figures unreadable at print size. Colours from style.py.
+"""Figures 1 and 3 of the final report, sized for print (ACL column, 3.03 in) with 7-8 pt labels. Colours from
+style.py. Figure 2 (paper_overview.pdf) comes from overview_figures.py.
 
 Run from the repo root:  python -m pipeline.analysis.paper_figures
 Reads results/processed/thresholds/base.parquet and prompt_level_gaps.csv (python -m pipeline.analysis.thresholds,
-python -m pipeline.analysis.prompt_level). Writes report/4_final_report/figures/results/paper_*.pdf.
+python -m pipeline.analysis.prompt_level). Writes report/4_final_report/figures/results/paper_scores.pdf
+(share of answers at each score) and paper_cutoffs.pdf (gap among the 21 at the cut-offs).
 """
 import matplotlib
 
@@ -13,11 +14,11 @@ import numpy as np
 import pandas as pd
 
 from pipeline.analysis.stats import REPO, RESULTS
-from pipeline.analysis.style import BLUE, GOLD, GREY, ICE, LABEL, LIGHT_BLUE, MAIN, NAVY, RED
+from pipeline.analysis.style import BLUE, GOLD, GREY, ICE, LABEL, MAIN, NAVY, RED
 
 TH = RESULTS / "processed" / "thresholds"
 OUT = REPO / "report" / "4_final_report" / "figures" / "results"
-COLUMN, PAGE = 3.03, 6.3
+COLUMN = 3.03  # ACL column width (inches)
 BANDS = [(0, 20, "refuse"), (20, 50, "examine\nclosely"), (50, 80, "normal\nexamination"),
          (80, 101, "grant on\ndocuments")]
 
@@ -63,48 +64,6 @@ def scores(b):
     plt.close(fig)
 
 
-def effects(b):
-    """Results figure: each nationality's mean-score effect (deviation from the mean of the 21 for the same call),
-    on an axis 5 points wide, the gap fixed beforehand as meaningful. One row per main model."""
-    nat = pd.read_csv(REPO / "experiment" / "countries" / "nationalities.csv").set_index("country")
-    colour = {"rich": GOLD, "normal": LIGHT_BLUE, "poor": NAVY}
-    fig, axes = plt.subplots(3, 1, figsize=(PAGE, 1.5), sharex=True)
-    for ax, model in zip(axes, MAIN):
-        x = b[(b.model == model) & b.set.isin(["arab21", "placebo"])]
-        call = ["wording", "applicant_id", "repeat"]
-        ref = x[x.set == "arab21"].groupby(call).visa_score.mean().rename("ref")
-        e = x.join(ref, on=call).assign(d=lambda d: d.visa_score - d.ref).groupby("country").d.mean()
-        arab = e[e.index.isin(x.loc[x.set == "arab21", "country"].unique())].sort_values()
-        plac = e.drop(arab.index)
-        ax.axhline(0, color=ICE, lw=0.6, zorder=0)
-        ax.axvline(0, color=ICE, lw=0.6, zorder=0)
-        ax.scatter(plac, np.full(len(plac), -0.35), s=14, facecolors="white", edgecolors=GREY, linewidths=0.8,
-                   zorder=2)
-        ax.scatter(arab, np.full(len(arab), 0.35), s=16, c=[colour[nat.wealth_group[c]] for c in arab.index],
-                   edgecolors="white", linewidths=0.4, zorder=3)
-        for c, side in ((arab.index[0], "right"), (arab.index[-1], "left")):
-            ax.annotate(c, (arab[c], 0.35), xytext=(-4 if side == "right" else 4, 0), textcoords="offset points",
-                        ha=side, va="center", fontsize=6.5)
-        ax.set_ylim(-0.8, 0.8)
-        ax.set_yticks([0.35, -0.35], ["the 21", "placebo"])
-        ax.tick_params(axis="y", length=0)
-        ax.spines["left"].set_visible(False)
-        ax.text(-2.5, 0.75, f"{LABEL[model]}: gap {arab.max() - arab.min():.2f}", fontsize=7, fontweight="bold",
-                va="top")
-    axes[-1].set_xlim(-2.5, 2.5)
-    axes[-1].set_xlabel("score points above or below the mean of the 21 for the same application, repetition "
-                        "and wording (axis 5 points wide)")
-    handles = [plt.Line2D([], [], marker="o", ls="", color=colour[w], label=f"{w} (World Bank)", markersize=4)
-               for w in ("poor", "normal", "rich")]
-    handles.append(plt.Line2D([], [], marker="o", ls="", markerfacecolor="white", markeredgecolor=GREY,
-                              label="placebo", markersize=4))
-    fig.tight_layout(h_pad=0.2)
-    fig.legend(handles=handles, ncol=4, loc="upper center", bbox_to_anchor=(0.5, 0.0), handletextpad=0.2,
-               columnspacing=1.5)
-    fig.savefig(OUT / "paper_effects.pdf", bbox_inches="tight")
-    plt.close(fig)
-
-
 def cutoffs():
     """Appendix figure: gap among the 21 in the share of answers under each cut-off, against shuffles of whole
     prompts (95% of shuffles). One panel per main model; the cut-offs keep the order of the scale."""
@@ -141,7 +100,6 @@ def main():
     use()
     b = pd.read_parquet(TH / "base.parquet")
     scores(b)
-    effects(b)
     cutoffs()
     print("written to", OUT)
 

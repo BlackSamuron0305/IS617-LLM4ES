@@ -75,3 +75,13 @@ results/processed/*.csv
 # Pilot prompt sets (rebuilt with build_prompts --out)
 experiment/prompts/pilot_*.csv
 experiment/prompts/born_*.csv
+
+# LaTeX build leftovers (report/4_final_report/build.ps1 deletes them)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz

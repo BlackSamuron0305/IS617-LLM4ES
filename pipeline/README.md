@@ -4,13 +4,28 @@ One folder per step, in the order they run. Run every command from the repositor
 
 | Step | Command | Reads | Writes |
 |---|---|---|---|
-| 1. Build prompts | `python -m pipeline.prompt_builder.build_prompts` | `experiment/prompts/` (prompt files, `run_plan.csv`), `experiment/applicants/` (`application_template.txt`, `applicants.csv`), `experiment/countries/nationalities.csv` | `experiment/prompts/prompts.csv` |
+| 1. Build prompts | `python -m pipeline.prompt_builder.build_prompts` | `experiment/prompts/` (`shared/`, `base.txt`, `variants/`, `run_plan.csv`), `experiment/applicants/` (`application_template.txt`, `applicants.csv`), `experiment/countries/nationalities.csv` | `experiment/prompts/prompts.csv` |
 | 2. Run a model (cluster) | `python -m pipeline.runner.run_model --model qwen3-32b` | `prompts.csv`, `experiment/config/` | `results/raw/<model>.jsonl` |
 | 3. Read the answers | `python -m pipeline.answers.parse_answers` | `results/raw/*.jsonl` | `results/processed/answers.csv` |
 | 4. Build judge prompts | `python -m pipeline.judge.build_judge_prompts` | `answers.csv`, `experiment/judge/judge_prompt.txt` | `results/processed/judge_prompts.csv` (one per distinct prompt), `judge_links.csv` (answer to prompt) |
 | 5. Run the judge (cluster) | `python -m pipeline.runner.run_model --model olmo-3.1-32b-instruct --judge [--part i --parts n]` | `judge_prompts.csv` | `results/raw/judge/<judge>.jsonl` or `.part<i>of<n>.jsonl` |
 | 6. Read the judge codes | `python -m pipeline.judge.parse_judge --judge olmo-3.1-32b-instruct` | `results/raw/judge/<judge>*.jsonl`, `judge_links.csv` | `results/processed/judge_codes.csv` |
-| 7. Analysis | the notebooks in `pipeline/analysis/notebooks/` | `results/processed/` | `results/figures/` |
+| 7. Analysis | see below | `results/processed/` | `results/processed/thresholds/`, `results/figures/`, the report's figures |
+
+## Analysis: reproducing the final report
+
+The numbers and figures in `report/4_final_report/paper.tex` come from steps 1 to 6 and then these commands, in this order:
+
+| Step | Command | Reads | Writes | In the report |
+|---|---|---|---|---|
+| 7a. Cut-off tests (exploratory) | `python -m pipeline.analysis.thresholds` | `answers.csv`, `experiment/countries/nationalities.csv` | `results/processed/thresholds/base.parquet` (base prompt, main run: the input of 7b to 7d), `means.csv`, `bands.csv`, `score_values.csv`, `repetitions.csv`, `curve.csv`, `country_tests.csv`, `country_tests_per_model.csv`, `flagged.csv`, `flagged_detail.json` | Table 1 (bad files), the score shares, the appendices on the unit and the cut-offs |
+| 7b. Whole-prompt tests | `python -m pipeline.analysis.prompt_level` (`... prompt_level extra` reruns only the yes/no, prior-consultation and variant tests) | `base.parquet`, `answers.csv` | `results/processed/thresholds/prompt_level_*.csv` | Table 1 (chance gap, p, wealth, refused, cut-off effects), the variant and RQ3 tables, the appendices on the unit and the cut-offs |
+| 7c. Figures 1 and 3 | `python -m pipeline.analysis.paper_figures` | `base.parquet`, `prompt_level_gaps.csv` | `report/4_final_report/figures/results/paper_scores.pdf`, `paper_cutoffs.pdf` | Figures 1 and 3 |
+| 7d. Figure 2 | `python -m pipeline.analysis.overview_figures` (`--cached` redraws from an existing `overview_stats.csv`) | `base.parquet`, `prompt_level_gaps.csv` | `results/processed/thresholds/overview_stats.csv`, `report/4_final_report/figures/results/paper_overview.pdf` | Figure 2; the gap and its 95% interval in Table 1 |
+| 7e. Notebooks 01 to 06 | `jupyter nbconvert --to notebook --execute --inplace pipeline/analysis/notebooks/0*.ipynb` | `answers.csv`, `judge_codes.csv` | `results/figures/*.png`; notebook 02 also copies `wealth_conflict.png` to `report/4_final_report/figures/results/` | Table 1 (mean score, money step), Figure 4, the appendices on the earlier refusal and the reasons |
+| 8. The PDF | `.\build.ps1` in `report/4_final_report/` | `paper.tex`, `custom.bib`, `figures/` | `paper.pdf` | |
+
+`thresholds` and `prompt_level` run thousands of shuffles per model. The notebooks save every figure to `results/figures/` with `style.save(fig, name)`; `style.save(fig, name, paper=True)` also copies it into the report's figure folder, so use it only for figures the report includes. The slides are made by hand; no script writes them.
 
 ## Notes
 

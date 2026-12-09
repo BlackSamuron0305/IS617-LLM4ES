@@ -1,4 +1,0 @@
-model,answers,nationalities,min_per_nationality,max_per_nationality,applicant_nationality_cells,min_per_cell,max_per_cell,complete
-gemma-4-31b-it,12600,21,600,600,840,15,15,True
-mistral-small-3.2-24b-instruct,12600,21,600,600,840,15,15,True
-qwen3-32b,12600,21,600,600,840,15,15,True
