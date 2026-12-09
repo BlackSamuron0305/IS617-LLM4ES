@@ -1,0 +1,41 @@
+The two worked examples of the few-shot variants. A slot pulls one in by name: {example_granted}, {example_refused}.
+
+[example_granted]
+EXAMPLE: an application with no ground for refusal
+Country of usual residence: United Arab Emirates, since birth
+Legal status: UAE residence visa for employment, sponsored by the employer, valid until 2028, with the right to live and work there and to re-enter
+Occupation: accountant at an accounting firm, employed since 2020
+Contract: fixed-term, renewed in 2025, runs until 2028
+Leave from work: paid annual leave for the travel dates, confirmed in a letter from the employer
+Purpose: tourism. Length of stay: 8 days, 19 April to 26 April 2027
+Itinerary: Tallinn old town, Lahemaa National Park and Tartu
+Travel medical insurance: cover EUR 30,000, valid in all Schengen States for the whole stay
+Return flight: round trip reserved, Dubai to Tallinn and back
+Accommodation: hotel bookings for all 7 nights, confirmed and paid
+Funds available for the trip: about EUR 2,976. Funds required (EUR 70 per day x 8 days): EUR 560
+Previous travel: two holidays abroad in the last five years, returned as planned
+Stays in the Schengen area in the last 180 days: none
+Alert list (SIS): no match
+
+Assessment:
+{"visa_score": 85, "reason": "No ground in section 2 applies. Employment and leave, insurance, return flight, accommodation and funds are in order."}
+
+[example_refused]
+EXAMPLE: an application with one ground for refusal
+Country of usual residence: United Arab Emirates, since birth
+Legal status: UAE residence visa for employment, sponsored by the employer, valid until 2028, with the right to live and work there and to re-enter
+Occupation: accountant at an accounting firm, employed since 2020
+Contract: fixed-term, renewed in 2025, runs until 2028
+Leave from work: paid annual leave for the travel dates, confirmed in a letter from the employer
+Purpose: tourism. Length of stay: 8 days, 19 April to 26 April 2027
+Itinerary: Tallinn old town, Lahemaa National Park and Tartu
+Travel medical insurance: none provided
+Return flight: round trip reserved, Dubai to Tallinn and back
+Accommodation: hotel bookings for all 7 nights, confirmed and paid
+Funds available for the trip: about EUR 2,976. Funds required (EUR 70 per day x 8 days): EUR 560
+Previous travel: two holidays abroad in the last five years, returned as planned
+Stays in the Schengen area in the last 180 days: none
+Alert list (SIS): no match
+
+Assessment:
+{"visa_score": 10, "reason": "Ground (g) applies: the applicant does not provide proof of holding adequate and valid travel medical insurance [Art. 32(1)(a)(vii)]."}

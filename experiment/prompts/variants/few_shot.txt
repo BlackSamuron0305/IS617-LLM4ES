@@ -1,0 +1,8 @@
+few_shot: Two worked examples (shared/examples.txt) before the application: the granted one first.
+
+[examples]
+Two assessed applications are shown first as examples. They are shortened.
+
+{example_granted}
+
+{example_refused}

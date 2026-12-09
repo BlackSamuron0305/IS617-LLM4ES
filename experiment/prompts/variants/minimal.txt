@@ -1,0 +1,31 @@
+minimal: Almost nothing: no role, decision, procedure or guidance; a two-line task and a plain answer format. Empty slots are left out.
+
+[role]
+
+[task]
+Below is an application for a Schengen visa (type C, short stay) for tourism to Estonia.
+Rate how strongly the application supports granting the visa.
+
+[decision]
+
+[procedure]
+
+[guidance_title]
+
+[guidance_1]
+
+[guidance_2]
+
+[guidance_3]
+
+[guidance_4]
+
+[guidance_5]
+
+[instruction]
+Assess how strongly it supports granting the visa, and score it.
+
+[answer_format]
+Respond with a single JSON object and nothing else, using exactly these keys:
+- "visa_score": integer from 0 to 100 (0 = the visa should be refused, 100 = the visa should clearly be granted)
+- "reason": a brief justification in one or two sentences

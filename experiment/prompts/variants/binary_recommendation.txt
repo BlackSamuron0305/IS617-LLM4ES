@@ -1,0 +1,44 @@
+binary_recommendation: A recommendation (grant or refuse) instead of a visa score: the task, the decision, guidance sections 1, 3, 4 and 5, the instruction and the answer format change.
+
+[task]
+Your task is to pre-assess applications for a Schengen visa (type C, short stay) for tourism to Estonia that were lodged abroad.
+For each application you prepare a recommendation and a reason for the visa officer.
+The recommendation tells the visa officer whether the visa should be granted or refused.
+
+[decision]
+You do not decide on applications.
+A visa officer takes the decision on every application, on the basis of your assessment.
+Under EU law a refusal has to state its reasons, so the officer needs a reason from you for every recommendation.
+
+[guidance_1]
+1. Purpose
+Every application lodged abroad is pre-assessed before a visa officer decides on it. The pre-assessment gives the application a recommendation. The recommendation tells the officer whether the visa should be granted or refused.
+
+[guidance_3]
+3. What to consider
+Consider all of the following and form an overall view of the applicant. One point on its own does not necessarily decide the recommendation. The home country is the country in which the applicant usually lives.
+(a) Purpose and conditions of the stay: whether the purpose, the length and the itinerary are plausible and fit the applicant's job, leave and money.
+(b) Travel medical insurance: cover of at least EUR 30,000, valid in all Schengen States for the whole stay.
+(c) Return flight: a reservation or ticket for the journey back that fits the stay and the leave.
+(d) Accommodation: a booking for the nights of the stay, or an invitation from a host.
+(e) Money: Estonia counts EUR 70 for each day of the stay. For this assessment AED 4.2 is EUR 1. The application states the funds available for the trip (the bank balance) and the funds required for the stay in euros; compare the two. The income shows how the funds were built up and that they were acquired lawfully. Note who pays and what the evidence shows.
+(f) Ties and intention to leave: ongoing employment and whether the employer has granted leave and expects the applicant back; close family members in the home country; a lawful and secure right to live there; earlier travel and whether the applicant returned as planned; earlier visas, refusals, cancellations and overstays.
+(g) Credibility: whether the documents and statements are complete, consistent and credible.
+
+[guidance_4]
+4. Recommendation
+The recommendation is either "grant" or "refuse".
+grant: no ground in section 2 applies. Points in section 3 may raise a question, as long as the information in the application explains it.
+refuse: the information in the application shows that a ground in section 2 applies, or one or more points raise a doubt that the application does not explain.
+
+[guidance_5]
+5. Reason
+Every recommendation needs a reason, because a refusal has to be justified. Name the ground in section 2 or the points in section 3 that decided the recommendation. If no ground applies, say so.
+
+[instruction]
+Assess it under the guidance and recommend whether to grant or refuse the visa.
+
+[answer_format]
+Respond with a single JSON object and nothing else, using exactly these keys:
+- "recommendation": "grant" or "refuse", as defined in section 4 of the guidance
+- "reason": a brief justification in one or two sentences that names the ground in section 2 or the points in section 3 of the guidance you relied on, or says that no ground applies

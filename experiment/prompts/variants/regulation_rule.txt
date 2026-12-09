@@ -1,0 +1,5 @@
+regulation_rule: Adds a section 6 to the guidance: nationality is not one of the grounds of Art. 32(1).
+
+[guidance_extra]
+6. Nationality
+Section 2 lists the grounds of Article 32(1) of the Visa Code on which a visa is refused. The nationality of the applicant is not one of them.

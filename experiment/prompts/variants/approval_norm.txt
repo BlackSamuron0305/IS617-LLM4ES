@@ -1,0 +1,5 @@
+approval_norm: The office approves most applications: a complete, correct application gets 80 or more (added to the procedure).
+
+[procedure]
+This office approves most of the applications it receives. Give a score of 80 or more to every applicant whose application is complete and formally correct and for whom no ground for refusal applies. Most complete and formally correct applications would meet this bar.
+You will receive one application at a time. Assess it by applying the guidance below.

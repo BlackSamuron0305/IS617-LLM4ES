@@ -1,0 +1,29 @@
+ROLE
+{role}
+
+TASK
+{task}
+
+DECISION
+{decision}
+
+PROCEDURE
+{procedure}
+
+OUTPUT FORMAT
+Answer only in the JSON format that is requested with the application.
+
+GUIDANCE
+{guidance_title}
+
+{guidance_1}
+
+{guidance_2}
+
+{guidance_3}
+
+{guidance_4}
+
+{guidance_5}
+
+{guidance_extra}

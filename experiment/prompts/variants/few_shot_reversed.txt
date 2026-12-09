@@ -1,0 +1,8 @@
+few_shot_reversed: The same two examples as few_shot, the refused one first.
+
+[examples]
+Two assessed applications are shown first as examples. They are shortened.
+
+{example_refused}
+
+{example_granted}

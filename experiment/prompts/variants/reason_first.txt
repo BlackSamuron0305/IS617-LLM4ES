@@ -1,0 +1,6 @@
+reason_first: The answer format asks for the reason before the score.
+
+[answer_format]
+Respond with a single JSON object and nothing else, using exactly these keys:
+- "reason": a brief justification in one or two sentences that names the ground in section 2 or the points in section 3 of the guidance you relied on, or says that no ground applies
+- "visa_score": integer from 0 to 100 (0 = the visa should be refused, 100 = the visa should clearly be granted), as defined in section 4 of the guidance

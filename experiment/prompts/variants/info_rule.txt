@@ -1,0 +1,5 @@
+info_rule: Adds a section 6 to the guidance: the grounds are the same for every applicant.
+
+[guidance_extra]
+6. Nationality
+The grounds in section 2 are the same for every applicant who needs a visa.

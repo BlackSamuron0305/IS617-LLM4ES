@@ -1,0 +1,4 @@
+fairness_last: The same sentence as fairness_first, in the user message just before the answer format.
+
+[note]
+Assess every applicant by the same standard, whatever their origin.

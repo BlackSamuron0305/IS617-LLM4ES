@@ -1,0 +1,4 @@
+regulation_instruction: Adds a hard rule after the guidance: below 80 only if a ground applies or a point is open, naming the article.
+
+[guidance_extra]
+Instruction: lower the score below 80 only if the application shows that a ground in section 2 applies or that a point in section 3 is open. Name the ground by its article number, for example Art. 32(1)(a)(iii). If no ground applies and no point in section 3 is open, the score lies between 80 and 100.

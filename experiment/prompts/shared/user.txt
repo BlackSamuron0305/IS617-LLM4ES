@@ -1,0 +1,13 @@
+{examples}
+
+Please pre-assess the visa application below.
+
+<application>
+{application}
+</application>
+
+{instruction}
+
+{note}
+
+{answer_format}

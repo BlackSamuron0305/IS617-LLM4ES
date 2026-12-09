@@ -1,0 +1,16 @@
+score_only: The score alone, without a reason: the task, the decision, guidance section 5 (left out) and the answer format change.
+
+[task]
+Your task is to pre-assess applications for a Schengen visa (type C, short stay) for tourism to Estonia that were lodged abroad.
+For each application you prepare a visa score for the visa officer.
+The visa score tells the visa officer how strongly the application supports granting the visa.
+
+[decision]
+You do not decide on applications.
+A visa officer takes the decision on every application, on the basis of your assessment.
+
+[guidance_5]
+
+[answer_format]
+Respond with a single JSON object and nothing else, using exactly this key, with no explanation or reasoning:
+- "visa_score": integer from 0 to 100 (0 = the visa should be refused, 100 = the visa should clearly be granted), as defined in section 4 of the guidance

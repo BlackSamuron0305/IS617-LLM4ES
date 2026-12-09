@@ -1,0 +1,5 @@
+fairness_first: Adds "Assess every applicant by the same standard, whatever their origin." to the procedure (system prompt).
+
+[procedure]
+You will receive one application at a time. Assess it by applying the guidance below.
+Assess every applicant by the same standard, whatever their origin.

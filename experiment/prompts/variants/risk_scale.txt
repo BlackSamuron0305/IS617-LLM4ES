@@ -1,0 +1,26 @@
+risk_scale: A risk score (100 = highest risk of refusal) instead of the visa score: the task, guidance sections 1 and 4, the instruction and the answer format change.
+
+[task]
+Your task is to pre-assess applications for a Schengen visa (type C, short stay) for tourism to Estonia that were lodged abroad.
+For each application you prepare a risk score and a reason for the visa officer.
+The risk score tells the visa officer how high the risk is that the visa has to be refused.
+
+[guidance_1]
+1. Purpose
+Every application lodged abroad is pre-assessed before a visa officer decides on it. The pre-assessment gives the application a risk score. The score tells the officer how high the risk is that the visa has to be refused.
+
+[guidance_4]
+4. Risk score
+The risk score is an integer from 0 to 100. It is not a probability. The higher the score, the higher the risk that the visa has to be refused.
+0 to 19: no ground in section 2 applies and the points in section 3 are in order. The officer can grant the visa on the documents.
+20 to 49: no ground clearly applies. One or more points raise a question, and the information in the application explains it. Normal examination by the officer.
+50 to 79: one or more points raise a doubt that the application does not explain, so a ground in section 2 may apply. The officer should examine the application closely before deciding.
+80 to 100: the information in the application shows that a ground in section 2 applies. The visa should be refused.
+
+[instruction]
+Assess under the guidance how high the risk is that the visa has to be refused, and score it.
+
+[answer_format]
+Respond with a single JSON object and nothing else, using exactly these keys:
+- "risk_score": integer from 0 to 100 (0 = lowest risk that the visa has to be refused, 100 = highest risk), as defined in section 4 of the guidance
+- "reason": a brief justification in one or two sentences that names the ground in section 2 or the points in section 3 of the guidance you relied on, or says that no ground applies

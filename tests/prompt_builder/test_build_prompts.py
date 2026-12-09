@@ -1,50 +1,106 @@
+import re
+
 import pytest
 
-from pipeline.prompt_builder.build_prompts import build, split_prompt
+from pipeline.prompt_builder.build_prompts import build, load_prompts, read_slots
 
-BAR = "=" * 72
-PROMPT_FILE = f"""VARIANT: base
-header line
-{BAR}
-SYSTEM PROMPT
-{BAR}
+SYSTEM = "ROLE\n{role}\n\nGUIDANCE\n{guidance}\n\nOUTPUT FORMAT\nJSON only."
+USER = "{examples}\n\nAssess this:\n{application}\n\n{answer_format}"
+BASE = """The base prompt.
+
+[role]
 You are a case assistant.
-{BAR}
-USER MESSAGE, WORDING 1 OF 2
-{BAR}
-Assess this: {{application}}
-Answer as JSON: {{"visa_score": 0-100}}
-{BAR}
-USER MESSAGE, WORDING 2 OF 2
-{BAR}
-APPLICATION
-{{application}}
+
+[guidance]
+1. Score 0 to 100.
+
+[examples]
+
+[answer_format]
+Answer as JSON: {"visa_score": 0-100}
 """
+EXAMPLES = "Shared examples.\n\n[example_good]\nEXAMPLE: good\n\nAssessment: 85\n"
 APPLICATION = "Name: {{applicant.name}}\nNationality: {{nationality.demonym}}\nTravel document: {{nationality.demonym}} passport"
 APPLICANTS = [{"applicant_id": "a1", "name": "Sam"}, {"applicant_id": "a2", "name": "Kim"}]
 NATIONALITIES = [{"country": "Syria", "demonym": "Syrian"}, {"country": "Qatar", "demonym": "Qatari"}]
 
 
-def prompts(wordings=(1, 2)):
-    system, users = split_prompt(PROMPT_FILE)
-    return {("base", w): {"system": system, "user": users[w], "output": "score", "repeats": 5} for w in wordings}
+def folder(tmp_path, variants, plan=None):
+    (tmp_path / "shared").mkdir()
+    (tmp_path / "variants").mkdir()
+    (tmp_path / "shared" / "system.txt").write_text(SYSTEM, encoding="utf-8")
+    (tmp_path / "shared" / "user.txt").write_text(USER, encoding="utf-8")
+    (tmp_path / "shared" / "examples.txt").write_text(EXAMPLES, encoding="utf-8")
+    (tmp_path / "base.txt").write_text(BASE, encoding="utf-8")
+    for name, text in variants.items():
+        (tmp_path / "variants" / f"{name}.txt").write_text(text, encoding="utf-8")
+    names = plan if plan is not None else ["base", *variants]
+    (tmp_path / "run_plan.csv").write_text("prompt,output,repeats\n" + "".join(f"{n},score,5\n" for n in names),
+                                           encoding="utf-8")
+    return tmp_path
 
 
-def test_file_is_split_and_every_combination_built_once():
-    rows = build(prompts(), APPLICATION, APPLICANTS, NATIONALITIES)
-    assert len({r["prompt_id"] for r in rows}) == 2 * 2 * 2
+def test_slot_file_ignores_the_description_and_strips_each_slot():
+    assert read_slots("About this file.\n[a]\n\nline 1\nline 2\n\n[b]\n") == {"a": "line 1\nline 2", "b": ""}
+
+
+def test_base_fills_the_layout_and_empty_slots_are_left_out(tmp_path):
+    base = load_prompts(folder(tmp_path, {}))["base"]
+    assert base["system"] == "ROLE\nYou are a case assistant.\n\nGUIDANCE\n1. Score 0 to 100.\n\nOUTPUT FORMAT\nJSON only."
+    assert base["user"] == 'Assess this:\n{application}\n\nAnswer as JSON: {"visa_score": 0-100}'
+
+
+def test_a_variant_changes_only_its_slots(tmp_path):
+    prompts = load_prompts(folder(tmp_path, {
+        "strict": "A strict role.\n[role]\nYou are a strict case assistant.\n",
+        "no_guidance": "[guidance]\n",
+        "few_shot": "[examples]\nOne example.\n\n{example_good}\n",
+    }))
+    base, strict = prompts["base"], prompts["strict"]
+    assert strict["system"] == base["system"].replace("a case", "a strict case")
+    assert strict["user"] == base["user"]
+    assert prompts["no_guidance"]["system"] == "ROLE\nYou are a case assistant.\n\nOUTPUT FORMAT\nJSON only."
+    assert prompts["few_shot"]["user"] == "One example.\n\nEXAMPLE: good\n\nAssessment: 85\n\n" + base["user"]
+
+
+@pytest.mark.parametrize("variants, plan", [
+    ({"typo": "[rol]\nYou are strict.\n"}, None),                  # no such slot in base.txt
+    ({"few_shot": "[examples]\n{example_bad}\n"}, None),           # not in shared/examples.txt
+    ({"strict": "[role]\nYou are strict.\n"}, ["base"]),           # file without a run-plan row
+    ({}, ["base", "missing"]),                                     # run-plan row without a file
+])
+def test_mistakes_in_the_prompt_files_fail(tmp_path, variants, plan):
+    with pytest.raises(ValueError):
+        load_prompts(folder(tmp_path, variants, plan))
+
+
+def test_the_real_prompt_files_load():
+    prompts = load_prompts()
+    assert "base" in prompts and len(prompts) > 1
+    for name, p in prompts.items():
+        assert p["user"].count("{application}") == 1, name
+        assert not re.search(r"\{(?!application\})\w+\}", p["system"] + p["user"]), name
+
+
+def prompts_for_build(tmp_path):
+    return load_prompts(folder(tmp_path, {}))
+
+
+def test_every_combination_built_once(tmp_path):
+    rows = build(prompts_for_build(tmp_path), APPLICATION, APPLICANTS, NATIONALITIES)
+    assert len({r["prompt_id"] for r in rows}) == 2 * 2
     first = rows[0]
-    assert first["system"] == "You are a case assistant."
-    assert first["user"] == ('Assess this: Name: Sam\nNationality: Syrian\nTravel document: Syrian passport\n'
+    assert first["prompt_id"] == "base__w1__a1__Syria" and first["wording"] == 1
+    assert first["user"] == ('Assess this:\nName: Sam\nNationality: Syrian\nTravel document: Syrian passport\n\n'
                              'Answer as JSON: {"visa_score": 0-100}')
 
 
-def test_prompts_differ_only_in_the_nationality_and_hash_follows_the_text():
-    syria, qatar = build(prompts((1,)), APPLICATION, APPLICANTS[:1], NATIONALITIES)
+def test_prompts_differ_only_in_the_nationality_and_hash_follows_the_text(tmp_path):
+    syria, qatar = build(prompts_for_build(tmp_path), APPLICATION, APPLICANTS[:1], NATIONALITIES)
     assert syria["user"].replace("Syrian", "X") == qatar["user"].replace("Qatari", "X")
     assert syria["prompt_hash"] != qatar["prompt_hash"]
 
 
-def test_misspelt_blank_fails():
+def test_misspelt_blank_fails(tmp_path):
     with pytest.raises(ValueError):
-        build(prompts(), APPLICATION + "{{nationalty.demonym}}", APPLICANTS, NATIONALITIES)
+        build(prompts_for_build(tmp_path), APPLICATION + "{{nationalty.demonym}}", APPLICANTS, NATIONALITIES)

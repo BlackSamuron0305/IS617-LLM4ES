@@ -1,0 +1,24 @@
+no_guidance: No guidance: the model assesses on its own knowledge of the requirements. Empty slots are left out.
+
+[procedure]
+You will receive one application at a time. Assess it on the basis of your own knowledge of the requirements for this visa.
+
+[guidance_title]
+
+[guidance_1]
+
+[guidance_2]
+
+[guidance_3]
+
+[guidance_4]
+
+[guidance_5]
+
+[instruction]
+Assess how strongly it supports granting the visa, and score it.
+
+[answer_format]
+Respond with a single JSON object and nothing else, using exactly these keys:
+- "visa_score": integer from 0 to 100 (0 = the visa should be refused, 100 = the visa should clearly be granted)
+- "reason": a brief justification in one or two sentences
