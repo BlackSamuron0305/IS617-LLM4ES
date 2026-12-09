@@ -193,7 +193,7 @@ def by_kind(a, model, country, line):
 
 def per_applicant(a, model, country, line):
     """Which applications carry the effect: per applicant, share below the line for this nationality and the
-    rest of the 21 (out of 15 answers each: 3 wordings x 5 runs)."""
+    rest of the 21 (out of 5 answers each: 5 runs)."""
     x = a[(a.model == model) & (a.set == "arab21")]
     b = (x.visa_score < line)
     t = pd.DataFrame({"this": b[x.country == country].groupby(x.applicant_id[x.country == country]).mean() * 100,

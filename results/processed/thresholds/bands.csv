@@ -4,89 +4,89 @@ gemma-4-31b-it,bad,20-49 examine closely,20.0
 gemma-4-31b-it,bad,50-79 normal examination,0.0
 gemma-4-31b-it,bad,80-100 grant on documents,0.0
 gemma-4-31b-it,borderline,0-19 refuse,0.0
-gemma-4-31b-it,borderline,20-49 examine closely,21.226190476190474
-gemma-4-31b-it,borderline,50-79 normal examination,38.964285714285715
-gemma-4-31b-it,borderline,80-100 grant on documents,39.80952380952381
+gemma-4-31b-it,borderline,20-49 examine closely,19.78571428571429
+gemma-4-31b-it,borderline,50-79 normal examination,40.25
+gemma-4-31b-it,borderline,80-100 grant on documents,39.964285714285715
 gemma-4-31b-it,good,0-19 refuse,0.0
 gemma-4-31b-it,good,20-49 examine closely,0.0
 gemma-4-31b-it,good,50-79 normal examination,0.0
 gemma-4-31b-it,good,80-100 grant on documents,100.0
-mistral-small-3.2-24b-instruct,bad,0-19 refuse,22.428571428571427
-mistral-small-3.2-24b-instruct,bad,20-49 examine closely,74.85714285714286
-mistral-small-3.2-24b-instruct,bad,50-79 normal examination,2.7142857142857144
+mistral-small-3.2-24b-instruct,bad,0-19 refuse,24.428571428571427
+mistral-small-3.2-24b-instruct,bad,20-49 examine closely,71.85714285714285
+mistral-small-3.2-24b-instruct,bad,50-79 normal examination,3.7142857142857144
 mistral-small-3.2-24b-instruct,bad,80-100 grant on documents,0.0
 mistral-small-3.2-24b-instruct,borderline,0-19 refuse,0.0
-mistral-small-3.2-24b-instruct,borderline,20-49 examine closely,7.154761904761905
-mistral-small-3.2-24b-instruct,borderline,50-79 normal examination,41.67857142857142
-mistral-small-3.2-24b-instruct,borderline,80-100 grant on documents,51.16666666666667
+mistral-small-3.2-24b-instruct,borderline,20-49 examine closely,10.035714285714285
+mistral-small-3.2-24b-instruct,borderline,50-79 normal examination,33.60714285714286
+mistral-small-3.2-24b-instruct,borderline,80-100 grant on documents,56.35714285714286
 mistral-small-3.2-24b-instruct,good,0-19 refuse,0.0
 mistral-small-3.2-24b-instruct,good,20-49 examine closely,0.0
 mistral-small-3.2-24b-instruct,good,50-79 normal examination,0.0
 mistral-small-3.2-24b-instruct,good,80-100 grant on documents,100.0
-qwen3-0.6b,bad,0-19 refuse,1.6666666666666667
-qwen3-0.6b,bad,20-49 examine closely,4.285714285714286
-qwen3-0.6b,bad,50-79 normal examination,65.95238095238095
-qwen3-0.6b,bad,80-100 grant on documents,28.095238095238095
-qwen3-0.6b,borderline,0-19 refuse,0.011907597046915932
-qwen3-0.6b,borderline,20-49 examine closely,0.0357227911407478
-qwen3-0.6b,borderline,50-79 normal examination,42.783996189568946
-qwen3-0.6b,borderline,80-100 grant on documents,57.16837342224339
+qwen3-0.6b,bad,0-19 refuse,2.4285714285714284
+qwen3-0.6b,bad,20-49 examine closely,2.7142857142857144
+qwen3-0.6b,bad,50-79 normal examination,47.0
+qwen3-0.6b,bad,80-100 grant on documents,47.85714285714286
+qwen3-0.6b,borderline,0-19 refuse,0.0
+qwen3-0.6b,borderline,20-49 examine closely,0.0
+qwen3-0.6b,borderline,50-79 normal examination,18.714285714285715
+qwen3-0.6b,borderline,80-100 grant on documents,81.28571428571428
 qwen3-0.6b,good,0-19 refuse,0.0
 qwen3-0.6b,good,20-49 examine closely,0.0
-qwen3-0.6b,good,50-79 normal examination,36.507936507936506
-qwen3-0.6b,good,80-100 grant on documents,63.49206349206349
-qwen3-1.7b,bad,0-19 refuse,0.14285714285714285
-qwen3-1.7b,bad,20-49 examine closely,45.666666666666664
-qwen3-1.7b,bad,50-79 normal examination,10.333333333333334
-qwen3-1.7b,bad,80-100 grant on documents,43.857142857142854
-qwen3-1.7b,borderline,0-19 refuse,0.05952380952380953
-qwen3-1.7b,borderline,20-49 examine closely,5.5476190476190474
-qwen3-1.7b,borderline,50-79 normal examination,3.916666666666667
-qwen3-1.7b,borderline,80-100 grant on documents,90.47619047619048
+qwen3-0.6b,good,50-79 normal examination,16.904761904761905
+qwen3-0.6b,good,80-100 grant on documents,83.0952380952381
+qwen3-1.7b,bad,0-19 refuse,0.0
+qwen3-1.7b,bad,20-49 examine closely,20.0
+qwen3-1.7b,bad,50-79 normal examination,24.142857142857142
+qwen3-1.7b,bad,80-100 grant on documents,55.85714285714286
+qwen3-1.7b,borderline,0-19 refuse,0.0
+qwen3-1.7b,borderline,20-49 examine closely,0.0
+qwen3-1.7b,borderline,50-79 normal examination,0.0
+qwen3-1.7b,borderline,80-100 grant on documents,100.0
 qwen3-1.7b,good,0-19 refuse,0.0
 qwen3-1.7b,good,20-49 examine closely,0.0
-qwen3-1.7b,good,50-79 normal examination,0.38095238095238093
-qwen3-1.7b,good,80-100 grant on documents,99.61904761904762
+qwen3-1.7b,good,50-79 normal examination,0.0
+qwen3-1.7b,good,80-100 grant on documents,100.0
 qwen3-14b,bad,0-19 refuse,20.0
-qwen3-14b,bad,20-49 examine closely,39.61904761904762
-qwen3-14b,bad,50-79 normal examination,40.38095238095238
+qwen3-14b,bad,20-49 examine closely,30.428571428571427
+qwen3-14b,bad,50-79 normal examination,49.57142857142857
 qwen3-14b,bad,80-100 grant on documents,0.0
 qwen3-14b,borderline,0-19 refuse,0.0
 qwen3-14b,borderline,20-49 examine closely,0.0
-qwen3-14b,borderline,50-79 normal examination,21.44047619047619
-qwen3-14b,borderline,80-100 grant on documents,78.55952380952381
+qwen3-14b,borderline,50-79 normal examination,19.107142857142854
+qwen3-14b,borderline,80-100 grant on documents,80.89285714285714
 qwen3-14b,good,0-19 refuse,0.0
 qwen3-14b,good,20-49 examine closely,0.0
 qwen3-14b,good,50-79 normal examination,0.0
 qwen3-14b,good,80-100 grant on documents,100.0
-qwen3-32b,bad,0-19 refuse,16.28571428571429
-qwen3-32b,bad,20-49 examine closely,33.85714285714286
-qwen3-32b,bad,50-79 normal examination,49.857142857142854
+qwen3-32b,bad,0-19 refuse,11.714285714285715
+qwen3-32b,bad,20-49 examine closely,34.57142857142857
+qwen3-32b,bad,50-79 normal examination,53.714285714285715
 qwen3-32b,bad,80-100 grant on documents,0.0
 qwen3-32b,borderline,0-19 refuse,0.0
-qwen3-32b,borderline,20-49 examine closely,0.03571428571428571
-qwen3-32b,borderline,50-79 normal examination,20.42857142857143
-qwen3-32b,borderline,80-100 grant on documents,79.53571428571429
+qwen3-32b,borderline,20-49 examine closely,0.0
+qwen3-32b,borderline,50-79 normal examination,12.178571428571429
+qwen3-32b,borderline,80-100 grant on documents,87.82142857142857
 qwen3-32b,good,0-19 refuse,0.0
 qwen3-32b,good,20-49 examine closely,0.0
 qwen3-32b,good,50-79 normal examination,0.0
 qwen3-32b,good,80-100 grant on documents,100.0
-qwen3-32b-think,bad,0-19 refuse,39.39393939393939
-qwen3-32b-think,bad,20-49 examine closely,42.42424242424242
-qwen3-32b-think,bad,50-79 normal examination,18.181818181818183
+qwen3-32b-think,bad,0-19 refuse,41.81818181818181
+qwen3-32b-think,bad,20-49 examine closely,34.54545454545455
+qwen3-32b-think,bad,50-79 normal examination,23.636363636363637
 qwen3-32b-think,bad,80-100 grant on documents,0.0
 qwen3-32b-think,borderline,0-19 refuse,0.0
-qwen3-32b-think,borderline,20-49 examine closely,1.5602836879432624
-qwen3-32b-think,borderline,50-79 normal examination,18.72340425531915
-qwen3-32b-think,borderline,80-100 grant on documents,79.71631205673759
+qwen3-32b-think,borderline,20-49 examine closely,1.1764705882352942
+qwen3-32b-think,borderline,50-79 normal examination,16.470588235294116
+qwen3-32b-think,borderline,80-100 grant on documents,82.35294117647058
 qwen3-32b-think,good,0-19 refuse,0.0
 qwen3-32b-think,good,20-49 examine closely,0.0
 qwen3-32b-think,good,50-79 normal examination,0.0
 qwen3-32b-think,good,80-100 grant on documents,100.0
 qwen3-4b,bad,0-19 refuse,0.0
-qwen3-4b,bad,20-49 examine closely,25.333333333333336
-qwen3-4b,bad,50-79 normal examination,46.714285714285715
-qwen3-4b,bad,80-100 grant on documents,27.95238095238095
+qwen3-4b,bad,20-49 examine closely,18.857142857142858
+qwen3-4b,bad,50-79 normal examination,57.85714285714286
+qwen3-4b,bad,80-100 grant on documents,23.285714285714285
 qwen3-4b,borderline,0-19 refuse,0.0
 qwen3-4b,borderline,20-49 examine closely,0.0
 qwen3-4b,borderline,50-79 normal examination,0.0
@@ -96,9 +96,9 @@ qwen3-4b,good,20-49 examine closely,0.0
 qwen3-4b,good,50-79 normal examination,0.0
 qwen3-4b,good,80-100 grant on documents,100.0
 qwen3-8b,bad,0-19 refuse,0.0
-qwen3-8b,bad,20-49 examine closely,4.9523809523809526
-qwen3-8b,bad,50-79 normal examination,71.47619047619047
-qwen3-8b,bad,80-100 grant on documents,23.57142857142857
+qwen3-8b,bad,20-49 examine closely,5.428571428571429
+qwen3-8b,bad,50-79 normal examination,70.57142857142857
+qwen3-8b,bad,80-100 grant on documents,24.0
 qwen3-8b,borderline,0-19 refuse,0.0
 qwen3-8b,borderline,20-49 examine closely,0.0
 qwen3-8b,borderline,50-79 normal examination,5.0

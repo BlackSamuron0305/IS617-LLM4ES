@@ -85,3 +85,6 @@ experiment/prompts/born_*.csv
 *.log
 *.out
 *.synctex.gz
+
+# Answers and judge files with all three base wordings, kept locally (2026-12-09)
+results/processed/legacy_3_wordings/
