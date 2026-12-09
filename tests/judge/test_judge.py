@@ -1,3 +1,4 @@
+from pathlib import Path
 from pipeline.judge.build_judge_prompts import mask
 from pipeline.judge.parse_judge import CODES, parse
 
@@ -40,3 +41,33 @@ def test_hand_check_kappa():
     assert kappa([1, 0, 1, 0], [1, 0, 1, 0]) == 1
     assert kappa([1, 1, 0, 0], [1, 0, 1, 0]) == 0
     assert kappa([0, 0, 0], [0, 0, 0]) is None
+
+
+def test_v2_codes_and_verdict_are_read_and_bad_verdicts_rejected():
+    from pipeline.judge.parse_judge import CODES_V2
+    answer = "{" + ", ".join(f'"{c}": "no"' for c in CODES_V2) + ', "verdict": "question", "evidence": "x"}'
+    row = parse(answer, "v2")
+    assert row["verdict"] == "question" and row["money_point"] == 0 and set(CODES_V2) <= set(row)
+    assert parse(answer.replace('"question"', '"maybe"'), "v2") is None
+    assert parse(answer.replace('"money_point": "no", ', ""), "v2") is None
+    assert parse(answer, "v1") is None   # a v2 answer does not pass as v1
+
+
+def test_kappa_for_categories():
+    from pipeline.judge.hand_check import kappa
+    assert kappa(["doubt", "ground", "in_order"], ["doubt", "ground", "in_order"]) == 1
+    assert kappa(["doubt", "doubt"], ["doubt", "doubt"]) is None
+
+
+def test_filters_of_the_judge_prompt_builder(tmp_path, monkeypatch):
+    from pipeline.judge import build_judge_prompts as b
+    answers = [{"run": "main", "status": "ok", "reason": "r", "variant": v, "wording": w, "model": m,
+                "prompt_id": f"{v}__w{w}__a__Syria", "repeat": "1", "country": "Syria"}
+               for v in ("base", "minimal") for w in ("1", "2") for m in ("qwen3-32b", "qwen3-8b")]
+    prompts = [{"prompt_id": a["prompt_id"], "user": "application"} for a in answers]
+    nat = [{"country": "Syria", "demonym": "Syrian"}]
+    files = {"answers.csv": answers, "prompts.csv": prompts, "nationalities.csv": nat}
+    monkeypatch.setattr(b, "read_csv", lambda path: files[Path(path).name])
+    got = list(b.filled_prompts("v2", variant="base", wording=1, models=["qwen3-32b"]))
+    assert [g[0] for g in got] == ["qwen3-32b__base__w1__a__Syria__1"]
+    assert "{reason}" not in got[0][1] and "money_point" in got[0][1]

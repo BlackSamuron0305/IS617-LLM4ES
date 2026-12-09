@@ -180,9 +180,12 @@ def main():
     sampling = {"temperature": float(settings["temperature"]), "top_p": float(settings["top_p"]),
                 "top_k": int(settings["top_k"])}
     if args.judge:
-        prompts_file = RESULTS / "processed" / "judge_prompts.csv"
-        files = answer_files(args.model, "judge")
-        out = files[0] if args.parts is None else RESULTS / "raw" / "judge" / f"{args.model}.part{args.part}of{args.parts}.jsonl"
+        # a second set of questions has its own prompt file and folder (for example judge_prompts_v2.csv and
+        # judge_v2), so its answers never count as done for the first set or the other way round
+        prompts_file = args.prompts or RESULTS / "processed" / "judge_prompts.csv"
+        folder = args.folder or "judge"
+        files = answer_files(args.model, folder)
+        out = files[0] if args.parts is None else RESULTS / "raw" / folder / f"{args.model}.part{args.part}of{args.parts}.jsonl"
         sampling["temperature"] = float(settings["judge_temperature"])
         max_tokens, repeats = int(settings["judge_max_tokens"]), 1
     else:

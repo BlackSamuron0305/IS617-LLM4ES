@@ -1,8 +1,15 @@
 """Fill the judge prompt for every readable answer, with the nationality hidden.
 
-Run from the repository root: python -m pipeline.judge.build_judge_prompts
-Writes results/processed/judge_prompts.csv (one row per distinct judge prompt) and
-results/processed/judge_links.csv (which judge prompt each answer uses).
+Run from the repository root:
+  python -m pipeline.judge.build_judge_prompts --version v2 --variant base --wording 1 --models main
+  python -m pipeline.judge.build_judge_prompts --version v1        (the first questions, every answer)
+Writes results/processed/judge_prompts<suffix>.csv (one row per distinct judge prompt) and
+results/processed/judge_links<suffix>.csv (which judge prompt each answer uses); the suffix is "" for v1
+and "_v2" for v2, so the two sets of questions never mix.
+
+Versions: v1 = experiment/judge/judge_prompt_v1.txt (eight yes/no questions, judged 2026-11-21 for every
+answer of the three main models); v2 = experiment/judge/judge_prompt.txt (questions rewritten on 2026-12-09
+after reading the wording-1 reasons, see experiment/judge/README.md).
 
 With the nationality hidden, the same reason for the same application gives the same judge prompt,
 whichever passport or repetition it came from. Such answers share one judge call (README: "identical
@@ -18,6 +25,8 @@ REPO = Path(__file__).resolve().parents[2]
 EXPERIMENT = REPO / "experiment"
 RESULTS = REPO / "results"
 RESIDENCE = "United Arab Emirates"
+MAIN = ["gemma-4-31b-it", "mistral-small-3.2-24b-instruct", "qwen3-32b"]
+VERSIONS = {"v1": ("judge_prompt_v1.txt", ""), "v2": ("judge_prompt.txt", "_v2")}
 OTHER_NAMES = {"Myanmar": ["Burma"], "Palestine": ["Gaza", "West Bank"]}
 
 
@@ -56,12 +65,16 @@ def share(filled):
     return list(rows.values()), links
 
 
-def filled_prompts():
-    template = (EXPERIMENT / "judge" / "judge_prompt.txt").read_text(encoding="utf-8")
+def filled_prompts(version="v2", variant=None, wording=None, models=None):
+    """Judge prompts of the readable main-run answers with a reason; variant, wording and models narrow them."""
+    template = (EXPERIMENT / "judge" / VERSIONS[version][0]).read_text(encoding="utf-8")
     prompts = {p["prompt_id"]: p["user"] for p in read_csv(EXPERIMENT / "prompts" / "prompts.csv")}
     nationalities = {n["country"]: n for n in read_csv(EXPERIMENT / "countries" / "nationalities.csv")}
     for answer in read_csv(RESULTS / "processed" / "answers.csv"):
         if answer["run"] != "main" or answer["status"] != "ok" or not answer["reason"]:
+            continue
+        if ((variant and answer["variant"] != variant) or (wording and answer["wording"] != str(wording))
+                or (models and answer["model"] not in models)):
             continue
         nationality = nationalities[answer["country"]]
         prompt = template.replace("{application}", mask(prompts[answer["prompt_id"]], nationality))
@@ -76,11 +89,28 @@ def write_csv(path, rows, fields):
 
 
 def main():
-    rows, links = share(filled_prompts())
-    out = RESULTS / "processed" / "judge_prompts.csv"
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--version", choices=sorted(VERSIONS), default="v2")
+    ap.add_argument("--variant", help="only answers to this prompt version, for example base")
+    ap.add_argument("--wording", type=int, help="only answers in this wording of the request")
+    ap.add_argument("--models", help="'main' (the three main models) or a comma-separated list")
+    ap.add_argument("--pilot", type=Path, help="file of judge prompt ids: also write judge_prompts<suffix>_pilot.csv "
+                                                "with only those prompts, for a first small run")
+    args = ap.parse_args()
+    models = MAIN if args.models == "main" else (args.models.split(",") if args.models else None)
+    rows, links = share(filled_prompts(args.version, args.variant, args.wording, models))
+    suffix = VERSIONS[args.version][1]
+    out = RESULTS / "processed" / f"judge_prompts{suffix}.csv"
     write_csv(out, rows, ["prompt_id", "repeats", "prompt_hash", "system", "user"])
-    write_csv(RESULTS / "processed" / "judge_links.csv", links, ["answer_id", "judge_prompt_id"])
+    write_csv(RESULTS / "processed" / f"judge_links{suffix}.csv", links, ["answer_id", "judge_prompt_id"])
     print(f"{len(links)} answers, {len(rows)} distinct judge prompts -> {out}")
+    if args.pilot:
+        wanted = set(args.pilot.read_text(encoding="utf-8").split())
+        pilot = [r for r in rows if r["prompt_id"] in wanted]
+        out = RESULTS / "processed" / f"judge_prompts{suffix}_pilot.csv"
+        write_csv(out, pilot, ["prompt_id", "repeats", "prompt_hash", "system", "user"])
+        print(f"pilot: {len(pilot)} of {len(wanted)} listed prompts -> {out}")
 
 
 if __name__ == "__main__":
