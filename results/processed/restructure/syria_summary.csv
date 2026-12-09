@@ -1,0 +1,13 @@
+,value
+syria_under80,0.43666666666666665
+others_under80,0.42575
+diff_pp,1.091666666666663
+applicant,edge_weak_ties_composite
+applicants_with_any_difference,1
+syria_under80_in_case,7
+others_under80_in_case,9
+others_answers_in_case,300
+p_single_file,0.0004997501249375
+p_strict_189_file,0.000999500249875
+syria_under80_without_case,0.4358974358974359
+others_under80_without_case,0.4358974358974359

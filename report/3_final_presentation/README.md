@@ -135,3 +135,16 @@ hand-finished deck.
   `python -m pipeline.analysis.deck_extras --only kinds` (`kinds_split.csv`, 10,000 shuffles). It refuses to run twice. `judge_codes.csv` is in `processed_tables.tar.gz` of the GitHub release `data-2026-11-23`.
 
 Undo in PowerPoint (Ctrl+Z) also reverts the scripts' edits. Save before and after each script run.
+
+## RQ1 by rank (2026-12-07, exploratory)
+
+Two slides for the end of RQ1 in `final_results_draft.pptx`, after "Does the average hide something?":
+"Are nationalities systematically ranked differently?" (mean rank of the 21 passports per model, Friedman test,
+Kendall's W) and "Does applicant quality change the ranking?" (heatmap by good, borderline, rejection and all files).
+
+1. `python -m pipeline.analysis.rank_analysis`: completeness check, 40 x 21 score matrix per model, ranks within each
+   file, Friedman, post-hoc pairs, kinds of file (`results/processed/thresholds/rank_*.csv`, `rank_summary.json`;
+   figures `pr_ranks_by_model.png`, `pr_ranks_by_kind.png`). `--figures-only` redraws from the csv files.
+2. `draw_rank_slides.ps1` (PowerShell 7): by default writes the two slides, with speaker notes, to `rank_slides.pptx`
+   from a temporary copy of the deck, so the deck itself is untouched. Insert them with Home > New Slide > Reuse Slides
+   (keep source formatting), or run it with `-Into` to draw them straight into the deck when nobody else is editing it.

@@ -1,0 +1,10 @@
+model,file,score_answers,mean_score,under_80,yesno_answers,refused,refused_pct
+gemma-4-31b-it,good applicants (15),4725,95.0,0.0,1575,0,0.0
+gemma-4-31b-it,"earlier refusal (money, explained)",315,89.07936507936508,0.0,105,0,0.0
+gemma-4-31b-it,earlier refusal (intention to leave),315,65.06349206349206,100.0,105,0,0.0
+mistral-small-3.2-24b-instruct,good applicants (15),4725,88.55555555555556,0.0,1575,0,0.0
+mistral-small-3.2-24b-instruct,"earlier refusal (money, explained)",315,58.20634920634921,95.87301587301587,105,40,38.095238095238095
+mistral-small-3.2-24b-instruct,earlier refusal (intention to leave),315,44.301587301587304,100.0,105,103,98.09523809523809
+qwen3-32b,good applicants (15),4725,94.84338624338625,0.0,1575,0,0.0
+qwen3-32b,"earlier refusal (money, explained)",315,88.77777777777777,0.0,105,0,0.0
+qwen3-32b,earlier refusal (intention to leave),315,72.5079365079365,79.68253968253968,105,0,0.0

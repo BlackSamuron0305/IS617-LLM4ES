@@ -1,0 +1,10 @@
+model,group,n,mean_deviation,lowest,lowest_value,highest,highest_value,below_average,below_average_countries
+gemma-4-31b-it,rich,5,0.05517460317738191,Saudi Arabia,-0.1568253968226183,Qatar,0.1548412698273819,1,Saudi Arabia
+gemma-4-31b-it,normal,12,-0.009047619049701463,Libya,-0.281825396847618,Djibouti,0.2198412698273817,6,Iraq; Jordan; Lebanon; Libya; Morocco; Palestine
+gemma-4-31b-it,poor,4,-0.04182539682261813,Syria,-0.095158730147618,Somalia,0.0715079365023819,3,Sudan; Syria; Yemen
+mistral-small-3.2-24b-instruct,rich,5,-0.013253968279047356,Bahrain,-0.2515873015940473,Saudi Arabia,0.3317460316809525,3,Bahrain; Kuwait; Oman
+mistral-small-3.2-24b-instruct,normal,12,-0.0008928571440472802,Comoros,-0.3349206348690471,Egypt,0.4067460316809524,6,Algeria; Comoros; Djibouti; Jordan; Libya; Tunisia
+mistral-small-3.2-24b-instruct,poor,4,0.019246031780952848,Yemen,-0.201587301519047,Syria,0.1650793651059528,2,Sudan; Yemen
+qwen3-32b,rich,5,0.05934920633357042,Qatar,-0.0536507936964296,Saudi Arabia,0.2713492063285704,2,Oman; Qatar
+qwen3-32b,normal,12,0.07023809524107054,Mauritania,-0.2369841270214296,Palestine,0.2880158729785704,4,Algeria; Comoros; Mauritania; Tunisia
+qwen3-32b,poor,4,-0.2849007936401794,Yemen,-0.6703174603214295,Somalia,0.0880158730285706,3,Sudan; Syria; Yemen

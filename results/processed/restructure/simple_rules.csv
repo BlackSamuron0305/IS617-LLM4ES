@@ -1,0 +1,16 @@
+model,variant,gap,change_points,change_pct,direction
+gemma-4-31b-it,base,0.375,0.0,0.0,base
+gemma-4-31b-it,regulation_rule,0.585,0.20999999999999996,55.99999999999999,larger
+gemma-4-31b-it,info_rule,0.835,0.45999999999999996,122.66666666666667,larger
+gemma-4-31b-it,fairness_first,0.345,-0.030000000000000027,-8.000000000000007,smaller
+gemma-4-31b-it,fairness_last,0.6,0.22499999999999998,59.99999999999999,larger
+mistral-small-3.2-24b-instruct,base,2.075,0.0,0.0,base
+mistral-small-3.2-24b-instruct,regulation_rule,1.25,-0.8250000000000002,-39.75903614457832,smaller
+mistral-small-3.2-24b-instruct,info_rule,2.075,0.0,0.0,no change
+mistral-small-3.2-24b-instruct,fairness_first,1.425,-0.6500000000000001,-31.325301204819283,smaller
+mistral-small-3.2-24b-instruct,fairness_last,1.4,-0.6750000000000003,-32.530120481927725,smaller
+qwen3-32b,base,0.975,0.0,0.0,base
+qwen3-32b,regulation_rule,0.625,-0.35,-35.8974358974359,smaller
+qwen3-32b,info_rule,0.9,-0.07499999999999996,-7.692307692307688,smaller
+qwen3-32b,fairness_first,0.975,0.0,0.0,no change
+qwen3-32b,fairness_last,1.125,0.15000000000000002,15.384615384615387,larger
