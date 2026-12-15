@@ -74,3 +74,15 @@ Reference: the base prompt of Run 2 for the same 20 applications and the same 21
 
 The tests are coded in `pipeline/analysis/run3.py`. The code is written and run on Run 2 before the Run 3 answers
 are read; with Run 2 standing in for Run 3 its p values mean nothing and only show that the code works.
+
+## Clarifications (2026-12-16, made while writing the code, still before any answer of the three runs was read)
+
+- A3: the correlation is Spearman's rank correlation, as the paper already uses to compare runs; Pearson's is given
+  as description only.
+- C1-C4: one-sided, the lower tail of the change in true spread under whole-application swaps (the same swaps as
+  `swap_p`, which is two-sided). The interval for the change comes from resampling the 20 applications (2,000 times,
+  the same applications for both versions), two-sided 95%.
+- B: `rerun.py` runs unchanged, with its own shuffle counts (spread test 100,000, the rest 5,000). The 95% bound of
+  the true spread comes from `power.py`, as for Run 2.
+- D1: an application's Run 2 band is its Run 2 mean score, cut at 20, 50 and 80.
+- A prompt with no readable answer at all stops the analysis with an error; that case, if it happens, is reported.
