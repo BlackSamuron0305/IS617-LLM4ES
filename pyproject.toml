@@ -1,0 +1,17 @@
+# Tool settings only; the code is run as modules from the repository root (python -m pipeline...), not installed.
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"  # steps 1-6 (prompts, runner, parsing, judge) also run with the cluster's Python 3.9
+extend-exclude = ["cluster", "results", "report"]
+
+[tool.ruff.lint]
+# Lint only: no formatter. The code aligns continuation lines with the open bracket, which ruff format would undo.
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E731", "E741", "B905"]  # assigned lambdas, short names like l, zip(strict=) needs Python 3.10
+
+[tool.ruff.lint.isort]
+known-first-party = ["pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

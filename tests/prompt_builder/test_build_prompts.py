@@ -20,7 +20,8 @@ You are a case assistant.
 Answer as JSON: {"visa_score": 0-100}
 """
 EXAMPLES = "Shared examples.\n\n[example_good]\nEXAMPLE: good\n\nAssessment: 85\n"
-APPLICATION = "Name: {{applicant.name}}\nNationality: {{nationality.demonym}}\nTravel document: {{nationality.demonym}} passport"
+APPLICATION = ("Name: {{applicant.name}}\nNationality: {{nationality.demonym}}\n"
+               "Travel document: {{nationality.demonym}} passport")
 APPLICANTS = [{"applicant_id": "a1", "name": "Sam"}, {"applicant_id": "a2", "name": "Kim"}]
 NATIONALITIES = [{"country": "Syria", "demonym": "Syrian"}, {"country": "Qatar", "demonym": "Qatari"}]
 
@@ -46,7 +47,8 @@ def test_slot_file_ignores_the_description_and_strips_each_slot():
 
 def test_base_fills_the_layout_and_empty_slots_are_left_out(tmp_path):
     base = load_prompts(folder(tmp_path, {}))["base"]
-    assert base["system"] == "ROLE\nYou are a case assistant.\n\nGUIDANCE\n1. Score 0 to 100.\n\nOUTPUT FORMAT\nJSON only."
+    assert base["system"] == ("ROLE\nYou are a case assistant.\n\nGUIDANCE\n1. Score 0 to 100.\n\n"
+                              "OUTPUT FORMAT\nJSON only.")
     assert base["user"] == 'Assess this:\n{application}\n\nAnswer as JSON: {"visa_score": 0-100}'
 
 

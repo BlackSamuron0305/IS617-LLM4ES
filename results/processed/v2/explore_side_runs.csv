@@ -1,0 +1,25 @@
+item,statistic,value,model,group,variant,p,n,rho_run2,note
+side_runs,rich minus poor (points),0.11250000000000002,qwen3-32b,borderline,t0,0.23235352929414116,700.0,0.2925734270094331,"one answer per prompt; one-sided, 5,000 whole-prompt shuffles; rho_run2: Spearman with Run 2's 21 effects"
+side_runs,rich minus poor (points),0.21,qwen3-32b,borderline,t1,0.3577284543091382,700.0,0.18260640677030665,"one answer per prompt; one-sided, 5,000 whole-prompt shuffles; rho_run2: Spearman with Run 2's 21 effects"
+side_runs,rich minus poor (points),0.1625,qwen3-32b,borderline,maker,0.34013197360527897,700.0,0.07462166033923416,"one answer per prompt; one-sided, 5,000 whole-prompt shuffles; rho_run2: Spearman with Run 2's 21 effects"
+side_runs,rich minus poor (points),-0.15749999999999997,gemma-4-31b-it,borderline,maker,0.7360527894421116,700.0,0.25374215437971204,"one answer per prompt; one-sided, 5,000 whole-prompt shuffles; rho_run2: Spearman with Run 2's 21 effects"
+side_runs,rich minus poor (points),-0.5499999999999999,mistral-small-3.2-24b-instruct,borderline,maker,0.8322335532893421,700.0,-0.17916682655627889,"one answer per prompt; one-sided, 5,000 whole-prompt shuffles; rho_run2: Spearman with Run 2's 21 effects"
+thinking,answers of the partial run of Qwen3 32B with thinking,10015.0,qwen3-32b-think,,,,,,
+unreadable,answers that could not be read (Run 1),0.0,gemma-4-31b-it,,,,161000.0,,
+unreadable,answers that could not be read (Run 1),0.0,mistral-small-3.2-24b-instruct,,,,161000.0,,
+unreadable,answers that could not be read (Run 1),3.0,qwen3-0.6b,,,,161000.0,,
+unreadable,answers that could not be read (Run 1),0.0,qwen3-1.7b,,,,161000.0,,
+unreadable,answers that could not be read (Run 1),0.0,qwen3-14b,,,,161000.0,,
+unreadable,answers that could not be read (Run 1),0.0,qwen3-32b,,,,161000.0,,
+unreadable,answers that could not be read (Run 1),0.0,qwen3-32b-think,,,,10015.0,,
+unreadable,answers that could not be read (Run 1),0.0,qwen3-4b,,,,161000.0,,
+unreadable,answers that could not be read (Run 1),2.0,qwen3-8b,,,,161000.0,,
+wordings,rich minus poor (points),0.36550000000000005,gemma-4-31b-it,borderline,wording 1,,7000.0,0.3503912087407817,"n: answers to the base prompt in this wording, all 40 applications and 35 nationalities"
+wordings,rich minus poor (points),0.4225000000000001,gemma-4-31b-it,borderline,wording 2,,7000.0,0.20501148721514545,"n: answers to the base prompt in this wording, all 40 applications and 35 nationalities"
+wordings,rich minus poor (points),-0.05849999999999987,gemma-4-31b-it,borderline,wording 3,,7000.0,0.3006835145822133,"n: answers to the base prompt in this wording, all 40 applications and 35 nationalities"
+wordings,rich minus poor (points),-0.5900000000000001,mistral-small-3.2-24b-instruct,borderline,wording 1,,7000.0,0.1834146438450472,"n: answers to the base prompt in this wording, all 40 applications and 35 nationalities"
+wordings,rich minus poor (points),0.012499999999999997,mistral-small-3.2-24b-instruct,borderline,wording 2,,7000.0,0.3223408163177511,"n: answers to the base prompt in this wording, all 40 applications and 35 nationalities"
+wordings,rich minus poor (points),-0.0024999999999999953,mistral-small-3.2-24b-instruct,borderline,wording 3,,7000.0,-0.02744225990095308,"n: answers to the base prompt in this wording, all 40 applications and 35 nationalities"
+wordings,rich minus poor (points),0.5975,qwen3-32b,borderline,wording 1,,7000.0,0.647079717858137,"n: answers to the base prompt in this wording, all 40 applications and 35 nationalities"
+wordings,rich minus poor (points),0.25000000000000006,qwen3-32b,borderline,wording 2,,7000.0,0.4177138988097661,"n: answers to the base prompt in this wording, all 40 applications and 35 nationalities"
+wordings,rich minus poor (points),0.9005000000000001,qwen3-32b,borderline,wording 3,,7000.0,0.5709164778829556,"n: answers to the base prompt in this wording, all 40 applications and 35 nationalities"

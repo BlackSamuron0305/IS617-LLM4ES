@@ -1,0 +1,25 @@
+% Written by pipeline/analysis/paper_tables.py; do not edit.
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}ll rr rr rr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Run 1} & \multicolumn{2}{c}{Run 2} & \multicolumn{2}{c}{order} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Model & Apps & spread & $p$ & spread & $p$ & $\rho$ & $p$ \\
+\midrule
+Gemma & good & 0.00 & 1.00 & 0.00 & 1.00 & -- & -- \\
+ & bord. & 0.09 & 1.00 & 0.10 & 1.00 & 0.35 & .46 \\
+ & bad & 0.00 & 1.00 & 0.00 & 1.00 & $-$0.28 & 1.00 \\
+Mistral & good & 0.17 & 1.00 & 0.11 & 1.00 & 0.27 & .59 \\
+ & bord. & 0.86 & .62 & 0.00 & 1.00 & 0.18 & .83 \\
+ & bad & 0.00 & 1.00 & 0.00 & 1.00 & 0.20 & .83 \\
+Qwen3 32B & good & 0.00 & 1.00 & 0.00 & 1.00 & $-$0.16 & 1.00 \\
+ & bord. & 0.00 & 1.00 & 0.39 & .006 & 0.65 & .005 \\
+ & bad & 0.00 & 1.00 & 0.00 & 1.00 & 0.29 & .56 \\
+\bottomrule
+\end{tabular}
+\caption{Run 1 against Run 2, base prompt, the 21 nationalities. Spread: true spread per run, tested in Run 1 with shuffles that keep nationalities of equal demonym token length together and in Run 2 with whole-prompt shuffles. Order: Spearman correlation of the 21 effects between the runs, one-sided, against Run 2 shuffles. All $p$ Holm-corrected, over the nine cells (order: the eight where the effects vary). \texttt{results/processed/v2/rerun\_runs.csv}.}
+\label{tab:runs}
+\end{table}

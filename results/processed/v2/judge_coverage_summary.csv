@@ -1,0 +1,14 @@
+model,group,reasons,reasons_with_point,points,reasons_with_not_covered,pct_reasons_with_not_covered,follow_up_clauses,pct_covered,pct_verdict_only,pct_not_covered,pct_money_point,pct_return_point,pct_documents_point,pct_trip_point,pct_nationality,pct_unfounded_point,pct_unfounded_vague
+gemma-4-31b-it,good,2625,0,0,0,0.0,0,,,,,,,,,,
+gemma-4-31b-it,borderline,3500,2177,2310,0,0.0,33,92.7,7.3,0.0,25.5,37.1,24.0,22.4,0.0,0.0,0.0
+gemma-4-31b-it,bad,875,875,880,0,0.0,4,80.1,19.9,0.0,20.3,5.1,19.9,39.9,0.0,0.0,0.0
+mistral-small-3.2-24b-instruct,good,2625,2,2,0,0.0,0,100.0,0.0,0.0,0.0,50.0,0.0,0.0,0.0,50.0,50.0
+mistral-small-3.2-24b-instruct,borderline,3500,1511,1592,3,0.09,162,92.0,7.9,0.2,18.2,50.0,26.1,13.2,0.0,0.6,0.2
+mistral-small-3.2-24b-instruct,bad,875,875,974,0,0.0,57,81.9,18.1,0.0,20.5,12.1,21.9,41.9,0.0,0.3,0.0
+qwen3-32b,good,2625,1162,1261,6,0.23,21,99.5,0.0,0.5,1.9,57.6,1.3,36.7,0.5,90.1,4.6
+qwen3-32b,borderline,3500,2397,2606,2,0.06,202,95.6,4.3,0.1,18.0,49.1,16.6,18.8,0.0,18.7,0.4
+qwen3-32b,bad,875,875,1113,1,0.11,337,84.2,15.7,0.1,26.4,23.0,29.4,36.0,0.0,0.5,0.0
+gemma-4-31b-it,all,7000,3052,3190,0,0.0,37,89.2,10.8,0.0,24.1,28.3,22.9,27.2,0.0,0.0,0.0
+mistral-small-3.2-24b-instruct,all,7000,2388,2568,3,0.04,219,88.2,11.7,0.1,19.1,35.6,24.5,24.1,0.0,0.5,0.2
+qwen3-32b,all,7000,4434,4980,9,0.13,560,94.0,5.8,0.2,15.8,45.4,15.6,27.2,0.1,32.7,1.4
+all,all,21000,9874,10738,12,0.06,816,91.2,8.7,0.1,19.0,38.0,19.9,26.4,0.1,15.3,0.7

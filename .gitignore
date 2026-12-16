@@ -74,7 +74,7 @@ results/processed/*.csv
 
 # Pilot prompt sets (rebuilt with build_prompts --out)
 experiment/prompts/pilot_*.csv
-experiment/prompts/born_*.csv
+experiment/prompts/rerun_*.csv
 
 # LaTeX build leftovers (report/4_final_report/build.ps1 deletes them)
 *.aux
@@ -88,3 +88,12 @@ experiment/prompts/born_*.csv
 
 # Answers and judge files with all three base wordings, kept locally (2026-12-09)
 results/processed/legacy_3_wordings/
+results/processed/v2/answers.csv
+
+# Answers of Run 3, the yes/no run and the H3 check (about 8 MB each): they go into the data release
+results/processed/v3/answers.csv
+results/processed/yn/answers.csv
+results/processed/h3/answers.csv
+
+# The judge's codes for the annotation sample: commit them (git add -f) only after all three annotators handed in
+experiment/judge/annotation/key/

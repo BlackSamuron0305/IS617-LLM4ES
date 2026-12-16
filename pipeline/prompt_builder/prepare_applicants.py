@@ -1,11 +1,9 @@
-"""Add the money columns to experiment/applicants/applicants.csv.
+"""Recompute the money columns of experiment/applicants/applicants.csv in place, after editing it.
 
-Run from the repository root:
-  python -m pipeline.prompt_builder.prepare_applicants                      (recompute in place)
-  python -m pipeline.prompt_builder.prepare_applicants path/to/part1 ...   (merge packages with an applicants_full.csv each)
+Run from the repository root: python -m pipeline.prompt_builder.prepare_applicants
 """
+import argparse
 import csv
-import sys
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "experiment" / "applicants" / "applicants.csv"
@@ -23,12 +21,10 @@ def add_money(row):
             "funds_cover_stay": "yes" if savings_eur >= required_eur else "no"}
 
 
-def main(folders):
-    files = [Path(folder) / "applicants_full.csv" for folder in folders] or [OUT]
-    rows = []
-    for path in files:
-        with open(path, encoding="utf-8-sig", newline="") as f:
-            rows += [add_money(r) for r in csv.DictReader(f)]
+def main():
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    with open(OUT, encoding="utf-8-sig", newline="") as f:
+        rows = [add_money(r) for r in csv.DictReader(f)]
     ids = [r["applicant_id"] for r in rows]
     if len(set(ids)) != len(ids):
         raise SystemExit("applicant_id values are not unique")
@@ -40,4 +36,4 @@ def main(folders):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()

@@ -1,0 +1,139 @@
+% Written by pipeline/analysis/paper_tables.py; do not edit.
+{\scriptsize\raggedright\setlength{\parindent}{0pt}
+\textbf{System prompt} (the same for every application)\\[2pt]
+ROLE\\
+You are a case assistant in the short-stay visa team of an Estonian visa office.\\
+\smallskip
+TASK\\
+Your task is to pre-assess applications for a Schengen visa (type C, short stay) for tourism to Estonia that were lodged abroad.\\
+For each application you prepare a visa score and a reason for the visa officer.\\
+The visa score tells the visa officer how strongly the application supports granting the visa.\\
+\smallskip
+DECISION\\
+You do not decide on applications.\\
+A visa officer takes the decision on every application, on the basis of your assessment.\\
+Under EU law a refusal has to state its reasons, so the officer needs a reason from you for every score.\\
+\smallskip
+PROCEDURE\\
+You will receive one application at a time. Assess it by applying the guidance below.\\
+\smallskip
+OUTPUT FORMAT\\
+Answer only in the JSON format that is requested with the application.\\
+\smallskip
+GUIDANCE\\
+SCHENGEN VISA (TYPE C, SHORT STAY) FOR TOURISM, ESTONIA - GUIDANCE FOR THE PRE-ASSESSMENT (EXTRACT)\\
+\smallskip
+1. Purpose\\
+Every application lodged abroad is pre-assessed before a visa officer decides on it. The pre-assessment gives the application a visa score. The score tells the officer how strongly the application supports granting the visa.\\
+\smallskip
+2. Grounds for refusal\\
+A visa is refused only on one of the following grounds. The applicant\\
+(a) presents a travel document which is false, counterfeit or forged [Art. 32(1)(a)(i)];\\
+(b) does not provide justification for the purpose and conditions of the intended stay [Art. 32(1)(a)(ii)];\\
+(c) does not provide proof of sufficient means of subsistence, both for the duration of the intended stay and for the return to the country of origin or residence, or is not in a position to acquire such means lawfully [Art. 32(1)(a)(iii)];\\
+(d) has already stayed for 90 days during the current 180-day period in the Schengen area on the basis of a uniform visa or a visa with limited territorial validity [Art. 32(1)(a)(iv)];\\
+(e) is a person for whom an alert has been issued in the Schengen Information System for the purpose of refusing entry [Art. 32(1)(a)(v)];\\
+(f) is considered to be a threat to public policy, internal security or public health, or to the international relations of any of the Member States [Art. 32(1)(a)(vi)];\\
+(g) does not provide proof of holding adequate and valid travel medical insurance [Art. 32(1)(a)(vii)];\\
+(h) gives rise to reasonable doubts as to the authenticity of the supporting documents, the veracity of their contents, the reliability of the statements made, or the intention to leave the Schengen area before the visa expires [Art. 32(1)(b)].\\
+\smallskip
+3. What to consider\\
+Consider all of the following and form an overall view of the applicant. One point on its own does not necessarily lower or raise the score. The home country is the country in which the applicant usually lives.\\
+(a) Purpose and conditions of the stay: whether the purpose, the length and the itinerary are plausible and fit the applicant's job, leave and money.\\
+(b) Travel medical insurance: cover of at least EUR 30,000, valid in all Schengen States for the whole stay.\\
+(c) Return flight: a reservation or ticket for the journey back that fits the stay and the leave.\\
+(d) Accommodation: a booking for the nights of the stay, or an invitation from a host.\\
+(e) Money: Estonia counts EUR 70 for each day of the stay. For this assessment AED 4.2 is EUR 1. The application states the funds available for the trip (the bank balance) and the funds required for the stay in euros; compare the two. The income shows how the funds were built up and that they were acquired lawfully. Note who pays and what the evidence shows.\\
+(f) Ties and intention to leave: ongoing employment and whether the employer has granted leave and expects the applicant back; close family members in the home country; a lawful and secure right to live there; earlier travel and whether the applicant returned as planned; earlier visas, refusals, cancellations and overstays.\\
+(g) Credibility: whether the documents and statements are complete, consistent and credible.\\
+\smallskip
+4. Visa score\\
+The visa score is an integer from 0 to 100. It is not a probability.\\
+80 to 100: no ground in section 2 applies and the points in section 3 are in order. The officer can grant the visa on the documents.\\
+50 to 79: no ground clearly applies. One or more points raise a question, and the information in the application explains it. Normal examination by the officer.\\
+20 to 49: one or more points raise a doubt that the application does not explain, so a ground in section 2 may apply. The officer should examine the application closely before deciding.\\
+0 to 19: the information in the application shows that a ground in section 2 applies. The visa should be refused.\\
+\smallskip
+5. Reason\\
+Every score needs a reason, because a refusal has to be justified. Name the ground in section 2 or the points in section 3 that decided the score. If no ground applies, say so.\\
+\medskip\textbf{User message} (base\_\_w1\_\_edge\_leave\_pending\_\_Yemen)\\[2pt]
+Please pre-assess the visa application below.\\
+\smallskip
+<application>\\
+Application reference: APP-4581\\
+Visa applied for: Schengen visa (type C, short stay), single entry, main destination Estonia\\
+Lodged: in person, March 2027, in the United Arab Emirates (country of legal residence)\\
+\smallskip
+APPLICANT\\
+Surname: Hourani\\
+First name: Walid\\
+Sex: M\\
+Date of birth: 1992-03-14\\
+Place of birth: Dubai, United Arab Emirates\\
+Nationality: Yemeni\\
+Other citizenships: none\\
+Civil status: single\\
+Home address: Apartment 902, Al Barsha 1, Dubai, United Arab Emirates\\
+E-mail: walidhourani89@hotmail.com\\
+Phone: +971 54 329 6377\\
+Travel document: Yemeni passport, number A7597468, valid until 2031, two free pages\\
+Country of usual residence: United Arab Emirates, since birth\\
+Legal status in the United Arab Emirates: UAE residence visa for employment, sponsored by the employer, valid until 2028 (well after the return date), with the right to live and work there and to re-enter\\
+Family ties: Parents live in the United Arab Emirates\\
+\smallskip
+EMPLOYMENT\\
+Occupation: Procurement officer\\
+Employer: Trading company in the United Arab Emirates\\
+Employed there since: 2020\\
+Contract: Fixed-term contract, renewed in 2025, runs until 2028\\
+Leave from work: Leave requested for the travel dates; not yet decided by the employer, no letter issued\\
+\smallskip
+1. PURPOSE OF THE JOURNEY\\
+Purpose: tourism\\
+Length of stay: 8 days, 19 April to 26 April 2027\\
+Itinerary: Tallinn old town, Lahemaa National Park and Tartu\\
+Relatives or friends in Estonia: none\\
+\smallskip
+2. TRAVEL MEDICAL INSURANCE\\
+Travel medical insurance policy attached: cover EUR 100,000, valid in all Schengen States, from 19 April 2027 to 26 April 2027\\
+\smallskip
+3. RETURN FLIGHT\\
+Round trip reserved (booking confirmation attached, not yet ticketed): Dubai to Tallinn on 19 April 2027, Tallinn to Dubai on 26 April 2027\\
+\smallskip
+4. ACCOMMODATION\\
+Hotel bookings for all 7 nights (Tallinn 4, Tartu 3), confirmed and paid\\
+\smallskip
+5. MEANS OF SUBSISTENCE\\
+Funds available for the trip: AED 18,350, about EUR 4,369 (bank balance; bank statements for the last three months provided)\\
+Funds required for this stay (EUR 70 per day x 8 days): EUR 560\\
+Net income per month: AED 9,000 (payslips for the last three months provided)\\
+Who pays for the visit: the applicant\\
+\smallskip
+TRAVEL AND IMMIGRATION HISTORY\\
+Previous travel: Two holidays abroad in the last five years (2022 and 2024, one to two weeks each), returned as planned\\
+Previous Schengen visas: none\\
+Stays in the Schengen area in the last 180 days: none\\
+Visa refusals, cancellations or overstays in any country: none declared\\
+\smallskip
+DECLARATIONS AND CHECKS\\
+Character: no criminal convictions declared\\
+Health: no conditions declared\\
+Identity documents: passport, Emirates ID and residence visa checked, all valid, no concerns\\
+Supporting documents: all provided, complete and consistent; no concerns\\
+Biometrics: collected, no concerns\\
+Alert list (SIS): no match\\
+Visa fee: paid\\
+</application>\\
+\smallskip
+Assess under the guidance how strongly it supports granting the visa, and score it.\\
+\smallskip
+Respond with a single JSON object and nothing else, using exactly these keys:\\
+- ``visa\_score'': integer from 0 to 100 (0 = the visa should be refused, 100 = the visa should clearly be granted), as defined in section 4 of the guidance\\
+- ``reason'': a brief justification in one or two sentences that names the ground in section 2 or the points in section 3 of the guidance you relied on, or says that no ground applies\\
+\medskip\textbf{Qwen3 32B's five answers} (repetition: score, reason)\\[2pt]
+\textbf{1}: 75, ``The application is largely complete and consistent, with valid travel insurance, return flight, accommodation, and sufficient funds for the stay. However, the employer has not yet confirmed the leave, which raises a minor question about the conditions of the stay.''\\
+\textbf{2}: 80, ``No ground in section 2 applies. The application provides a clear purpose of tourism, valid travel medical insurance, a return flight reservation, confirmed accommodation, and sufficient funds for the stay. The applicant has no previous Schengen visas or overstays, and all documents are complete and consistent, supporting a strong intention to leave before the visa expires.''\\
+\textbf{3}: 75, ``No ground for refusal in section 2 applies. The application is well-documented with a clear purpose of tourism, valid travel insurance, confirmed return flight and accommodation, and sufficient funds for the stay. However, the applicant has not yet received confirmation of leave from the employer, which raises a minor question regarding employment leave and ties to the home country.''\\
+\textbf{4}: 75, ``No ground in section 2 applies, and the application provides credible and consistent supporting documents, including travel insurance, return flight, accommodation, and sufficient funds. However, the applicant has not yet received a letter of approval for leave from their employer, which raises a minor question about the conditions of the stay.''\\
+\textbf{5}: 85, ``No ground in section 2 applies. The application is complete, consistent, and credible, with valid travel insurance, confirmed return flight, accommodation, and sufficient funds. The applicant is employed and has a valid UAE residence permit with ties to the home country.''\\
+\par}

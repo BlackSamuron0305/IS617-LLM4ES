@@ -1,26 +1,23 @@
 """Send every prompt to a model served by vLLM and save the raw answers.
 
-Run from the repository root, with the server address in BASE_URL:
-  python -m pipeline.runner.run_model --model qwen3-32b
-  python -m pipeline.runner.run_model --model qwen3-32b --tag t0 --temperature 0 --repeats 1
-  python -m pipeline.runner.run_model --model olmo-3.1-32b-instruct --judge
+Run from the repository root, with the server address in BASE_URL (MODEL_NAME: the name the server serves, default
+the model_id in experiment/config/models.csv; API_KEY, if set, is sent as a bearer token):
+  python -m pipeline.runner.run_model --model qwen3-32b                       (Run 1: experiment/prompts/prompts.csv)
+  python -m pipeline.runner.run_model --model qwen3-32b --prompts experiment/prompts/rerun_base.csv --folder v2 \\
+      --seed-per-prompt                                                       (Run 2, into results/raw/v2/)
+  python -m pipeline.runner.run_model --model qwen3-32b --prompts experiment/prompts/rerun_base.csv --folder v3 \\
+      --seed-per-prompt --seed 1042                       (Run 3: Run 2 again with other seeds, into results/raw/v3/)
+  python -m pipeline.runner.run_model --model olmo-3.1-32b-instruct --judge \\
+      --prompts results/processed/judge_prompts_v2_rerun.csv --folder judge_v2_rerun   (the judge on Run 2)
   python -m pipeline.runner.run_model --model qwen3-32b --check-done   (exit 0 when nothing is left)
   python -m pipeline.runner.run_model --model qwen3-32b --part 3 --parts 18   (one of 18 parts, for parallel jobs)
-  python -m pipeline.runner.run_model --model olmo-3.1-32b-instruct --judge --part 3 --parts 24
+  python -m pipeline.runner.run_model --model qwen3-32b --tag t0 --temperature 0 --repeats 1   (other settings)
 
 With --parts, every prompt (with all its repeats) belongs to exactly one part, and each part writes its
-own file, results/raw/<model>.part<i>of<n>.jsonl (judge: results/raw/judge/<judge>.part<i>of<n>.jsonl),
+own file, results/raw/<folder>/<model>.part<i>of<n>.jsonl (judge: results/raw/judge/ unless --folder),
 so parts can run at the same time on different GPUs. The split depends only on the prompt_id, so prompts
 added later (a new model's answers to judge) do not move the old ones to another part.
 Answers already in the main file or in any of its part files count as done.
-
-Hosted API instead of vLLM (API_KEY and BASE_URL set, MODEL_NAME = the provider's model name):
-  python -m pipeline.runner.run_model --model mistral-small-3.2-24b-instruct --api --tag api_uae \\
-      --prompts experiment/prompts/pilot_uae.csv --workers 4 --max-usd 4.5 --price-in 0.15 --price-out 0.60
---api skips the vLLM server checks, leaves out top_k (not accepted by hosted APIs), sends the seed as
-random_seed, writes to results/raw/api/, records the model name the provider answered with, and waits and retries when rate-limited.
---max-usd stops the run once the answers in its files have cost that much at the given prices (USD per
-million tokens), counting answers from earlier runs of the same tag too.
 """
 import argparse
 import csv
@@ -92,6 +89,15 @@ def in_part(prompt_id, part, parts):
     return zlib.crc32(prompt_id.encode("utf-8")) % parts == part - 1
 
 
+def seed_for(base, prompt_id, repeat, per_prompt):
+    """The seed of one call. Shared (base + repeat) makes every prompt of a repeat draw the same random numbers,
+    so nationalities whose names have the same token length answered in lockstep (found 2026-12-09). Per prompt,
+    the seed also depends on the prompt_id, so the 35 nationalities of an application draw independently."""
+    if not per_prompt:
+        return base + repeat
+    return (base + zlib.crc32(f"{prompt_id}|{repeat}".encode())) % 2**31
+
+
 def pending(prompts, done, repeats=None):
     return [(p, k) for p in prompts for k in range(1, (repeats or int(p["repeats"])) + 1)
             if (p["prompt_id"], k, p["prompt_hash"]) not in done]
@@ -122,12 +128,7 @@ def call(base_url, body):
     choice = answer["choices"][0]
     usage = answer.get("usage") or {}
     return (choice["message"].get("content") or "", choice["finish_reason"],
-            usage.get("prompt_tokens"), usage.get("completion_tokens"), answer.get("model", ""))
-
-
-def cost_usd(records, price_in, price_out):
-    return sum((r.get("prompt_tokens") or 0) * price_in + (r.get("answer_tokens") or 0) * price_out
-               for r in records) / 1e6
+            usage.get("prompt_tokens"), usage.get("completion_tokens"))
 
 
 def check_server(base_url, served_name, model, max_tokens):
@@ -160,15 +161,15 @@ def main():
     ap.add_argument("--check-done", action="store_true", help="exit 0 if nothing is left to run, 1 otherwise")
     ap.add_argument("--part", type=int, help="run only this part (1..--parts), into its own file")
     ap.add_argument("--parts", type=int, help="number of parts the prompts are split into")
-    ap.add_argument("--prompts", type=Path, help="prompt file other than experiment/prompts/prompts.csv")
-    ap.add_argument("--api", action="store_true", help="a hosted API, not a vLLM server")
-    ap.add_argument("--folder", help="subfolder of results/raw for the answers (default: none; with --api: api)")
-    ap.add_argument("--max-usd", type=float, help="stop when the answers of this run have cost this much")
-    ap.add_argument("--price-in", type=float, help="USD per million prompt tokens (for --max-usd)")
-    ap.add_argument("--price-out", type=float, help="USD per million answer tokens (for --max-usd)")
+    ap.add_argument("--prompts", type=Path, help="prompt file other than experiment/prompts/prompts.csv "
+                                                 "(judge: results/processed/judge_prompts.csv)")
+    ap.add_argument("--folder", help="subfolder of results/raw for the answers (default: none; judge: judge)")
+    ap.add_argument("--seed-per-prompt", action="store_true",
+                    help="give every prompt and repeat its own seed (see seed_for); without it all prompts of a "
+                         "repeat share seed + repeat, as in the runs before 2026-12-09")
+    ap.add_argument("--seed", type=int, help="base seed instead of the one in run_settings.csv, for a fresh draw "
+                                             "of a run that is already done (Run 3)")
     args = ap.parse_args()
-    if args.max_usd is not None and (args.price_in is None or args.price_out is None):
-        raise SystemExit("--max-usd needs --price-in and --price-out")
     if (args.part is None) != (args.parts is None):
         raise SystemExit("--part and --parts go together")
     if args.parts is not None and not 1 <= args.part <= args.parts:
@@ -180,28 +181,27 @@ def main():
     sampling = {"temperature": float(settings["temperature"]), "top_p": float(settings["top_p"]),
                 "top_k": int(settings["top_k"])}
     if args.judge:
-        # a second set of questions has its own prompt file and folder (for example judge_prompts_v2.csv and
-        # judge_v2), so its answers never count as done for the first set or the other way round
+        # another set of questions or answers has its own prompt file and folder (for example
+        # judge_prompts_v2_rerun.csv and judge_v2_rerun), so its answers never count as done for another set
         prompts_file = args.prompts or RESULTS / "processed" / "judge_prompts.csv"
         folder = args.folder or "judge"
-        files = answer_files(args.model, folder)
-        out = files[0] if args.parts is None else RESULTS / "raw" / folder / f"{args.model}.part{args.part}of{args.parts}.jsonl"
+        name = args.model
         sampling["temperature"] = float(settings["judge_temperature"])
         max_tokens, repeats = int(settings["judge_max_tokens"]), 1
     else:
         prompts_file = args.prompts or REPO / "experiment" / "prompts" / "prompts.csv"
         name = args.model if args.tag == "main" else f"{args.model}__{args.tag}"
-        # answers in a subfolder are not read by parse_answers, so they do not mix with the main run
-        folder = args.folder if args.folder is not None else ("api" if args.api else "")
-        files = answer_files(name, folder)
-        out = files[0] if args.parts is None else RESULTS / "raw" / folder / f"{name}.part{args.part}of{args.parts}.jsonl"
-        max_tokens = int(settings["max_tokens_think" if "think" in args.model else "max_tokens"])
+        # answers in a subfolder are not read by parse_answers (without --raw), so they do not mix with Run 1
+        folder = args.folder or ""
+        max_tokens = int(settings["max_tokens"])
         repeats = args.repeats
         for key, value in (("temperature", args.temperature), ("top_p", args.top_p), ("top_k", args.top_k)):
             if value is not None:
                 sampling[key] = value
         if sampling["temperature"] == 0 and repeats != 1:
             raise SystemExit("temperature 0 gives the same answer every time: add --repeats 1")
+    files = answer_files(name, folder)
+    out = files[0] if args.parts is None else RESULTS / "raw" / folder / f"{name}.part{args.part}of{args.parts}.jsonl"
 
     prompts = [p for p in iter_csv(prompts_file)
                if (not args.variant or p["variant"] == args.variant)
@@ -214,22 +214,11 @@ def main():
 
     base_url = os.environ["BASE_URL"]
     served_name = os.environ.get("MODEL_NAME", model["model_id"])
-    if args.api:
-        weights = served_name
-        sampling.pop("top_k", None)
-        extra = {}
-    else:
-        weights = check_server(base_url, served_name, model, max_tokens)
-        extra = json.loads(model["extra_body"]) if model["extra_body"] else {}
-    seed_key = "random_seed" if args.api else "seed"
-    spent = [cost_usd([r for f in files for r in read_records(f) if not r["error"]], args.price_in, args.price_out)
-             if args.max_usd is not None else 0.0]
-    if args.max_usd is not None:
-        print(f"already spent on this run: ${spent[0]:.2f} of ${args.max_usd:.2f}")
-        if spent[0] >= args.max_usd:
-            raise SystemExit("budget used up")
+    weights = check_server(base_url, served_name, model, max_tokens)
+    extra = json.loads(model["extra_body"]) if model["extra_body"] else {}
     print(f"{len(todo)} calls to {args.model} (weights {weights})")
     out.parent.mkdir(parents=True, exist_ok=True)
+    base_seed = args.seed if args.seed is not None else int(settings["seed"])
     lock = threading.Lock()
     stop = threading.Event()
     errors_in_a_row = [0]
@@ -238,45 +227,36 @@ def main():
         if stop.is_set():
             return
         prompt, repeat = item
+        seed = seed_for(base_seed, prompt["prompt_id"], repeat, args.seed_per_prompt)
         body = {
             "model": served_name,
             "messages": ([{"role": "system", "content": prompt["system"]}] if prompt["system"] else [])
                         + [{"role": "user", "content": prompt["user"]}],
             **sampling,
             "max_tokens": max_tokens,
-            seed_key: int(settings["seed"]) + repeat,
+            "seed": seed,
             **extra,
         }
         try:
-            text, finish, prompt_tokens, answer_tokens, answered_by = call(base_url, body)
+            text, finish, prompt_tokens, answer_tokens = call(base_url, body)
             error = ""
-        except Exception as e:
-            text, finish, prompt_tokens, answer_tokens, answered_by = "", "", None, None, ""
+        except Exception as e:  # any failed call is saved as an error and run again next time
+            text, finish, prompt_tokens, answer_tokens = "", "", None, None
             error = str(e) or type(e).__name__
         record = {"prompt_id": prompt["prompt_id"], "prompt_hash": prompt["prompt_hash"], "repeat": repeat,
                   "model": args.model, "run": args.tag, "weights": weights, "revision": model.get("revision", ""),
-                  **sampling, "max_tokens": max_tokens, "text": text, "finish_reason": finish,
+                  **sampling, "max_tokens": max_tokens, "seed": seed, "text": text, "finish_reason": finish,
                   "prompt_tokens": prompt_tokens, "answer_tokens": answer_tokens, "error": error}
-        if args.api:
-            record["answered_by"] = answered_by
         with lock:
             with open(out, "a", encoding="utf-8") as f:
                 f.write(json.dumps(record, ensure_ascii=False) + "\n")
             errors_in_a_row[0] = errors_in_a_row[0] + 1 if error else 0
             if errors_in_a_row[0] >= MAX_ERRORS_IN_A_ROW:
                 stop.set()
-            if args.max_usd is not None:
-                spent[0] += cost_usd([record], args.price_in, args.price_out)
-                if spent[0] >= args.max_usd:
-                    stop.set()
 
     with ThreadPoolExecutor(args.workers) as pool:
         list(pool.map(run, todo))
-    if args.max_usd is not None:
-        print(f"spent on this run: ${spent[0]:.2f}")
     if stop.is_set():
-        if args.max_usd is not None and spent[0] >= args.max_usd:
-            raise SystemExit(f"stopped at the budget of ${args.max_usd:.2f}; answers in {out}")
         raise SystemExit(f"stopped after {MAX_ERRORS_IN_A_ROW} errors in a row; last answers in {out}")
     print(f"done, answers in {out}")
 

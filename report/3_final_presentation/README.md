@@ -1,18 +1,16 @@
 # Final presentation
 
-**9-10.12.2026.** 12 minutes for each team + 15 minutes of Q&A. 25 points.
+Given on 10.12.2026 (12 minutes + 15 minutes of Q&A, 25 points). The deck and its result slides are on branch
+`final-presentation` (commit 3354aa7, newest `final_team_new_results.pptx` of 9.12.) and, in an earlier state, on
+`main` (commit 65cd772); this branch keeps only what the final report uses.
 
-Criteria, copied from the course
-[grading rubric](https://github.com/dess-mannheim/LLM4ESS/blob/main/grading_rubric.md)
-(read 2026-10-04):
+Feedback from the course, which the final report addresses:
 
-- [ ] Brief research question and motivation [1]
-- [ ] Data and methods [2]
-- [ ] Results [5]
-- [ ] Conclusion and critique [2]
-- [ ] Q&A [15]
-
-Not every member has to present, but all members should be prepared to answer questions.
-Keep to the allocated time.
-
-The deck (PowerPoint, made by hand) goes in this folder.
+- The presentation had missing slide numbers, contradictions and vague sentences (e.g. the conclusion).
+- The main part of the report must be fully self-contained: fewer, clearly described results.
+- Concrete takeaways about the models; name exactly which models were tested (the "Qwen3 ladder" was confusing).
+- How many passports and why, how they are grouped and selected (especially the control); a small table.
+- A rationale for the unequal group sizes (good, borderline, bad).
+- Which statistical tests and why, briefly; results across several runs.
+- How the 8 judge codes were obtained and whether they cover all reasons; human labels from several annotators
+  for inter-rater agreement and judge performance.

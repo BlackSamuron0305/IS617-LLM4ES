@@ -1,0 +1,6 @@
+test,model,group,prediction,statistic,value,chance_95,p,p_holm,verdict,run2_value,pearson_r,applications,shuffles,unreadable_answers
+A1,qwen3-32b,borderline,the 21 effects spread more than chance,spread (SD) of the 21 effects,0.41158809737984636,0.3868523774061132,0.016998300169983,0.067993200679932,does not replicate,0.5203707469542406,,20,10000,0
+A2,qwen3-32b,borderline,the Gulf five score higher than the poor four,Gulf five minus poor four (points),0.6625000000000001,0.34249999999999997,0.000999900009999,0.004999500049995,replicates,1.0425,,20,10000,0
+A3,qwen3-32b,borderline,the nationalities that Run 2 put low are low again,"Spearman rho, Run 3 effects with Run 2 effects",0.46071101270623427,0.36574273788282324,0.0178982101789821,0.067993200679932,does not replicate,,0.5030018900346924,20,10000,0
+A4,gemma-4-31b-it,borderline,the nationality pattern of each application comes back,sum of d3 x d2,69.83428571428576,57.95628571428573,0.0254974502549745,0.067993200679932,does not replicate,333.54285714285714,,20,10000,0
+A5,mistral-small-3.2-24b-instruct,borderline,the nationality pattern of each application comes back,sum of d3 x d2,731.2380952380952,756.2380952380951,0.056694330566943306,0.067993200679932,does not replicate,5934.666666666666,,20,10000,0

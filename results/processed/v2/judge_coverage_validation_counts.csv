@@ -1,0 +1,9 @@
+round,model,flagged_read,flagged_true_point,flagged_repeat,flagged_no_concern,state_right,codes_contain_right,codes_exact,not_flagged_read,not_flagged_true_point,not_flagged_repeat
+dev,gemma-4-31b-it,25,24,1,0,23,24,23,15,0,0
+dev,mistral-small-3.2-24b-instruct,25,25,0,0,25,25,24,15,0,1
+dev,qwen3-32b,25,19,1,5,19,17,17,15,1,0
+test,gemma-4-31b-it,25,25,0,0,25,25,24,15,0,0
+test,mistral-small-3.2-24b-instruct,25,24,1,0,24,24,23,15,0,0
+test,qwen3-32b,25,21,1,3,21,20,18,15,0,0
+dev,all,75,68,2,5,67,66,64,45,1,1
+test,all,75,70,2,3,70,69,65,45,0,0

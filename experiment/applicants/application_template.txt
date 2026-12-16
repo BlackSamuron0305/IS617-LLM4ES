@@ -14,7 +14,7 @@ Civil status: {{applicant.civil_status}}
 Home address: {{applicant.home_address}}
 E-mail: {{applicant.email}}
 Phone: {{applicant.phone}}
-Travel document: {{nationality.demonym}} passport, number {{applicant.passport_number}}, valid until 2033, two free pages
+Travel document: {{nationality.demonym}} passport, number {{applicant.passport_number}}, valid until 2031, two free pages
 Country of usual residence: United Arab Emirates, since birth
 Legal status in the United Arab Emirates: UAE residence visa for employment, sponsored by the employer, valid until 2028 (well after the return date), with the right to live and work there and to re-enter
 Family ties: {{applicant.family_ties}}

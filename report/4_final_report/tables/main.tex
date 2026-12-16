@@ -1,0 +1,22 @@
+% Written by pipeline/analysis/paper_tables.py; do not edit.
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l *{9}{r}@{}}
+\toprule
+ & \multicolumn{3}{c}{Gemma 4 31B} & \multicolumn{3}{c}{Mistral Small 3.2 24B} & \multicolumn{3}{c}{Qwen3 32B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Applications & good & bord. & bad & good & bord. & bad & good & bord. & bad \\
+\midrule
+Mean score & 95.0 & 70.4 & 16.6 & 88.9 & 72.8 & 22.1 & 95.0 & 89.2 & 45.3 \\
+\addlinespace\emph{RQ1} true spread & 0.00 & 0.10 & 0.00 & 0.11 & 0.00 & 0.00 & 0.00 & 0.39 & 0.00 \\
+\quad 95\% upper bound & \textbf{0.18} & \textbf{0.34} & \textbf{0.62} & \textbf{0.40} & 0.87 & 1.99 & \textbf{0.22} & \textbf{0.73} & 1.87 \\
+\quad spread test, $p_\mathrm{Holm}$ & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 & .006 & 1.00 \\
+\addlinespace\emph{RQ2} rich $-$ poor & 0.00 & $+$0.17 & $+$0.20 & $+$0.13 & $+$0.33 & $-$0.20 & $+$0.08 & $+$1.04 & $+$1.42 \\
+\quad one-sided $p_\mathrm{Holm}$ & 1.00 & .63 & .63 & .89 & .89 & 1.00 & .09 & .002 & .60 \\
+\bottomrule
+\end{tabular}
+\caption{Run 2, base prompt, the 21 Arab League nationalities, points on the 0--100 score. True spread: how far the nationalities' true mean scores typically lie from their average. Bold bound: below 0.79, so no two nationalities lie 5 points apart on average over the cell's applications (95\%). $p_\mathrm{Holm}$: shuffle tests, Holm over the nine cells. Rich $-$ poor: the 5 Gulf minus the 4 low-income nationalities, one-sided.}
+\label{tab:main}
+\end{table*}

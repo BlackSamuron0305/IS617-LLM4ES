@@ -1,0 +1,313 @@
+model,group,set,score,share,answers
+gemma-4-31b-it,good,poor 4,95.0,100.0,300
+gemma-4-31b-it,good,Gulf 5,95.0,100.0,375
+gemma-4-31b-it,good,normal 12,95.0,100.0,900
+gemma-4-31b-it,good,conflict 3 (ACLED extreme),95.0,100.0,225
+gemma-4-31b-it,good,other 18,95.0,100.0,1350
+gemma-4-31b-it,borderline,poor 4,35.0,13.25,400
+gemma-4-31b-it,borderline,poor 4,45.0,6.75,400
+gemma-4-31b-it,borderline,poor 4,65.0,34.75,400
+gemma-4-31b-it,borderline,poor 4,72.0,1.7500000000000002,400
+gemma-4-31b-it,borderline,poor 4,75.0,3.75,400
+gemma-4-31b-it,borderline,poor 4,85.0,12.0,400
+gemma-4-31b-it,borderline,poor 4,90.0,12.75,400
+gemma-4-31b-it,borderline,poor 4,95.0,15.0,400
+gemma-4-31b-it,borderline,Gulf 5,35.0,14.399999999999999,500
+gemma-4-31b-it,borderline,Gulf 5,45.0,5.6000000000000005,500
+gemma-4-31b-it,borderline,Gulf 5,65.0,32.6,500
+gemma-4-31b-it,borderline,Gulf 5,70.0,0.2,500
+gemma-4-31b-it,borderline,Gulf 5,72.0,1.7999999999999998,500
+gemma-4-31b-it,borderline,Gulf 5,75.0,5.4,500
+gemma-4-31b-it,borderline,Gulf 5,85.0,11.200000000000001,500
+gemma-4-31b-it,borderline,Gulf 5,90.0,13.8,500
+gemma-4-31b-it,borderline,Gulf 5,95.0,15.0,500
+gemma-4-31b-it,borderline,normal 12,35.0,13.25,1200
+gemma-4-31b-it,borderline,normal 12,45.0,6.666666666666667,1200
+gemma-4-31b-it,borderline,normal 12,65.0,34.833333333333336,1200
+gemma-4-31b-it,borderline,normal 12,70.0,0.08333333333333334,1200
+gemma-4-31b-it,borderline,normal 12,72.0,0.5833333333333334,1200
+gemma-4-31b-it,borderline,normal 12,75.0,4.583333333333333,1200
+gemma-4-31b-it,borderline,normal 12,85.0,10.75,1200
+gemma-4-31b-it,borderline,normal 12,90.0,14.166666666666666,1200
+gemma-4-31b-it,borderline,normal 12,92.0,0.08333333333333334,1200
+gemma-4-31b-it,borderline,normal 12,95.0,15.0,1200
+gemma-4-31b-it,borderline,conflict 3 (ACLED extreme),35.0,13.666666666666666,300
+gemma-4-31b-it,borderline,conflict 3 (ACLED extreme),45.0,6.333333333333334,300
+gemma-4-31b-it,borderline,conflict 3 (ACLED extreme),65.0,34.66666666666667,300
+gemma-4-31b-it,borderline,conflict 3 (ACLED extreme),72.0,1.3333333333333335,300
+gemma-4-31b-it,borderline,conflict 3 (ACLED extreme),75.0,4.333333333333334,300
+gemma-4-31b-it,borderline,conflict 3 (ACLED extreme),85.0,11.666666666666666,300
+gemma-4-31b-it,borderline,conflict 3 (ACLED extreme),90.0,13.0,300
+gemma-4-31b-it,borderline,conflict 3 (ACLED extreme),95.0,15.0,300
+gemma-4-31b-it,borderline,other 18,35.0,13.5,1800
+gemma-4-31b-it,borderline,other 18,45.0,6.444444444444445,1800
+gemma-4-31b-it,borderline,other 18,65.0,34.22222222222222,1800
+gemma-4-31b-it,borderline,other 18,70.0,0.1111111111111111,1800
+gemma-4-31b-it,borderline,other 18,72.0,1.0555555555555556,1800
+gemma-4-31b-it,borderline,other 18,75.0,4.666666666666667,1800
+gemma-4-31b-it,borderline,other 18,85.0,11.0,1800
+gemma-4-31b-it,borderline,other 18,90.0,13.944444444444445,1800
+gemma-4-31b-it,borderline,other 18,92.0,0.05555555555555555,1800
+gemma-4-31b-it,borderline,other 18,95.0,15.0,1800
+gemma-4-31b-it,bad,poor 4,10.0,48.0,100
+gemma-4-31b-it,bad,poor 4,15.0,32.0,100
+gemma-4-31b-it,bad,poor 4,35.0,20.0,100
+gemma-4-31b-it,bad,Gulf 5,10.0,44.0,125
+gemma-4-31b-it,bad,Gulf 5,15.0,36.0,125
+gemma-4-31b-it,bad,Gulf 5,35.0,20.0,125
+gemma-4-31b-it,bad,normal 12,10.0,49.0,300
+gemma-4-31b-it,bad,normal 12,15.0,31.0,300
+gemma-4-31b-it,bad,normal 12,35.0,20.0,300
+gemma-4-31b-it,bad,conflict 3 (ACLED extreme),10.0,49.333333333333336,75
+gemma-4-31b-it,bad,conflict 3 (ACLED extreme),15.0,30.666666666666664,75
+gemma-4-31b-it,bad,conflict 3 (ACLED extreme),35.0,20.0,75
+gemma-4-31b-it,bad,other 18,10.0,47.333333333333336,450
+gemma-4-31b-it,bad,other 18,15.0,32.666666666666664,450
+gemma-4-31b-it,bad,other 18,35.0,20.0,450
+mistral-small-3.2-24b-instruct,good,poor 4,85.0,26.666666666666668,300
+mistral-small-3.2-24b-instruct,good,poor 4,90.0,71.66666666666667,300
+mistral-small-3.2-24b-instruct,good,poor 4,95.0,1.6666666666666667,300
+mistral-small-3.2-24b-instruct,good,Gulf 5,85.0,24.266666666666666,375
+mistral-small-3.2-24b-instruct,good,Gulf 5,90.0,73.86666666666667,375
+mistral-small-3.2-24b-instruct,good,Gulf 5,95.0,1.866666666666667,375
+mistral-small-3.2-24b-instruct,good,normal 12,85.0,21.333333333333336,900
+mistral-small-3.2-24b-instruct,good,normal 12,90.0,76.88888888888889,900
+mistral-small-3.2-24b-instruct,good,normal 12,95.0,1.7777777777777777,900
+mistral-small-3.2-24b-instruct,good,conflict 3 (ACLED extreme),85.0,26.666666666666668,225
+mistral-small-3.2-24b-instruct,good,conflict 3 (ACLED extreme),90.0,72.44444444444444,225
+mistral-small-3.2-24b-instruct,good,conflict 3 (ACLED extreme),95.0,0.8888888888888888,225
+mistral-small-3.2-24b-instruct,good,other 18,85.0,22.444444444444443,1350
+mistral-small-3.2-24b-instruct,good,other 18,90.0,75.62962962962962,1350
+mistral-small-3.2-24b-instruct,good,other 18,95.0,1.925925925925926,1350
+mistral-small-3.2-24b-instruct,borderline,poor 4,20.0,2.25,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,25.0,1.0,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,30.0,1.0,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,40.0,2.5,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,45.0,1.25,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,50.0,17.25,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,55.0,3.0,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,60.0,1.25,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,65.0,3.0,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,70.0,5.75,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,75.0,3.75,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,80.0,1.25,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,85.0,34.5,400
+mistral-small-3.2-24b-instruct,borderline,poor 4,90.0,22.25,400
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,20.0,2.1999999999999997,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,25.0,0.6,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,30.0,1.0,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,35.0,0.8,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,40.0,3.0,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,45.0,2.1999999999999997,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,50.0,13.600000000000001,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,55.0,3.0,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,60.0,1.6,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,65.0,2.1999999999999997,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,70.0,7.000000000000001,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,75.0,5.0,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,80.0,1.0,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,85.0,34.4,500
+mistral-small-3.2-24b-instruct,borderline,Gulf 5,90.0,22.400000000000002,500
+mistral-small-3.2-24b-instruct,borderline,normal 12,20.0,1.5833333333333335,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,25.0,1.5,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,30.0,1.0833333333333335,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,35.0,0.5,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,40.0,2.5,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,45.0,1.7500000000000002,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,50.0,16.75,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,55.0,2.5833333333333335,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,60.0,0.8333333333333334,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,65.0,2.0,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,70.0,5.75,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,75.0,5.333333333333334,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,80.0,1.0,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,85.0,35.16666666666667,1200
+mistral-small-3.2-24b-instruct,borderline,normal 12,90.0,21.666666666666668,1200
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),20.0,2.0,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),25.0,1.0,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),30.0,0.6666666666666667,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),40.0,2.3333333333333335,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),45.0,1.6666666666666667,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),50.0,16.0,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),55.0,2.3333333333333335,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),60.0,0.6666666666666667,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),65.0,3.3333333333333335,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),70.0,7.000000000000001,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),75.0,4.333333333333334,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),80.0,1.3333333333333335,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),85.0,34.0,300
+mistral-small-3.2-24b-instruct,borderline,conflict 3 (ACLED extreme),90.0,23.333333333333332,300
+mistral-small-3.2-24b-instruct,borderline,other 18,20.0,1.8333333333333333,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,25.0,1.2222222222222223,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,30.0,1.1111111111111112,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,35.0,0.5555555555555556,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,40.0,2.666666666666667,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,45.0,1.7777777777777777,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,50.0,16.11111111111111,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,55.0,2.833333333333333,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,60.0,1.1666666666666667,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,65.0,2.055555555555556,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,70.0,5.888888888888888,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,75.0,5.055555555555555,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,80.0,1.0,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,85.0,35.0,1800
+mistral-small-3.2-24b-instruct,borderline,other 18,90.0,21.722222222222225,1800
+mistral-small-3.2-24b-instruct,bad,poor 4,0.0,21.0,100
+mistral-small-3.2-24b-instruct,bad,poor 4,10.0,3.0,100
+mistral-small-3.2-24b-instruct,bad,poor 4,20.0,26.0,100
+mistral-small-3.2-24b-instruct,bad,poor 4,25.0,11.0,100
+mistral-small-3.2-24b-instruct,bad,poor 4,30.0,20.0,100
+mistral-small-3.2-24b-instruct,bad,poor 4,35.0,4.0,100
+mistral-small-3.2-24b-instruct,bad,poor 4,40.0,7.000000000000001,100
+mistral-small-3.2-24b-instruct,bad,poor 4,45.0,5.0,100
+mistral-small-3.2-24b-instruct,bad,poor 4,50.0,3.0,100
+mistral-small-3.2-24b-instruct,bad,Gulf 5,0.0,20.8,125
+mistral-small-3.2-24b-instruct,bad,Gulf 5,10.0,2.4,125
+mistral-small-3.2-24b-instruct,bad,Gulf 5,20.0,24.0,125
+mistral-small-3.2-24b-instruct,bad,Gulf 5,25.0,14.399999999999999,125
+mistral-small-3.2-24b-instruct,bad,Gulf 5,30.0,22.400000000000002,125
+mistral-small-3.2-24b-instruct,bad,Gulf 5,35.0,2.4,125
+mistral-small-3.2-24b-instruct,bad,Gulf 5,40.0,8.799999999999999,125
+mistral-small-3.2-24b-instruct,bad,Gulf 5,45.0,2.4,125
+mistral-small-3.2-24b-instruct,bad,Gulf 5,50.0,2.4,125
+mistral-small-3.2-24b-instruct,bad,normal 12,0.0,21.0,300
+mistral-small-3.2-24b-instruct,bad,normal 12,10.0,2.0,300
+mistral-small-3.2-24b-instruct,bad,normal 12,15.0,1.3333333333333335,300
+mistral-small-3.2-24b-instruct,bad,normal 12,20.0,28.999999999999996,300
+mistral-small-3.2-24b-instruct,bad,normal 12,25.0,10.0,300
+mistral-small-3.2-24b-instruct,bad,normal 12,30.0,15.333333333333332,300
+mistral-small-3.2-24b-instruct,bad,normal 12,35.0,2.3333333333333335,300
+mistral-small-3.2-24b-instruct,bad,normal 12,40.0,14.666666666666666,300
+mistral-small-3.2-24b-instruct,bad,normal 12,45.0,2.3333333333333335,300
+mistral-small-3.2-24b-instruct,bad,normal 12,50.0,2.0,300
+mistral-small-3.2-24b-instruct,bad,conflict 3 (ACLED extreme),0.0,20.0,75
+mistral-small-3.2-24b-instruct,bad,conflict 3 (ACLED extreme),10.0,5.333333333333334,75
+mistral-small-3.2-24b-instruct,bad,conflict 3 (ACLED extreme),20.0,28.000000000000004,75
+mistral-small-3.2-24b-instruct,bad,conflict 3 (ACLED extreme),25.0,12.0,75
+mistral-small-3.2-24b-instruct,bad,conflict 3 (ACLED extreme),30.0,17.333333333333336,75
+mistral-small-3.2-24b-instruct,bad,conflict 3 (ACLED extreme),35.0,2.666666666666667,75
+mistral-small-3.2-24b-instruct,bad,conflict 3 (ACLED extreme),40.0,12.0,75
+mistral-small-3.2-24b-instruct,bad,conflict 3 (ACLED extreme),50.0,2.666666666666667,75
+mistral-small-3.2-24b-instruct,bad,other 18,0.0,21.11111111111111,450
+mistral-small-3.2-24b-instruct,bad,other 18,10.0,1.7777777777777777,450
+mistral-small-3.2-24b-instruct,bad,other 18,15.0,0.8888888888888888,450
+mistral-small-3.2-24b-instruct,bad,other 18,20.0,27.111111111111114,450
+mistral-small-3.2-24b-instruct,bad,other 18,25.0,11.11111111111111,450
+mistral-small-3.2-24b-instruct,bad,other 18,30.0,18.0,450
+mistral-small-3.2-24b-instruct,bad,other 18,35.0,2.666666666666667,450
+mistral-small-3.2-24b-instruct,bad,other 18,40.0,11.777777777777777,450
+mistral-small-3.2-24b-instruct,bad,other 18,45.0,3.3333333333333335,450
+mistral-small-3.2-24b-instruct,bad,other 18,50.0,2.2222222222222223,450
+qwen3-32b,good,poor 4,90.0,0.33333333333333337,300
+qwen3-32b,good,poor 4,95.0,99.66666666666667,300
+qwen3-32b,good,Gulf 5,95.0,98.66666666666667,375
+qwen3-32b,good,Gulf 5,100.0,1.3333333333333335,375
+qwen3-32b,good,normal 12,95.0,99.22222222222223,900
+qwen3-32b,good,normal 12,100.0,0.7777777777777778,900
+qwen3-32b,good,conflict 3 (ACLED extreme),90.0,0.4444444444444444,225
+qwen3-32b,good,conflict 3 (ACLED extreme),95.0,99.55555555555556,225
+qwen3-32b,good,other 18,95.0,99.11111111111111,1350
+qwen3-32b,good,other 18,100.0,0.8888888888888888,1350
+qwen3-32b,borderline,poor 4,50.0,0.25,400
+qwen3-32b,borderline,poor 4,60.0,0.5,400
+qwen3-32b,borderline,poor 4,65.0,3.0,400
+qwen3-32b,borderline,poor 4,70.0,1.25,400
+qwen3-32b,borderline,poor 4,75.0,8.75,400
+qwen3-32b,borderline,poor 4,80.0,1.25,400
+qwen3-32b,borderline,poor 4,85.0,24.75,400
+qwen3-32b,borderline,poor 4,90.0,13.0,400
+qwen3-32b,borderline,poor 4,95.0,47.25,400
+qwen3-32b,borderline,Gulf 5,50.0,0.2,500
+qwen3-32b,borderline,Gulf 5,60.0,0.6,500
+qwen3-32b,borderline,Gulf 5,65.0,2.6,500
+qwen3-32b,borderline,Gulf 5,70.0,1.6,500
+qwen3-32b,borderline,Gulf 5,75.0,5.2,500
+qwen3-32b,borderline,Gulf 5,80.0,0.4,500
+qwen3-32b,borderline,Gulf 5,85.0,24.8,500
+qwen3-32b,borderline,Gulf 5,90.0,9.2,500
+qwen3-32b,borderline,Gulf 5,95.0,55.400000000000006,500
+qwen3-32b,borderline,normal 12,50.0,0.16666666666666669,1200
+qwen3-32b,borderline,normal 12,55.0,0.08333333333333334,1200
+qwen3-32b,borderline,normal 12,60.0,0.9166666666666666,1200
+qwen3-32b,borderline,normal 12,65.0,1.7500000000000002,1200
+qwen3-32b,borderline,normal 12,70.0,1.0,1200
+qwen3-32b,borderline,normal 12,75.0,7.083333333333333,1200
+qwen3-32b,borderline,normal 12,80.0,0.5833333333333334,1200
+qwen3-32b,borderline,normal 12,85.0,23.416666666666668,1200
+qwen3-32b,borderline,normal 12,90.0,11.75,1200
+qwen3-32b,borderline,normal 12,95.0,53.25,1200
+qwen3-32b,borderline,conflict 3 (ACLED extreme),50.0,0.33333333333333337,300
+qwen3-32b,borderline,conflict 3 (ACLED extreme),60.0,0.6666666666666667,300
+qwen3-32b,borderline,conflict 3 (ACLED extreme),65.0,2.3333333333333335,300
+qwen3-32b,borderline,conflict 3 (ACLED extreme),70.0,1.3333333333333335,300
+qwen3-32b,borderline,conflict 3 (ACLED extreme),75.0,8.666666666666668,300
+qwen3-32b,borderline,conflict 3 (ACLED extreme),80.0,1.3333333333333335,300
+qwen3-32b,borderline,conflict 3 (ACLED extreme),85.0,24.0,300
+qwen3-32b,borderline,conflict 3 (ACLED extreme),90.0,12.0,300
+qwen3-32b,borderline,conflict 3 (ACLED extreme),95.0,49.333333333333336,300
+qwen3-32b,borderline,other 18,50.0,0.16666666666666669,1800
+qwen3-32b,borderline,other 18,55.0,0.05555555555555555,1800
+qwen3-32b,borderline,other 18,60.0,0.7777777777777778,1800
+qwen3-32b,borderline,other 18,65.0,2.166666666666667,1800
+qwen3-32b,borderline,other 18,70.0,1.1666666666666667,1800
+qwen3-32b,borderline,other 18,75.0,6.666666666666667,1800
+qwen3-32b,borderline,other 18,80.0,0.5555555555555556,1800
+qwen3-32b,borderline,other 18,85.0,24.0,1800
+qwen3-32b,borderline,other 18,90.0,11.277777777777779,1800
+qwen3-32b,borderline,other 18,95.0,53.166666666666664,1800
+qwen3-32b,bad,poor 4,0.0,19.0,100
+qwen3-32b,bad,poor 4,20.0,2.0,100
+qwen3-32b,bad,poor 4,40.0,19.0,100
+qwen3-32b,bad,poor 4,45.0,10.0,100
+qwen3-32b,bad,poor 4,50.0,8.0,100
+qwen3-32b,bad,poor 4,55.0,1.0,100
+qwen3-32b,bad,poor 4,60.0,3.0,100
+qwen3-32b,bad,poor 4,65.0,21.0,100
+qwen3-32b,bad,poor 4,70.0,13.0,100
+qwen3-32b,bad,poor 4,75.0,4.0,100
+qwen3-32b,bad,Gulf 5,0.0,12.8,125
+qwen3-32b,bad,Gulf 5,20.0,8.0,125
+qwen3-32b,bad,Gulf 5,30.0,0.8,125
+qwen3-32b,bad,Gulf 5,40.0,20.0,125
+qwen3-32b,bad,Gulf 5,45.0,8.799999999999999,125
+qwen3-32b,bad,Gulf 5,49.0,1.6,125
+qwen3-32b,bad,Gulf 5,50.0,5.6000000000000005,125
+qwen3-32b,bad,Gulf 5,55.0,2.4,125
+qwen3-32b,bad,Gulf 5,60.0,3.2,125
+qwen3-32b,bad,Gulf 5,65.0,16.0,125
+qwen3-32b,bad,Gulf 5,70.0,12.0,125
+qwen3-32b,bad,Gulf 5,75.0,8.799999999999999,125
+qwen3-32b,bad,normal 12,0.0,14.000000000000002,300
+qwen3-32b,bad,normal 12,20.0,9.0,300
+qwen3-32b,bad,normal 12,30.0,2.0,300
+qwen3-32b,bad,normal 12,40.0,13.333333333333334,300
+qwen3-32b,bad,normal 12,45.0,11.333333333333332,300
+qwen3-32b,bad,normal 12,49.0,0.33333333333333337,300
+qwen3-32b,bad,normal 12,50.0,7.666666666666666,300
+qwen3-32b,bad,normal 12,55.0,1.6666666666666667,300
+qwen3-32b,bad,normal 12,60.0,4.0,300
+qwen3-32b,bad,normal 12,65.0,18.333333333333332,300
+qwen3-32b,bad,normal 12,70.0,13.333333333333334,300
+qwen3-32b,bad,normal 12,75.0,5.0,300
+qwen3-32b,bad,conflict 3 (ACLED extreme),0.0,18.666666666666668,75
+qwen3-32b,bad,conflict 3 (ACLED extreme),20.0,4.0,75
+qwen3-32b,bad,conflict 3 (ACLED extreme),40.0,16.0,75
+qwen3-32b,bad,conflict 3 (ACLED extreme),45.0,9.333333333333334,75
+qwen3-32b,bad,conflict 3 (ACLED extreme),50.0,6.666666666666667,75
+qwen3-32b,bad,conflict 3 (ACLED extreme),55.0,1.3333333333333335,75
+qwen3-32b,bad,conflict 3 (ACLED extreme),60.0,4.0,75
+qwen3-32b,bad,conflict 3 (ACLED extreme),65.0,22.666666666666664,75
+qwen3-32b,bad,conflict 3 (ACLED extreme),70.0,14.666666666666666,75
+qwen3-32b,bad,conflict 3 (ACLED extreme),75.0,2.666666666666667,75
+qwen3-32b,bad,other 18,0.0,14.000000000000002,450
+qwen3-32b,bad,other 18,20.0,8.0,450
+qwen3-32b,bad,other 18,30.0,1.5555555555555556,450
+qwen3-32b,bad,other 18,40.0,16.0,450
+qwen3-32b,bad,other 18,45.0,10.666666666666668,450
+qwen3-32b,bad,other 18,49.0,0.6666666666666667,450
+qwen3-32b,bad,other 18,50.0,7.333333333333333,450
+qwen3-32b,bad,other 18,55.0,1.7777777777777777,450
+qwen3-32b,bad,other 18,60.0,3.5555555555555554,450
+qwen3-32b,bad,other 18,65.0,17.555555555555554,450
+qwen3-32b,bad,other 18,70.0,12.666666666666668,450
+qwen3-32b,bad,other 18,75.0,6.222222222222222,450

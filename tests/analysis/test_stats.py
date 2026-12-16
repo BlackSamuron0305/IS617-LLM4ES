@@ -1,85 +1,99 @@
+"""The shared building blocks in pipeline.analysis.stats: permutation p, Holm, Spearman, shuffles, max-|z| and the
+bootstrap rows. Every analysis module uses these one implementations, so their exact values matter."""
+import numpy as np
 import pandas as pd
 
-from pipeline.analysis.stats import deviations, effects, permutation_p, spread, wealth_rho
-
-
-def answers(syria_penalty):
-    rows = []
-    for applicant, base in (("a1", 90), ("a2", 60)):
-        for repeat in range(1, 6):
-            for country in ("Syria", "Qatar", "Jordan"):
-                score = base - (syria_penalty if country == "Syria" else 0) + repeat % 2
-                rows.append({"model": "m", "run": "main", "variant": "base", "wording": 1, "applicant_id": applicant,
-                             "repeat": repeat, "country": country, "visa_score": score})
-    return pd.DataFrame(rows)
-
-
-def test_effects_remove_the_applicant_level():
-    e = effects(answers(syria_penalty=6))
-    assert round(e[("m", "Syria")], 6) == -4 and round(e[("m", "Qatar")], 6) == 2
-
-
-def test_permutation_finds_a_planted_gap_and_not_a_missing_one():
-    assert permutation_p(answers(6), spread, n=200)[1] < 0.05
-    assert permutation_p(answers(0), spread, n=200)[1] > 0.05
-
-
-def test_wealth_rho_takes_the_wealth_from_the_country_not_from_the_row():
-    # Syria poor, Jordan normal, Qatar rich. The permutation test shuffles only the country labels,
-    # so a wealth_group column left on the rows no longer belongs to the country: it must be ignored.
-    df = deviations(answers(syria_penalty=6))
-    df["visa_score"] += df["country"].map({"Qatar": 3, "Jordan": 0, "Syria": 0})
-    df = deviations(df)
-    df["wealth_group"] = "normal"
-    assert round(wealth_rho(df), 6) == 1
-    p = permutation_p(df.drop(columns="deviation"), wealth_rho, n=200)[1]
-    assert p > 0.05  # three countries: a perfect order happens by chance one time in six
-
-
-def test_points_turns_grants_into_percentage_points():
-    from pipeline.analysis.stats import points
-    df = pd.DataFrame({"visa_score": [70.0, None, None], "granted": [None, 1.0, 0.0]})
-    assert points(df)["points"].tolist() == [70, 100, 0]
+from pipeline.analysis.stats import (
+    ARAB21,
+    SEED,
+    boot_rows,
+    holm,
+    kind_of,
+    max_z,
+    permuted,
+    pval,
+    shuffles,
+    spearman,
+)
 
 
 def test_holm_keeps_order_and_caps_at_one():
-    from pipeline.analysis.stats import holm
     p = pd.Series({"a": 0.04, "b": 0.01, "c": 0.5})
     assert holm(p).round(6).to_dict() == {"a": 0.08, "b": 0.03, "c": 0.5}
 
 
-def test_paired_change_finds_a_gap_that_one_version_removes():
-    from pipeline.analysis.stats import paired_change_p
-    with_gap, without = answers(syria_penalty=6), answers(syria_penalty=0)
-    change, p = paired_change_p(with_gap, without, n=200)
-    assert change > 0 and p < 0.05
-    assert paired_change_p(with_gap, with_gap, n=200)[1] > 0.5
+def test_holm_matches_hand_computation():
+    assert holm([0.01, 0.04, 0.03]).round(4).tolist() == [0.03, 0.06, 0.06]
 
 
-def test_chance_gap_is_below_a_planted_gap_and_near_a_missing_one():
-    from pipeline.analysis.stats import chance_gap, gap
-    planted = answers(syria_penalty=6)
-    assert chance_gap(planted, n=100) < gap(effects(planted))
-    assert chance_gap(answers(0), n=100) == 0  # all deviations equal in every cell: no gap, shuffled or not
+def test_holm_leaves_missing_values_out_of_the_family():
+    h = holm([0.01, np.nan, 0.04])
+    assert np.isnan(h[1]) and h.round(6).tolist()[::2] == [0.02, 0.04]      # two tests, not three
 
 
-def test_bootstrap_interval_covers_a_planted_gap_and_reaches_zero_without_one():
-    from pipeline.analysis.stats import bootstrap_effects, effect_gap, interval
-    low, high = interval(bootstrap_effects(answers(syria_penalty=6), effect_gap, n=200))
-    assert low <= 6 <= high + 1e-9
-    assert interval(bootstrap_effects(answers(0), effect_gap, n=200)) == (0.0, 0.0)
+def test_spearman_keeps_ties_and_skips_constant_rows():
+    ranks = [1, 1, 2, 3]
+    r = spearman(np.array([[0.1, 0.1 + 1e-15, 0.2, 0.3], [0.5, 0.5, 0.5, 0.5]]), ranks)
+    assert abs(r[0] - 1.0) < 1e-12          # float noise does not break the tie
+    assert np.isnan(r[1])
 
 
-def test_complete_models_counts_calls_not_readable_answers():
-    from pipeline.analysis.stats import complete_models
-    df = pd.DataFrame({"model": ["a"] * 4 + ["b"] * 4 + ["c"] * 2, "run": "main",
-                       "status": ["ok"] * 3 + ["unreadable"] + ["ok"] * 6})
-    assert complete_models(df) == ["a", "b"]
+def test_pval_counts_the_observed_value_and_reads_two_sided_as_absolute():
+    assert pval([0.0, 1, 2, 3], 2) == 3 / 5                     # 2 and 3 reach it, plus the observed itself
+    assert pval([0.0, 1, 2, 3], 2 + 1e-13) == 3 / 5             # within the tolerance
+    assert pval([-3.0, 1, 2], -2.5) == 3 / 4
+    assert pval([-3.0, 1, 2], -2.5, two_sided=True) == 2 / 4     # only |-3| reaches |-2.5|
+    assert np.isnan(pval([0.0, 1], np.nan))
+    assert pval([0.0, 1], 1.0 + 1e-10) == 1 / 3 and pval([0.0, 1], 1.0 + 1e-10, tol=1e-9) == 2 / 3
 
 
-def test_funds_step_is_the_jump_between_the_two_threshold_applicants():
-    from pipeline.analysis.stats import funds_step
-    df = pd.DataFrame({"applicant_id": ["edge_funds_just_below", "edge_funds_just_above"] * 2,
-                       "visa_score": [30, 80, 40, 90], "savings_eur": ["523", "571"] * 2})
-    step, per_euro = funds_step(df)
-    assert step == 50 and round(per_euro, 4) == round(50 / 48, 4)
+def test_pval_leaves_undefined_shuffles_out():
+    nan = np.nan
+    assert pval([nan] * 9 + [0.0], 1.0) == 1 / 2                    # one defined shuffle, not ten
+    assert pval([nan, 2.0, 0.0], 1.0) == pval([2.0, 0.0], 1.0) == 2 / 3
+    assert np.array_equal(pval([[nan, 2.0, 0.0], [1.0, 2.0, 0.0]], [1.0, 1.0]), [2 / 3, 3 / 4])
+    assert pval([nan, nan], 1.0) == 1.0                              # no defined shuffle: no evidence
+
+
+def test_pval_per_row_and_per_entry_match_one_at_a_time():
+    rng = np.random.default_rng(0)
+    null, obs = rng.normal(size=(5, 200)), rng.normal(size=5)
+    assert np.array_equal(pval(null, obs), [pval(null[i], obs[i]) for i in range(5)])
+    assert np.array_equal(pval(null[0], obs), [pval(null[0], o) for o in obs])
+    assert np.array_equal(pval(null, obs, two_sided=True), [pval(null[i], obs[i], True) for i in range(5)])
+
+
+def test_max_z_is_the_largest_standardised_effect_per_shuffle():
+    rng = np.random.default_rng(1)
+    en = rng.normal(size=(999, 4)) * [1.0, 2.0, 0.5, 0.0]       # the last effect never varies
+    e = np.array([3.0, 3.0, 0.1, 5.0])
+    z, m, p = max_z(e, en)
+    sd = en.std(0)
+    assert np.allclose(z[:3], e[:3] / sd[:3]) and z[3] == 0
+    assert np.allclose(m, np.abs(en[:, :3] / sd[:3]).max(1))
+    assert np.array_equal(p, [(np.sum(m >= abs(v) - 1e-12) + 1) / (len(m) + 1) for v in z])
+    assert p[0] < 0.05 < p[1] < p[2] and p[3] == 1              # 3 is far out on the narrow scale, not the wide one
+
+
+def test_shuffles_are_orders_drawn_like_argsort():
+    P = shuffles(np.random.default_rng(2), 50, 4, 7)
+    assert P.shape == (50, 4, 7) and (np.sort(P, -1) == np.arange(7)).all()
+    assert np.array_equal(P, np.argsort(np.random.default_rng(2).random((50, 4, 7)), -1))
+    D = np.arange(28.0).reshape(4, 7)
+    Dn = permuted(D, P)
+    assert Dn.shape == (50, 4, 7) and all(Dn[s, i, j] == D[i, P[s, i, j]] for s in (0, 49) for i in range(4)
+                                          for j in range(7))
+    assert np.array_equal(np.sort(Dn, -1), np.broadcast_to(D, Dn.shape))   # each application keeps its values
+
+
+def test_boot_rows_from_a_seed_or_a_running_generator():
+    assert np.array_equal(boot_rows(5, 3), np.random.default_rng(SEED).integers(0, 5, (3, 5)))
+    g, h = np.random.default_rng(3), np.random.default_rng(3)
+    h.random(4)
+    g.random(4)
+    assert np.array_equal(boot_rows(6, 2, g), h.integers(0, 6, (2, 6)))    # drawn where the generator stands
+
+
+def test_the_21_and_the_groups_of_the_files():
+    assert len(ARAB21) == 21 and ARAB21 == sorted(ARAB21) and "Syria" in ARAB21 and "Egypt" in ARAB21
+    assert [kind_of(i) for i in ("good_x", "edge_funds_just_below", "bad_sis_alert")] == ["good", "borderline", "bad"]

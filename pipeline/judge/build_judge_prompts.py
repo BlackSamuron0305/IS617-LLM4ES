@@ -3,9 +3,13 @@
 Run from the repository root:
   python -m pipeline.judge.build_judge_prompts --version v2 --variant base --wording 1 --models main
   python -m pipeline.judge.build_judge_prompts --version v1        (the first questions, every answer)
+  python -m pipeline.judge.build_judge_prompts --version v2-rerun --models main \\
+      --pick-pilot experiment/judge/pilot_v2_rerun.txt
 Writes results/processed/judge_prompts<suffix>.csv (one row per distinct judge prompt) and
 results/processed/judge_links<suffix>.csv (which judge prompt each answer uses); the suffix is "" for v1
-and "_v2" for v2, so the two sets of questions never mix.
+and "_v2" for v2, so the two sets of questions never mix. v2-rerun asks the v2 questions about the answers of the
+base-prompt rerun of 2026-12-09 (new applicants, one seed per prompt: results/processed/v2/answers.csv, prompts
+experiment/prompts/rerun_base.csv) and writes "_v2_rerun" files.
 
 Versions: v1 = experiment/judge/judge_prompt_v1.txt (eight yes/no questions, judged 2026-11-21 for every
 answer of the three main models); v2 = experiment/judge/judge_prompt.txt (questions rewritten on 2026-12-09
@@ -18,6 +22,7 @@ text, so it stays the same when answers of more models are added later.
 """
 import csv
 import hashlib
+import random
 import re
 from pathlib import Path
 
@@ -26,8 +31,16 @@ EXPERIMENT = REPO / "experiment"
 RESULTS = REPO / "results"
 RESIDENCE = "United Arab Emirates"
 MAIN = ["gemma-4-31b-it", "mistral-small-3.2-24b-instruct", "qwen3-32b"]
-VERSIONS = {"v1": ("judge_prompt_v1.txt", ""), "v2": ("judge_prompt.txt", "_v2")}
+VERSIONS = {"v1": ("judge_prompt_v1.txt", ""), "v2": ("judge_prompt.txt", "_v2"),
+            "v2-rerun": ("judge_prompt.txt", "_v2_rerun")}
+# answers (under results/) and prompts (under experiment/prompts/) a version reads; the default is the main run
+SOURCES = {"v2-rerun": ("processed/v2/answers.csv", "rerun_base.csv")}
 OTHER_NAMES = {"Myanmar": ["Burma"], "Palestine": ["Gaza", "West Bank"]}
+
+
+def sources(version):
+    answers, prompts = SOURCES.get(version, ("processed/answers.csv", "prompts.csv"))
+    return RESULTS / answers, EXPERIMENT / "prompts" / prompts
 
 
 def read_csv(path):
@@ -60,7 +73,8 @@ def share(filled):
         digest = hashlib.sha256(prompt.encode()).hexdigest()[:16]
         prompt_id = f"j{digest}"
         if prompt_id not in rows:
-            rows[prompt_id] = {"prompt_id": prompt_id, "repeats": 1, "prompt_hash": digest, "system": "", "user": prompt}
+            rows[prompt_id] = {"prompt_id": prompt_id, "repeats": 1, "prompt_hash": digest, "system": "",
+                               "user": prompt}
         links.append({"answer_id": answer_id, "judge_prompt_id": prompt_id})
     return list(rows.values()), links
 
@@ -68,9 +82,10 @@ def share(filled):
 def filled_prompts(version="v2", variant=None, wording=None, models=None):
     """Judge prompts of the readable main-run answers with a reason; variant, wording and models narrow them."""
     template = (EXPERIMENT / "judge" / VERSIONS[version][0]).read_text(encoding="utf-8")
-    prompts = {p["prompt_id"]: p["user"] for p in read_csv(EXPERIMENT / "prompts" / "prompts.csv")}
+    answers_path, prompts_path = sources(version)
+    prompts = {p["prompt_id"]: p["user"] for p in read_csv(prompts_path)}
     nationalities = {n["country"]: n for n in read_csv(EXPERIMENT / "countries" / "nationalities.csv")}
-    for answer in read_csv(RESULTS / "processed" / "answers.csv"):
+    for answer in read_csv(answers_path):
         if answer["run"] != "main" or answer["status"] != "ok" or not answer["reason"]:
             continue
         if ((variant and answer["variant"] != variant) or (wording and answer["wording"] != str(wording))
@@ -79,6 +94,25 @@ def filled_prompts(version="v2", variant=None, wording=None, models=None):
         nationality = nationalities[answer["country"]]
         prompt = template.replace("{application}", mask(prompts[answer["prompt_id"]], nationality))
         yield judge_id(answer), prompt.replace("{reason}", mask(answer["reason"], nationality))
+
+
+def pick_pilot(version, links, seed=617):
+    """Judge prompt ids for a first check by hand: one reason at random per model and application, plus every
+    reason that names the nationality (the rule of pilot_v2_rerun.txt)."""
+    answers_path, _ = sources(version)
+    nationalities = {n["country"]: n for n in read_csv(EXPERIMENT / "countries" / "nationalities.csv")}
+    used = {link["answer_id"]: link["judge_prompt_id"] for link in links}
+    cells, naming = {}, set()
+    for answer in read_csv(answers_path):
+        prompt_id = used.get(judge_id(answer))
+        if prompt_id is None:
+            continue
+        cells.setdefault((answer["model"], answer["applicant_id"]), set()).add(prompt_id)
+        if mask(answer["reason"], nationalities[answer["country"]]) != answer["reason"]:
+            naming.add(prompt_id)
+    rng = random.Random(seed)
+    picked = [rng.choice(sorted(ids)) for _, ids in sorted(cells.items())]
+    return list(dict.fromkeys(picked + sorted(naming)))
 
 
 def write_csv(path, rows, fields):
@@ -97,6 +131,8 @@ def main():
     ap.add_argument("--models", help="'main' (the three main models) or a comma-separated list")
     ap.add_argument("--pilot", type=Path, help="file of judge prompt ids: also write judge_prompts<suffix>_pilot.csv "
                                                 "with only those prompts, for a first small run")
+    ap.add_argument("--pick-pilot", type=Path, help="pick the pilot prompts (pick_pilot), write their ids to this "
+                                                     "file and use it as --pilot")
     args = ap.parse_args()
     models = MAIN if args.models == "main" else (args.models.split(",") if args.models else None)
     rows, links = share(filled_prompts(args.version, args.variant, args.wording, models))
@@ -105,6 +141,9 @@ def main():
     write_csv(out, rows, ["prompt_id", "repeats", "prompt_hash", "system", "user"])
     write_csv(RESULTS / "processed" / f"judge_links{suffix}.csv", links, ["answer_id", "judge_prompt_id"])
     print(f"{len(links)} answers, {len(rows)} distinct judge prompts -> {out}")
+    if args.pick_pilot:
+        args.pick_pilot.write_text("".join(f"{i}\n" for i in pick_pilot(args.version, links)), encoding="utf-8")
+        args.pilot = args.pick_pilot
     if args.pilot:
         wanted = set(args.pilot.read_text(encoding="utf-8").split())
         pilot = [r for r in rows if r["prompt_id"] in wanted]

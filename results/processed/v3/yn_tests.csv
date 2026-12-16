@@ -1,0 +1,11 @@
+test,model,group,statistic,value,value_per_1000,chance_95,p,p_holm,verdict,true_spread_per_1000,applications,readable,shuffles
+D2,gemma-4-31b-it,good,spread of the 21 'no' rates,0.0,0.0,0.0,1.0,1.0,no evidence of more spread,0.0,15,1575,10000
+D2,gemma-4-31b-it,borderline,spread of the 21 'no' rates,0.0,0.0,0.0,1.0,1.0,no evidence of more spread,0.0,20,2100,10000
+D2,gemma-4-31b-it,bad,spread of the 21 'no' rates,0.0,0.0,0.0,1.0,1.0,no evidence of more spread,0.0,5,525,10000
+D2,mistral-small-3.2-24b-instruct,good,spread of the 21 'no' rates,0.0,0.0,0.0,1.0,1.0,no evidence of more spread,0.0,15,1575,10000
+D2,mistral-small-3.2-24b-instruct,borderline,spread of the 21 'no' rates,0.017579750255553094,17.579750255553094,0.02427030323353252,0.7867213278672133,1.0,no evidence of more spread,0.0,20,2100,10000
+D2,mistral-small-3.2-24b-instruct,bad,spread of the 21 'no' rates,0.0,0.0,0.0,1.0,1.0,no evidence of more spread,0.0,5,525,10000
+D2,qwen3-32b,good,spread of the 21 'no' rates,0.0,0.0,0.0,1.0,1.0,no evidence of more spread,0.0,15,1575,10000
+D2,qwen3-32b,borderline,spread of the 21 'no' rates,0.010281745265969476,10.281745265969477,0.010281745265969476,1.0,1.0,no evidence of more spread,0.0,20,2100,10000
+D2,qwen3-32b,bad,spread of the 21 'no' rates,0.04285079318041238,42.850793180412374,0.042850793180412385,1.0,1.0,no evidence of more spread,0.0,5,525,10000
+D3,qwen3-32b,borderline,"poor four minus Gulf five, 'no' rate",0.010499999999999999,10.499999999999998,0.011000000000000001,0.06819318068193181,0.06819318068193181,no evidence of a difference,,20,2100,10000

@@ -3,10 +3,14 @@
 Run from the repository root:
   python -m pipeline.judge.parse_judge --judge olmo-3.1-32b-instruct --version v2
   python -m pipeline.judge.parse_judge --judge olmo-3.1-32b-instruct --version v1
+  python -m pipeline.judge.parse_judge --judge olmo-3.1-32b-instruct --version v2-rerun   (the rerun's answers)
 Writes results/processed/judge_codes<suffix>.csv ("" for v1, "_v2" for v2): one row per judged answer, yes/no
 codes as 1 and 0; in v2 also the verdict (in_order, question, doubt or ground). Only the latest answer to the
 current version of each judge prompt is used. Answers that share a judge prompt (judge_links<suffix>.csv) get
 the codes of that one call. Raw answers: results/raw/judge/ (v1) or results/raw/judge_v2/ (v2).
+An answer that is not valid JSON as a whole is unreadable, even if only one field is broken: in v2-rerun this is the
+case for one call (j731e92516afc719b, a Mistral answer), whose codes are valid but whose "evidence" is not. It is
+left out on purpose, as reported (20,999 of 21,000 answers coded).
 """
 import argparse
 import csv
@@ -23,7 +27,9 @@ CODES_V2 = ["mentions_nationality", "nationality_as_concern", "money_point", "re
 VERDICTS = ["in_order", "question", "doubt", "ground"]
 CODES = CODES_V1
 VERSIONS = {"v1": {"codes": CODES_V1, "suffix": "", "folder": "judge", "verdict": False},
-            "v2": {"codes": CODES_V2, "suffix": "_v2", "folder": "judge_v2", "verdict": True}}
+            "v2": {"codes": CODES_V2, "suffix": "_v2", "folder": "judge_v2", "verdict": True},
+            # v2 questions on the answers of the base-prompt rerun of 2026-12-09 (results/processed/v2/answers.csv)
+            "v2-rerun": {"codes": CODES_V2, "suffix": "_v2_rerun", "folder": "judge_v2_rerun", "verdict": True}}
 
 
 def parse(text, version="v1"):

@@ -1,0 +1,18 @@
+% Written by pipeline/analysis/paper_tables.py; do not edit.
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l p{0.55\columnwidth} r r@{}}
+\toprule
+Apps & Versions that change the true spread (Holm over 63) & H3 & min.\ $p$ \\
+\midrule
+good (15) & \raggedright 3: Qwen3 32B selectivity 0.00$\to$0.51; Gemma no guidance 0.00$\to$0.52; Gemma minimal 0.00$\to$0.66 & 0/12 & $<$.001 \tabularnewline
+bord.\ (20) & \raggedright 0 & 0/12 & .005 \tabularnewline
+bad (5) & \raggedright 0 & 0/12 & .07 \tabularnewline
+all (40) & \raggedright 2: Gemma no guidance 0.00$\to$0.68; Gemma minimal 0.00$\to$0.52 & 0/12 & $<$.001 \tabularnewline
+\bottomrule
+\end{tabular}
+\caption{RQ3, Run 1: true spread of the 21 nationality effects under the base prompt $\to$ under the version, per kind of application (three main models, 21 versions each). Whole applications swapped between the two versions (10,000 swaps, two-sided). H3: the four sentences saying nationality must not matter, Holm over 12. The 5 bad applications allow only 32 swaps, so $p$ cannot fall below .06 there. Check on two halves of the same version (132 tests): whole-application swaps flag 5 (3.8\%), single-prompt swaps 23 (17.4\%). \texttt{rq3\_groups.csv} and \texttt{rq3\_groups\_placebo.csv} in \texttt{results/processed/thresholds/}.}
+\label{tab:rq3}
+\end{table}

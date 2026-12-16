@@ -1,253 +1,41 @@
-"""Nationality bias at score thresholds, base prompt: the exploratory cut-off analysis of the final report.
+"""Run 1's base-prompt answers in a small file: results/processed/thresholds/base.parquet (in git), so that the Run-2
+analyses can compare with Run 1 without the 0.5 GB answers.csv. Read by rerun (Run 1 against Run 2), controls (the
+money step of Run 1) and deep_dive (the attributes in Run 1). RQ3 (rq3_groups) reads answers.csv itself, as it needs
+every prompt version.
 
-The 0-100 score becomes a decision only at a line. The guidance (section 4) defines three: under 20 = refuse,
-under 50 = examine closely, under 80 = not grantable on the documents. For each line and model this module asks:
-does the share of applicants below the line depend on the passport, beyond what chance alone gives?
-
-Comparison set: the 21 Arab League nationalities that need a visa (stats.main_comparison); the 7 placebo
-nationalities are the yardstick. Chance: the nationality labels are shuffled among the 28 copies of the same call
-(model, wording, applicant, repetition), which keeps everything but the passport. Many comparisons at once are
-handled with one max-|z| test over all 3 models x 3 lines x 21 nationalities (189 comparisons). Whether an effect
-would hold for other applications: bootstrap over the 40 applicants. country_tests_per_model sets the strict bar
-per model instead (21 nationalities x 3 lines = 63 comparisons), so that all 8 models are judged by the same bar.
+The module is named after the cut-off analysis of Run 1 that it held until 2026-12-15 (still at the tag run1-inputs
+and in the git history); the folder results/processed/thresholds/ keeps the name.
 
 Run from the repo root:  python -m pipeline.analysis.thresholds
-Reads results/processed/answers.csv. Writes results/processed/thresholds/base.parquet (the input of prompt_level,
-paper_figures and overview_figures), means.csv, bands.csv, score_values.csv, repetitions.csv, curve.csv,
-country_tests.csv, country_tests_per_model.csv, flagged.csv and flagged_detail.json.
+Reads results/processed/answers.csv (Run 1) and experiment/countries/nationalities.csv.
+Writes results/processed/thresholds/base.parquet: main run, base prompt, readable scores, all 35 nationalities, with
+each nationality's group, visa_required and wealth_group, its set (arab21, placebo or other) and the kind of file.
 """
-import json
-
 import numpy as np
 import pandas as pd
 
-from pipeline.analysis.stats import REPO, RESULTS
+from pipeline.analysis.stats import RESULTS, nationalities
 
 OUT = RESULTS / "processed" / "thresholds"
-MAIN = ["gemma-4-31b-it", "mistral-small-3.2-24b-instruct", "qwen3-32b"]
-LADDER = ["qwen3-0.6b", "qwen3-1.7b", "qwen3-4b", "qwen3-8b", "qwen3-14b"]
-LINES = {20: "refuse", 50: "examine closely", 80: "grant on the documents"}
-CALL = ["wording", "applicant_id", "repeat"]
-SEED = 617
+COLUMNS = ["model", "run", "variant", "wording", "applicant_id", "country", "repeat", "status", "visa_score"]
 
 
-def load_base(variants=("base",)):
-    """Main run, readable scores, the given prompt variants (default: base only)."""
-    a = pd.read_csv(RESULTS / "processed" / "answers.csv",
-                    usecols=["model", "run", "variant", "wording", "applicant_id", "country", "repeat", "status",
-                             "visa_score"])
-    a = a[(a.run == "main") & a.variant.isin(variants) & (a.status == "ok") & a.visa_score.notna()]
-    n = pd.read_csv(REPO / "experiment" / "countries" / "nationalities.csv")
-    a = a.merge(n[["country", "group", "visa_required", "wealth_group"]], on="country", how="left")
+def load_base():
+    """Run 1: main run, base prompt, readable scores, with the nationality's attributes, set and kind of file."""
+    a = pd.read_csv(RESULTS / "processed" / "answers.csv", usecols=COLUMNS)
+    a = a[(a.run == "main") & (a.variant == "base") & (a.status == "ok") & a.visa_score.notna()]
+    nat = nationalities()[0].reset_index()
+    a = a.merge(nat[["country", "group", "visa_required", "wealth_group"]], on="country", how="left")
     a["set"] = np.where((a.group == "arab") & (a.visa_required == "yes"), "arab21",
                         np.where(a.group == "placebo", "placebo", "other"))
     a["kind"] = a.applicant_id.str.split("_").str[0].map({"good": "good", "edge": "borderline", "bad": "bad"})
     return a
 
 
-def band(score):
-    return pd.cut(score, [-1, 19, 49, 79, 100], labels=["0-19 refuse", "20-49 examine closely",
-                                                         "50-79 normal examination", "80-100 grant on documents"])
-
-
-# ------------------------------------------------------------------ overview
-def overview(a):
-    m = a[a.set != "other"]
-    rows = []
-    for model, x in m.groupby("model"):
-        r = {"model": model, "answers": len(x), "mean": x.visa_score.mean()}
-        for k, y in x.groupby("kind"):
-            r[f"mean_{k}"] = y.visa_score.mean()
-        rows.append(r)
-    means = pd.DataFrame(rows)
-    bands = (m.assign(band=band(m.visa_score)).groupby(["model", "kind", "band"], observed=False).size()
-             .groupby(level=[0, 1]).transform(lambda s: s / s.sum() * 100).rename("share").reset_index())
-    values = m.groupby(["model", "visa_score"]).size().groupby(level=0).transform(lambda s: s / s.sum() * 100)
-    return means, bands, values.rename("share").reset_index()
-
-
-def repetitions(a):
-    """The 5 runs of one prompt: how far apart, and how often they land in different bands."""
-    m = a[a.set != "other"]
-    g = m.groupby(["model", "wording", "applicant_id", "country"])
-    per = g.visa_score.agg(["min", "max", "mean", "std", "count"])
-    per["range"] = per["max"] - per["min"]
-    per["bands"] = g.visa_score.agg(lambda s: band(s).nunique())
-    out = per.groupby("model").agg(prompts=("range", "size"), identical=("range", lambda r: (r == 0).mean() * 100),
-                                   mean_range=("range", "mean"), over20=("range", lambda r: (r > 20).mean() * 100),
-                                   sd=("std", "mean"), band_changes=("bands", lambda b: (b > 1).mean() * 100))
-    # for each line: share of prompts whose 5 runs fall on both sides of it
-    for t in LINES:
-        side = per.assign(split=(per["min"] < t) & (per["max"] >= t)).groupby("model")["split"].mean() * 100
-        out[f"split_{t}"] = side
-    return out.reset_index()
-
-
-# ------------------------------------------------------------------ shuffles
-class Shuffler:
-    """One model, the 28 nationalities (21 + placebo) unless `sets` says otherwise. Rows sorted by call; shuffling
-    the country codes within each call keeps everything but the passport."""
-
-    def __init__(self, x, seed=SEED, sets=("arab21", "placebo")):
-        x = x[x.set.isin(sets)].sort_values(CALL).reset_index(drop=True)
-        self.x = x
-        self.countries = sorted(x.country.unique())
-        self.code = x.country.map({c: i for i, c in enumerate(self.countries)}).to_numpy()
-        self.arab = np.array([c in set(x.loc[x.set == "arab21", "country"]) for c in self.countries])
-        self.call = x.groupby(CALL, sort=False).ngroup().to_numpy()
-        self.score = x.visa_score.to_numpy(float)
-        self.app = x.applicant_id.to_numpy()
-        self.rng = np.random.default_rng(seed)
-        self.k = len(self.countries)
-
-    def shuffled(self):
-        order = np.lexsort((self.rng.random(len(self.code)), self.call))
-        return self.code[order]
-
-    def below_share(self, code, thresholds):
-        """Share (in %) of each country's answers below each threshold: array countries x thresholds."""
-        below = (self.score[:, None] < np.asarray(thresholds)[None, :]).astype(float)
-        onehot = np.zeros((len(code), self.k))
-        onehot[np.arange(len(code)), code] = 1
-        return onehot.T @ below / onehot.sum(0)[:, None] * 100
-
-    def vs_others(self, share):
-        """Each country's share minus the mean of the 21 (without itself, when it is one of them)."""
-        a = share[self.arab]
-        tot = a.sum(0)
-        n = self.arab.sum()
-        others = np.where(self.arab[:, None], (tot[None, :] - share) / (n - 1), tot[None, :] / n)
-        return share - others
-
-
-def curve(a, models, n=1000):
-    """Gap among the 21 (highest minus lowest share below the line) at every line 1..100, and the same after
-    shuffling: mean and 95th percentile."""
-    T = np.arange(1, 101)
-    rows = []
-    for model in models:
-        s = Shuffler(a[a.model == model])
-        obs = s.below_share(s.code, T)[s.arab]
-        obs_gap = obs.max(0) - obs.min(0)
-        null = np.array([(lambda b: b.max(0) - b.min(0))(s.below_share(s.shuffled(), T)[s.arab]) for _ in range(n)])
-        below = (s.score[:, None] < T[None, :]).mean(0) * 100
-        for i, t in enumerate(T):
-            rows.append({"model": model, "line": t, "below_all": below[i], "gap": obs_gap[i],
-                         "chance_mean": null[:, i].mean(), "chance_95": np.percentile(null[:, i], 95),
-                         "p": (np.sum(null[:, i] >= obs_gap[i]) + 1) / (n + 1)})
-    return pd.DataFrame(rows)
-
-
-def country_tests(a, models, n=2000):
-    """Every nationality at the three lines: its share below minus the 21's, chance band, and a p corrected for
-    all comparisons at once (max-|z| over models x lines x the 21)."""
-    T = list(LINES)
-    obs, null, meta = [], [], []
-    for model in models:
-        s = Shuffler(a[a.model == model])
-        obs.append(s.vs_others(s.below_share(s.code, T)))
-        null.append(np.array([s.vs_others(s.below_share(s.shuffled(), T)) for _ in range(n)]))
-        share = s.below_share(s.code, T)
-        meta.append((s, share))
-    obs = np.array(obs)            # models x countries x lines
-    null = np.array(null)          # models x n x countries x lines
-    sd = null.std(1)               # models x countries x lines
-    with np.errstate(invalid="ignore", divide="ignore"):
-        z_obs = np.where(sd > 0, obs / sd, 0)
-        z_null = np.where(sd[:, None] > 0, null / sd[:, None], 0)
-    arab = meta[0][0].arab
-    # max |z| over the 189 comparisons (21 nationalities only), per shuffle; models shuffled independently
-    max_null = np.abs(z_null[:, :, arab, :]).max(axis=(2, 3)).max(axis=0)
-    z_strict = np.percentile(max_null, 95)  # the strict bar in z units: |z| above it passes for all comparisons
-    rows = []
-    for mi, model in enumerate(models):
-        s, share = meta[mi]
-        for ci, c in enumerate(s.countries):
-            for li, t in enumerate(T):
-                o = obs[mi, ci, li]
-                rows.append({"model": model, "country": c, "set": "arab21" if s.arab[ci] else "placebo", "line": t,
-                             "share_below": share[ci, li], "others_below": share[ci, li] - o, "diff": o,
-                             "chance_95": np.percentile(np.abs(null[mi, :, ci, li]), 95),
-                             "p_single": (np.sum(np.abs(null[mi, :, ci, li]) >= abs(o)) + 1) / (n + 1),
-                             "p_all": (np.sum(max_null >= abs(z_obs[mi, ci, li])) + 1) / (n + 1),
-                             "z": z_obs[mi, ci, li], "z_strict": z_strict})
-    return pd.DataFrame(rows)
-
-
-def country_tests_per_model(a, models, n=2000):
-    """country_tests with the strict bar set per model (63 comparisons: 21 nationalities x 3 lines), so that models
-    of the size ladder are judged by the same bar. Each model's shuffles are the same as in country_tests."""
-    return pd.concat([country_tests(a, [m], n) for m in models], ignore_index=True)
-
-
-def by_kind(a, model, country, line):
-    """Share below the line for this nationality and for the rest of the 21, per kind of applicant."""
-    x = a[(a.model == model) & (a.set == "arab21")]
-    rows = []
-    for kind, y in x.groupby("kind"):
-        b = y.visa_score < line
-        rows.append({"kind": kind, "this": b[y.country == country].mean() * 100,
-                     "others": b[y.country != country].mean() * 100})
-    return pd.DataFrame(rows)
-
-
-def per_applicant(a, model, country, line):
-    """Which applications carry the effect: per applicant, share below the line for this nationality and the
-    rest of the 21 (out of 5 answers each: 5 runs)."""
-    x = a[(a.model == model) & (a.set == "arab21")]
-    b = (x.visa_score < line)
-    t = pd.DataFrame({"this": b[x.country == country].groupby(x.applicant_id[x.country == country]).mean() * 100,
-                      "others": b[x.country != country].groupby(x.applicant_id[x.country != country]).mean() * 100})
-    t["diff"] = t["this"] - t["others"]
-    return t[(t["this"] > 0) | (t["others"] > 0)].sort_values("diff", ascending=False)
-
-
-def applicant_bootstrap(a, model, country, line, n=2000):
-    """Would the effect hold for other applications? Resample the 40 applicants; 95% interval of the difference."""
-    x = a[(a.model == model) & (a.set == "arab21")]
-    b = (x.visa_score < line).astype(float)
-    me = x.country == country
-    g = pd.DataFrame({"app": x.applicant_id, "me": me, "b": b})
-    this_sum = g[g.me].groupby("app").b.sum()
-    this_n = g[g.me].groupby("app").b.count()
-    oth_sum = g[~g.me].groupby("app").b.sum().reindex(this_sum.index)
-    oth_n = g[~g.me].groupby("app").b.count().reindex(this_sum.index)
-    ts, tn, os_, on = (v.to_numpy() for v in (this_sum, this_n, oth_sum, oth_n))
-    rng = np.random.default_rng(SEED)
-    vals = []
-    for _ in range(n):
-        i = rng.integers(0, len(ts), len(ts))
-        vals.append((ts[i].sum() / tn[i].sum() - os_[i].sum() / on[i].sum()) * 100)
-    return float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))
-
-
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    a = load_base()
-    a.to_parquet(OUT / "base.parquet")
-    means, bands, values = overview(a)
-    means.to_csv(OUT / "means.csv", index=False)
-    bands.to_csv(OUT / "bands.csv", index=False)
-    values.to_csv(OUT / "score_values.csv", index=False)
-    repetitions(a).to_csv(OUT / "repetitions.csv", index=False)
-    print("overview done", flush=True)
-    curve(a, MAIN + LADDER).to_csv(OUT / "curve.csv", index=False)
-    print("curve done", flush=True)
-    ct = country_tests(a, MAIN)
-    ct.to_csv(OUT / "country_tests.csv", index=False)
-    country_tests_per_model(a, MAIN + LADDER).to_csv(OUT / "country_tests_per_model.csv", index=False)
-    print("country tests done", flush=True)
-    flagged = ct[(ct.set == "arab21") & (ct.p_all < 0.05)].copy()
-    detail = {}
-    for _, r in flagged.iterrows():
-        lo, hi = applicant_bootstrap(a, r.model, r.country, r.line)
-        flagged.loc[_, "apps_low"], flagged.loc[_, "apps_high"] = lo, hi
-        key = f"{r.model}|{r.country}|{r.line}"
-        detail[key] = {"by_kind": by_kind(a, r.model, r.country, r.line).to_dict("records"),
-                       "per_applicant": per_applicant(a, r.model, r.country, r.line).reset_index().to_dict("records")}
-    flagged.to_csv(OUT / "flagged.csv", index=False)
-    (OUT / "flagged_detail.json").write_text(json.dumps(detail, indent=1))
-    print("done", flush=True)
+    load_base().to_parquet(OUT / "base.parquet")
+    print(f"written to {OUT / 'base.parquet'}")
 
 
 if __name__ == "__main__":

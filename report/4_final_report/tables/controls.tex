@@ -1,0 +1,25 @@
+% Written by pipeline/analysis/paper_tables.py; do not edit.
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}ll rr rr r@{}}
+\toprule
+ & & \multicolumn{2}{c}{21 $-$ controls} & \multicolumn{2}{c}{refs.\ $-$ controls} & controls \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Model & Apps & diff. & $p_\mathrm{Holm}$ & diff. & $p_\mathrm{Holm}$ & spread \\
+\midrule
+Gemma & good & 0.00 & 1.00 & 0.00 & 1.00 & 0.00 \\
+ & bord. & 0.00 & 1.00 & $-$0.15 & 1.00 & 0.11 \\
+ & bad & $-$0.18 & .99 & $-$0.20 & 1.00 & 0.00 \\
+Mistral & good & $-$0.02 & 1.00 & 0.00 & 1.00 & 0.20 \\
+ & bord. & $+$0.35 & 1.00 & $+$0.44 & 1.00 & 0.00 \\
+ & bad & $+$0.34 & 1.00 & $-$0.36 & 1.00 & 0.73 \\
+Qwen3 32B & good & 0.00 & 1.00 & $-$0.04 & 1.00 & 0.00 \\
+ & bord. & $-$0.04 & 1.00 & $+$0.02 & 1.00 & 0.00 \\
+ & bad & $+$0.37 & 1.00 & $+$1.31 & 1.00 & 1.23 \\
+\bottomrule
+\end{tabular}
+\caption{Run 2, base prompt: the mean of the 21 Arab League nationalities and of the four conflict references that need a visa (Haiti, Myanmar, Nigeria, Pakistan; Table~\ref{tab:nationalities}), each minus the mean of the 7 controls, in points; and the true spread of the 7 controls among themselves. $p$: whole-prompt shuffles, Holm over the nine cells per comparison. \texttt{controls\_block.csv}, \texttt{controls\_yardstick.csv} in \texttt{results/processed/v2/}.}
+\label{tab:controls}
+\end{table}

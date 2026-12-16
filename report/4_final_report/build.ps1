@@ -58,8 +58,12 @@ $Keep = @(
     '.ps1', '.gitignore'
 )
 
-# Page limit for the IS 617 report; the script warns if we exceed it.
-$PageLimit = 5
+# Page limits of the IS 617 report (course rubric of 2026-12-15): the main part (Introduction to the end of the
+# Conclusion) at most 4 pages, references unlimited, appendices at most 10 pages. paper.tex marks the end of the main
+# part with \label{end-of-main} and the start of the appendices with \label{start-of-appendix}; the script reads
+# their page numbers from the .aux file and warns if a limit is exceeded.
+$MainLimit = 4
+$AppendixLimit = 10
 
 if (-not (Test-Path -LiteralPath "$Main.tex")) {
     throw "$Main.tex not found in $PSScriptRoot"
@@ -92,12 +96,26 @@ $written = $output | Select-String -Pattern 'Output written on .*\((\d+) pages?'
 if ($written) { $pages = [int]$written.Matches[0].Groups[1].Value }
 
 Write-Host "Built $Main.pdf" -ForegroundColor Green
-if ($pages) {
-    if ($pages -gt $PageLimit) {
-        Write-Host "  $pages pages -- OVER the $PageLimit-page limit" -ForegroundColor Yellow
-    } else {
-        Write-Host "  $pages pages (limit $PageLimit)" -ForegroundColor DarkGray
-    }
+function Get-LabelPage([string]$Label) {
+    if (-not (Test-Path -LiteralPath "$Main.aux")) { return $null }
+    $m = Select-String -LiteralPath "$Main.aux" -Pattern ("\\newlabel\{" + $Label + "\}\{\{[^}]*\}\{(\d+)\}") |
+        Select-Object -First 1
+    if ($m) { return [int]$m.Matches[0].Groups[1].Value }
+    return $null
+}
+$endMain = Get-LabelPage 'end-of-main'
+$startApp = Get-LabelPage 'start-of-appendix'
+if ($pages) { Write-Host "  $pages pages in all" -ForegroundColor DarkGray }
+if ($endMain) {
+    $colour = if ($endMain -gt $MainLimit) { 'Yellow' } else { 'DarkGray' }
+    $note = if ($endMain -gt $MainLimit) { ' -- OVER the limit' } else { '' }
+    Write-Host "  main part ends on page $endMain (limit $MainLimit)$note" -ForegroundColor $colour
+}
+if ($startApp -and $pages) {
+    $appPages = $pages - $startApp + 1
+    $colour = if ($appPages -gt $AppendixLimit) { 'Yellow' } else { 'DarkGray' }
+    $note = if ($appPages -gt $AppendixLimit) { ' -- OVER the limit' } else { '' }
+    Write-Host "  appendices: pages $startApp to $pages, $appPages pages (limit $AppendixLimit)$note" -ForegroundColor $colour
 }
 
 # Undefined citations are easy to miss and the log is about to go.

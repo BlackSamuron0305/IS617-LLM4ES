@@ -1,0 +1,23 @@
+% Written by pipeline/analysis/paper_tables.py; do not edit.
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l rrr r@{}}
+\toprule
+Model & good & bord. & bad & money step \\
+\midrule
+Gemma 4 31B & 95.0 & 70.4 & 16.7 & 50.0 \\
+Mistral Small 3.2 24B & 89.2 & 72.6 & 21.1 & 4.1 \\
+Qwen3 32B & 95.0 & 89.1 & 45.6 & 3.7 \\
+\midrule
+Qwen3 14B & 93.5 & 83.3 & 34.5 & $-$0.5 \\
+Qwen3 8B & 88.5 & 84.0 & 67.4 & 0.0 \\
+Qwen3 4B & 95.0 & 94.5 & 68.2 & 6.4 \\
+Qwen3 1.7B & 80.7 & 80.3 & 61.2 & 0.0 \\
+Qwen3 0.6B & 75.8 & 75.7 & 65.0 & 3.4 \\
+\bottomrule
+\end{tabular}
+\caption{Run 1, base prompt, the 21 nationalities: mean score per kind of application and the money step (just above minus just below the money rule, 105 answers each), for the three main models and the five smaller Qwen3 models. \texttt{results/processed/thresholds/base.parquet}.}
+\label{tab:smallqwen}
+\end{table}

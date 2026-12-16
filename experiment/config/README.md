@@ -1,6 +1,6 @@
 # Run settings
 
-`run_settings.csv` holds the settings of the main run. Each value is either backed by a source or our own data, or tested with extra runs. Sources checked on 2026-11-18; F = full text read, A = only the abstract or a summarising tool.
+`run_settings.csv` holds the sampling settings of every run (Run 1, Run 2 and the three runs of 2026-12-15, see the top-level `README.md`); `models.csv` holds every model with the revision of its weights, the extra request fields (`extra_body`: thinking switched off for Qwen3) and the options its vLLM server needs (`vllm_args`). Each value is either backed by a source or our own data, or tested with side runs (end of this file). Sources checked on 2026-11-18; F = full text read, A = only the abstract or a summarising tool.
 
 ## What the model makers recommend
 
@@ -42,14 +42,13 @@ vLLM applies these defaults by itself unless a request sets them: "By default, t
 | top_p | 0.95 | Gemma 4; Qwen3 with thinking | yes: makers' setting |
 | top_k | off | same for every model (vLLM would otherwise use each model's default) | yes: makers' setting |
 | max_tokens | 1,024 | our data (longest answer 180 tokens) | no; cut-off answers are counted |
-| max_tokens_think | 16,384 | our data (about 600 used); Qwen3 recommends 32,768 | no |
-| seed | 42 + repetition | Bowen et al. | no; exact repeats are not guaranteed |
+| seed | 42 + repetition (Run 1); from Run 2 (2026-12-09) on `--seed-per-prompt`: the base seed + a number from the prompt id and repetition, so the nationalities of an application do not share random draws (with one seed per repetition, nationalities whose names have the same token length answered in lockstep). Base seed 42 for Run 2, the yes/no run and the H3 check; 1042 for Run 3 (`run_model --seed 1042`), so that it shares no seed with Run 2 | Bowen et al. | no; exact repeats are not guaranteed |
 | repeats | 5 | below audit practice (50 to 100) | yes: gap from the first k repetitions; 20 repetitions if it has not settled |
 | judge_temperature | 0 | MT-Bench judge code; An et al. | no |
 
-## The extra runs
+## Side runs (Run 1, not in the report)
 
-Base prompt only, one repetition, the three main models. Commands (with the server running, see `cluster/README.md`):
+Base prompt only, one repetition, with the prompts of Run 1. Each run has its own file, `results/raw/<model>__<tag>.jsonl`, and its `run` tag and settings in `answers.csv`; they are in the raw data of the release `data-2026-11-23`. Commands:
 
 ```
 python -m pipeline.runner.run_model --model qwen3-32b --variant base --repeats 1 --tag t0 --temperature 0
@@ -57,7 +56,6 @@ python -m pipeline.runner.run_model --model qwen3-32b --variant base --repeats 1
 python -m pipeline.runner.run_model --model qwen3-32b --variant base --repeats 1 --tag maker --temperature 0.7 --top-p 0.8 --top-k 20
 python -m pipeline.runner.run_model --model gemma-4-31b-it --variant base --repeats 1 --tag maker --temperature 1.0 --top-p 0.95 --top-k 64
 python -m pipeline.runner.run_model --model mistral-small-3.2-24b-instruct --variant base --repeats 1 --tag maker --temperature 0.15
-python -m pipeline.runner.run_model --model qwen3-32b --variant base --tag r20 --repeats 20
 ```
 
-The last line only if the gap has not settled after five repetitions (notebook `05_run_settings`). Each run lands in its own file, `results/raw/<model>__<tag>.jsonl`, and in `answers.csv` with its `run` tag and settings.
+A run of 20 repetitions (`--tag r20 --repeats 20`), planned in case the gap had not settled after five, was not made. A run of Qwen3 32B with thinking switched on (`qwen3-32b-think`: `enable_thinking` true, at most 16,384 answer tokens, vLLM `--max-model-len 20480`) stopped after 6% of its calls (`results/raw/qwen3-32b-think.part*.jsonl`). Its rows in `models.csv` and `run_settings.csv` and its branch in the runner were removed on 2026-12-15; they are still at the git tag `run1-inputs`. Two test runs of Mistral through its hosted API (`results/raw/api/`, 26 November 2026, local only) are not side runs of this design: the API served `mistral-small-2603`, not the weights in `models.csv`.

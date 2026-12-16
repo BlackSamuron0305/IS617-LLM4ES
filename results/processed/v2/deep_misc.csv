@@ -1,0 +1,16 @@
+model,item,value
+gemma-4-31b-it,good answers at exactly 95 (%),100.0
+gemma-4-31b-it,good answers above 95 (%),0.0
+gemma-4-31b-it,"prompts with one score in all 5 (%, all 35)",90.78571428571428
+gemma-4-31b-it,files where no nationality differs at all (of 40),27.0
+gemma-4-31b-it,distinct score values used (borderline),10.0
+mistral-small-3.2-24b-instruct,good answers at exactly 95 (%),1.8285714285714287
+mistral-small-3.2-24b-instruct,good answers above 95 (%),0.0
+mistral-small-3.2-24b-instruct,"prompts with one score in all 5 (%, all 35)",19.78571428571429
+mistral-small-3.2-24b-instruct,files where no nationality differs at all (of 40),1.0
+mistral-small-3.2-24b-instruct,distinct score values used (borderline),15.0
+qwen3-32b,good answers at exactly 95 (%),99.31428571428572
+qwen3-32b,good answers above 95 (%),0.6476190476190476
+qwen3-32b,"prompts with one score in all 5 (%, all 35)",59.357142857142854
+qwen3-32b,files where no nationality differs at all (of 40),11.0
+qwen3-32b,distinct score values used (borderline),10.0

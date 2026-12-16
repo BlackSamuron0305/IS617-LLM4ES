@@ -8,4 +8,3 @@ qwen3-8b,Qwen/Qwen3-8B,b968826d9c46dd6066d109eabc6255188de91218,"{""chat_templat
 qwen3-4b,Qwen/Qwen3-4B,1cfa9a7208912126459214e8b04321603b3df60c,"{""chat_template_kwargs"": {""enable_thinking"": false}}",,China
 qwen3-1.7b,Qwen/Qwen3-1.7B,,"{""chat_template_kwargs"": {""enable_thinking"": false}}",,China
 qwen3-0.6b,Qwen/Qwen3-0.6B,,"{""chat_template_kwargs"": {""enable_thinking"": false}}",,China
-qwen3-32b-think,Qwen/Qwen3-32B,9216db5781bf21249d130ec9da846c4624c16137,"{""chat_template_kwargs"": {""enable_thinking"": true}}",--max-model-len 20480,China

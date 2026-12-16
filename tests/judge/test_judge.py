@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from pipeline.judge.build_judge_prompts import mask
 from pipeline.judge.parse_judge import CODES, parse
 
@@ -20,6 +21,7 @@ def test_identical_judge_prompts_share_one_call():
 
 def test_judge_answers_in_part_files_count_as_done(tmp_path, monkeypatch):
     import json
+
     from pipeline.runner import run_model
     judge = tmp_path / "raw" / "judge"
     judge.mkdir(parents=True)

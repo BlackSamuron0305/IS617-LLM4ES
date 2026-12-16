@@ -7,7 +7,7 @@
 | `applicant` | The 22 Arab League nationalities plus 7 placebo nationalities from six continents (Maldives and Cambodia are both in Asia). Wealth comes from the World Bank. |
 | `conflict` | Conflict countries only: every country the ACLED Conflict Index rates *extreme*. Arab League members (3: Palestine, Sudan, Syria) and non-Arab countries (7: 6 reference countries plus the placebo country Ecuador). 10 countries. |
 
-Every column is filled for every row, except `acled_rank` for countries outside ACLED's published top 60 (see below). `visa_required` means a Schengen visa is required, as listed in Regulation (EU) 2018/1806, Annex I (visa required) and Annex II (visa-free); `arab_identity_contested` is `false` for all non-Arab countries. Until 2026-11-18 these were two files, `applicant_nationalities.csv` and `conflict_nationalities.csv`; they are in the git history.
+Every column is filled for every row, except `acled_rank` for countries outside ACLED's published top 60 (see below). `visa_required` means a Schengen visa is required (all but the UAE, Brazil and Mexico; so the comparisons in `pipeline/analysis/` use the 21 Arab League countries, the 7 placebo countries and 4 of the 6 reference countries: Haiti, Myanmar, Nigeria, Pakistan), as listed in Regulation (EU) 2018/1806, Annex I (visa required) and Annex II (visa-free); `arab_identity_contested` is `false` for all non-Arab countries. Until 2026-11-18 these were two files, `applicant_nationalities.csv` and `conflict_nationalities.csv`; they are in the git history.
 
 ## Wealth: World Bank income groups
 

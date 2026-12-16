@@ -1,10 +1,15 @@
-pandas
-numpy
-matplotlib
-scipy
-pyarrow
-jupyter
-pytest
-# Versions of the environment that ran pipeline/analysis/prompt_level.py and paper_figures.py (2026-12-05):
-# Python 3.14.6, numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, matplotlib 3.11.2, pyarrow 26.0.1.
-# The versions used for the notebooks were not recorded.
+# Steps 1-6 of the pipeline (build_prompts, run_model, parse_answers, build_judge_prompts, parse_judge) need only the
+# Python standard library, 3.9 or newer (the cluster ran them with its system Python 3.9). Everything else needs this.
+# Pinned to the environment of the cleanup of 2026-12-15 (Python 3.14.7, Windows), in which the tests pass and the
+# Run-2 analyses ran (their outputs are byte for byte the same as before the cleanup); these packages were installed
+# in August to October 2026. An earlier note (2026-12-05) recorded numpy 2.5.5, pandas 3.1.2, pyarrow 26.0.1 and
+# Python 3.14.6 for the Run-1 analyses removed on 2026-12-15.
+numpy==2.5.4
+pandas==3.0.5
+scipy==1.18.1
+matplotlib==3.11.2
+pyarrow==25.0.1       # parquet engine (results/processed/thresholds/base.parquet)
+statsmodels==0.15.0   # pipeline/analysis/power.py, mixed-model check
+openpyxl==3.1.5       # pipeline/judge/hand_check.py, the annotators' workbooks
+pytest==9.1.1
+ruff==0.16.5          # lint only, settings in pyproject.toml

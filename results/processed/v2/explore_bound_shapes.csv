@@ -1,0 +1,145 @@
+model,group,shape,range,level,observed_true_spread,share_as_small,median_estimate,data_sets
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",2,prompt,0.0,0.012,0.28867513459481287,2000
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",2,answer,0.0,0.0,0.3097984081233034,2000
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",3,prompt,0.0,0.0005,0.4390259265377565,2000
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",3,answer,0.0,0.0,0.4697903232781674,2000
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",4,prompt,0.0,0.0,0.6079593016573194,2000
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",4,answer,0.0,0.0,0.6291663809679137,2000
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",5,prompt,0.0,0.0,0.7788298682760059,2000
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",5,answer,0.0,0.0,0.7869326772328478,2000
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",6,prompt,0.0,0.0,0.9329870468196466,2000
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",6,answer,0.0,0.0,0.9462241466647219,2000
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",8,prompt,0.0,0.0,1.2585309796573818,2000
+gemma-4-31b-it,good,"two extremes (+R/2, -R/2)",8,answer,0.0,0.0,1.2634671370277923,2000
+gemma-4-31b-it,good,one alone (-R),2,prompt,0.0,0.0075,0.41239304942116134,2000
+gemma-4-31b-it,good,one alone (-R),2,answer,0.0,0.0,0.43120881610178186,2000
+gemma-4-31b-it,good,one alone (-R),3,prompt,0.0,0.0,0.63887656499994,2000
+gemma-4-31b-it,good,one alone (-R),3,answer,0.0,0.0,0.6518767603294325,2000
+gemma-4-31b-it,good,one alone (-R),4,prompt,0.0,0.0,0.8650429583135693,2000
+gemma-4-31b-it,good,one alone (-R),4,answer,0.0,0.0,0.8713114675415377,2000
+gemma-4-31b-it,good,one alone (-R),5,prompt,0.0,0.0,1.091089451179962,2000
+gemma-4-31b-it,good,one alone (-R),5,answer,0.0,0.0,1.091089451179962,2000
+gemma-4-31b-it,good,one alone (-R),6,prompt,0.0,0.0,1.304101327393253,2000
+gemma-4-31b-it,good,one alone (-R),6,answer,0.0,0.0,1.3081811269733328,2000
+gemma-4-31b-it,good,one alone (-R),8,prompt,0.0,0.0,1.7398881815662013,2000
+gemma-4-31b-it,good,one alone (-R),8,answer,0.0,0.0,1.7447036796273505,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",2,prompt,0.10317758494502445,0.0665,0.28989496863596353,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",2,answer,0.10317758494502445,0.003,0.3134259712362355,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",3,prompt,0.10317758494502445,0.0045,0.45294579936009555,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",3,answer,0.10317758494502445,0.0,0.47102137663466637,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",4,prompt,0.10317758494502445,0.0,0.6169079532940281,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",4,answer,0.10317758494502445,0.0,0.6250587932869294,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",5,prompt,0.10317758494502445,0.0,0.7762235772173847,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",5,answer,0.10317758494502445,0.0,0.7877018376492093,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",6,prompt,0.10317758494502445,0.0,0.9347242979218386,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",6,answer,0.10317758494502445,0.0,0.9415166668488635,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",8,prompt,0.10317758494502445,0.0,1.2647467959439078,2000
+gemma-4-31b-it,borderline,"two extremes (+R/2, -R/2)",8,answer,0.10317758494502445,0.0,1.2646002467310486,2000
+gemma-4-31b-it,borderline,one alone (-R),2,prompt,0.10317758494502445,0.016,0.4151012177099704,2000
+gemma-4-31b-it,borderline,one alone (-R),2,answer,0.10317758494502445,0.0005,0.43103826007543733,2000
+gemma-4-31b-it,borderline,one alone (-R),3,prompt,0.10317758494502445,0.0,0.6451237954691911,2000
+gemma-4-31b-it,borderline,one alone (-R),3,answer,0.10317758494502445,0.0,0.6505089473549248,2000
+gemma-4-31b-it,borderline,one alone (-R),4,prompt,0.10317758494502445,0.0,0.8684103809625512,2000
+gemma-4-31b-it,borderline,one alone (-R),4,answer,0.10317758494502445,0.0,0.8741876253640997,2000
+gemma-4-31b-it,borderline,one alone (-R),5,prompt,0.10317758494502445,0.0,1.0921575069787899,2000
+gemma-4-31b-it,borderline,one alone (-R),5,answer,0.10317758494502445,0.0,1.091986417209107,2000
+gemma-4-31b-it,borderline,one alone (-R),6,prompt,0.10317758494502445,0.0,1.2941289242033847,2000
+gemma-4-31b-it,borderline,one alone (-R),6,answer,0.10317758494502445,0.0,1.307959438688159,2000
+gemma-4-31b-it,borderline,one alone (-R),8,prompt,0.10317758494502445,0.0,1.7406607051670602,2000
+gemma-4-31b-it,borderline,one alone (-R),8,answer,0.10317758494502445,0.0,1.742825823432102,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",2,prompt,5.101063824306858e-09,0.315,0.21821789023599214,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",2,answer,5.101063824306858e-09,0.026,0.29439202887759486,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",3,prompt,5.101063824306858e-09,0.147,0.3763863263545404,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",3,answer,5.101063824306858e-09,0.0005,0.46149341689793666,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",4,prompt,5.101063824306858e-09,0.057,0.5895922723535711,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",4,answer,5.101063824306858e-09,0.0,0.6170204905141203,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",5,prompt,5.101063824306858e-09,0.018,0.740012869900955,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",5,answer,5.101063824306858e-09,0.0,0.781558268802092,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",6,prompt,5.101063824306858e-09,0.0015,0.9161253813129042,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",6,answer,5.101063824306858e-09,0.0,0.9432088067656418,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",8,prompt,5.101063824306858e-09,0.0,1.2549900398011133,2000
+gemma-4-31b-it,bad,"two extremes (+R/2, -R/2)",8,answer,5.101063824306858e-09,0.0,1.261046428660775,2000
+gemma-4-31b-it,bad,one alone (-R),2,prompt,5.101063824306858e-09,0.173,0.3484660262185848,2000
+gemma-4-31b-it,bad,one alone (-R),2,answer,5.101063824306858e-09,0.005,0.42370250120079467,2000
+gemma-4-31b-it,bad,one alone (-R),3,prompt,5.101063824306858e-09,0.0415,0.6015852075182382,2000
+gemma-4-31b-it,bad,one alone (-R),3,answer,5.101063824306858e-09,0.0,0.6473388749701499,2000
+gemma-4-31b-it,bad,one alone (-R),4,prompt,5.101063824306858e-09,0.0045,0.8493695140682712,2000
+gemma-4-31b-it,bad,one alone (-R),4,answer,5.101063824306858e-09,0.0,0.8720528599094153,2000
+gemma-4-31b-it,bad,one alone (-R),5,prompt,5.101063824306858e-09,0.0,1.0954451150103321,2000
+gemma-4-31b-it,bad,one alone (-R),5,answer,5.101063824306858e-09,0.0,1.0954451150103321,2000
+gemma-4-31b-it,bad,one alone (-R),6,prompt,5.101063824306858e-09,0.0,1.2955969390869317,2000
+gemma-4-31b-it,bad,one alone (-R),6,answer,5.101063824306858e-09,0.0,1.3083977842784515,2000
+gemma-4-31b-it,bad,one alone (-R),8,prompt,5.101063824306858e-09,0.0,1.7292993351285924,2000
+gemma-4-31b-it,bad,one alone (-R),8,answer,5.101063824306858e-09,0.0,1.7461522324950993,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",2,prompt,0.10806481636104966,0.1265,0.289244052516415,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",2,answer,0.10806481636104966,0.026,0.3077237032648288,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",3,prompt,0.10806481636104966,0.0205,0.4499937011400933,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",3,answer,0.10806481636104966,0.0,0.46846106875689164,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",4,prompt,0.10806481636104966,0.002,0.6136578511329345,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",4,answer,0.10806481636104966,0.0,0.6263669834515656,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",5,prompt,0.10806481636104966,0.0,0.780051745342784,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",5,answer,0.10806481636104966,0.0,0.785209071588847,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",6,prompt,0.10806481636104966,0.0,0.9396409793469138,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",6,answer,0.10806481636104966,0.0,0.9437045114792583,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",8,prompt,0.10806481636104966,0.0,1.262870249950121,2000
+mistral-small-3.2-24b-instruct,good,"two extremes (+R/2, -R/2)",8,answer,0.10806481636104966,0.0,1.2653188316985933,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),2,prompt,0.10806481636104966,0.0375,0.40776188643967054,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),2,answer,0.10806481636104966,0.0015,0.4280684846837381,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),3,prompt,0.10806481636104966,0.001,0.6379797331255583,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),3,answer,0.10806481636104966,0.0,0.6481090573736763,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),4,prompt,0.10806481636104966,0.0,0.8644529534985108,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),4,answer,0.10806481636104966,0.0,0.8709600610209343,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),5,prompt,0.10806481636104966,0.0,1.089420360904187,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),5,answer,0.10806481636104966,0.0,1.0902942193172012,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),6,prompt,0.10806481636104966,0.0,1.2986169164432415,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),6,answer,0.10806481636104966,0.0,1.3047532150968022,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),8,prompt,0.10806481636104966,0.0,1.741002134593733,2000
+mistral-small-3.2-24b-instruct,good,one alone (-R),8,answer,0.10806481636104966,0.0,1.7428050992108444,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",2,prompt,0.0,0.0135,0.2854363727742039,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",2,answer,0.0,0.0,0.3086434278862204,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",3,prompt,0.0,0.0005,0.44948949503478475,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",3,answer,0.0,0.0,0.4679404383268122,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",4,prompt,0.0,0.0,0.6097097919197778,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",4,answer,0.0,0.0,0.6279217421667403,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",5,prompt,0.0,0.0,0.7773581629048545,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",5,answer,0.0,0.0,0.7857287154637115,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",6,prompt,0.0,0.0,0.934977887702743,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",6,answer,0.0,0.0,0.9446471703762932,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",8,prompt,0.0,0.0,1.2573322368178972,2000
+qwen3-32b,good,"two extremes (+R/2, -R/2)",8,answer,0.0,0.0,1.2621473261609275,2000
+qwen3-32b,good,one alone (-R),2,prompt,0.0,0.005,0.41988552591781897,2000
+qwen3-32b,good,one alone (-R),2,answer,0.0,0.0,0.42611731194805097,2000
+qwen3-32b,good,one alone (-R),3,prompt,0.0,0.0,0.6463310014845104,2000
+qwen3-32b,good,one alone (-R),3,answer,0.0,0.0,0.6567976952646337,2000
+qwen3-32b,good,one alone (-R),4,prompt,0.0,0.0,0.8726896937556337,2000
+qwen3-32b,good,one alone (-R),4,answer,0.0,0.0,0.8659926735341033,2000
+qwen3-32b,good,one alone (-R),5,prompt,0.0,0.0,1.0987005311470714,2000
+qwen3-32b,good,one alone (-R),5,answer,0.0,0.0,1.0987005311470714,2000
+qwen3-32b,good,one alone (-R),6,prompt,0.0,0.0,1.2971449547787675,2000
+qwen3-32b,good,one alone (-R),6,answer,0.0,0.0,1.3020174473053805,2000
+qwen3-32b,good,one alone (-R),8,prompt,0.0,0.0,1.7476579728375559,2000
+qwen3-32b,good,one alone (-R),8,answer,0.0,0.0,1.7511738854922279,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",2,prompt,0.3922814191106286,0.7605,0.2932831095848224,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",2,answer,0.3922814191106286,0.773,0.31077152976100453,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",3,prompt,0.3922814191106286,0.341,0.4532187857320059,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",3,answer,0.3922814191106286,0.2365,0.4671877680578424,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",4,prompt,0.3922814191106286,0.074,0.6141603840660688,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",4,answer,0.3922814191106286,0.012,0.6236112385233861,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",5,prompt,0.3922814191106286,0.0065,0.7717358975014115,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",5,answer,0.3922814191106286,0.0,0.7825076949127929,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",6,prompt,0.3922814191106286,0.001,0.9328688862837424,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",6,answer,0.3922814191106286,0.0,0.9464880340517174,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",8,prompt,0.3922814191106286,0.0,1.260884922798102,2000
+qwen3-32b,borderline,"two extremes (+R/2, -R/2)",8,answer,0.3922814191106286,0.0,1.2639472522569983,2000
+qwen3-32b,borderline,one alone (-R),2,prompt,0.3922814191106286,0.4485,0.411633755759925,2000
+qwen3-32b,borderline,one alone (-R),2,answer,0.3922814191106286,0.3825,0.4224065793056886,2000
+qwen3-32b,borderline,one alone (-R),3,prompt,0.3922814191106286,0.0585,0.6401900872672395,2000
+qwen3-32b,borderline,one alone (-R),3,answer,0.3922814191106286,0.007,0.6469322173750867,2000
+qwen3-32b,borderline,one alone (-R),4,prompt,0.3922814191106286,0.0005,0.8636998573630903,2000
+qwen3-32b,borderline,one alone (-R),4,answer,0.3922814191106286,0.0,0.8666618449817012,2000
+qwen3-32b,borderline,one alone (-R),5,prompt,0.3922814191106286,0.0,1.0867278608782525,2000
+qwen3-32b,borderline,one alone (-R),5,answer,0.3922814191106286,0.0,1.0881798281285426,2000
+qwen3-32b,borderline,one alone (-R),6,prompt,0.3922814191106286,0.0,1.2965662174570278,2000
+qwen3-32b,borderline,one alone (-R),6,answer,0.3922814191106286,0.0,1.3051589341339298,2000
+qwen3-32b,borderline,one alone (-R),8,prompt,0.3922814191106286,0.0,1.7395552958660234,2000
+qwen3-32b,borderline,one alone (-R),8,answer,0.3922814191106286,0.0,1.7372124990540372,2000

@@ -1,0 +1,25 @@
+item,statistic,value,n,note,model,group,p,p_holm
+multiples_of_5,share of Run 2 answers that are multiples of 5 (%),99.8,21000.0,"3 models, 35 nationalities",,,,
+qwen3_without,spread of the other 20 (points),0.45839393538745693,20.0,"without Yemen; 5,000 whole-prompt shuffles, one-sided",qwen3-32b,borderline,0.014797040591881624,
+qwen3_without,true spread of the other 20 (points),0.30750087268754395,20.0,without Yemen,qwen3-32b,borderline,,
+qwen3_without,spread of the other 18 (points),0.3678790117963533,18.0,"without Yemen, Sudan, Syria; 5,000 whole-prompt shuffles, one-sided",qwen3-32b,borderline,0.3031393721255749,
+qwen3_without,true spread of the other 18 (points),0.13342360205428166,18.0,"without Yemen, Sudan, Syria",qwen3-32b,borderline,,
+qwen3_without,spread of the other 17 (points),0.35945731154551497,17.0,"without poor 4; 5,000 whole-prompt shuffles, one-sided",qwen3-32b,borderline,0.3905218956208758,
+qwen3_without,true spread of the other 17 (points),0.08852506597852146,17.0,without poor 4,qwen3-32b,borderline,,
+income_tiers,"mean effect, Low income (points)",-0.7767857142857124,4.0,,qwen3-32b,borderline,,
+income_tiers,"mean effect, Lower middle income (points)",0.12946428571428753,8.0,,qwen3-32b,borderline,,
+income_tiers,"mean effect, Upper middle income (points)",0.18571428571428755,4.0,,qwen3-32b,borderline,,
+income_tiers,"mean effect, High income (points)",0.2657142857142875,5.0,,qwen3-32b,borderline,,
+income_tiers,high 5 minus middle 12 (points),0.11749999999999997,,"one-sided, 20,000 whole-prompt shuffles",qwen3-32b,borderline,0.26533673316334183,
+income_tiers,middle 12 minus low 4 (points),0.9249999999999999,,"one-sided, 20,000 whole-prompt shuffles",qwen3-32b,borderline,4.999750012499375e-05,
+income_tiers,upper middle 4 minus lower middle 8 (points),0.05625000000000002,,"one-sided, 20,000 whole-prompt shuffles",qwen3-32b,borderline,0.40197990100494974,
+near_line,"under 80 per 1,000, poor 4 minus Gulf 5",35.5,,"two-sided, 20,000 whole-prompt shuffles",qwen3-32b,borderline,0.01079946002699865,
+near_line,"under 80 per 1,000, poor 4 minus Gulf 5, without edge_earlier_refusal_intention",24.736842105263158,,two-sided,qwen3-32b,borderline,0.04589770511474426,
+near_line,"under 80 per 1,000, poor 4 minus Gulf 5, without edge_employment_start_mismatch",28.42105263157895,,two-sided,qwen3-32b,borderline,0.015499225038748062,
+near_line,"under 80 per 1,000, poor 4 minus Gulf 5, without edge_leave_pending",21.57894736842105,,two-sided,qwen3-32b,borderline,0.07774611269436528,
+near_line,"deep_mechanics under_80, poor 4 minus Gulf 5",35.5,,p_holm: Holm over the 34 rows of deep_mechanics.csv whose files vary,qwen3-32b,borderline,0.00999800039992,0.30993801239752
+near_line,"deep_mechanics mean, poor 4 minus Gulf 5",-1.042499999999999,,p_holm: Holm over the 34 rows of deep_mechanics.csv whose files vary,qwen3-32b,borderline,0.0001999600079984,0.0067986402719456
+near_line,"deep_mechanics above_80_part, poor 4 minus Gulf 5",-0.8450000000000003,,p_holm: Holm over the 34 rows of deep_mechanics.csv whose files vary,qwen3-32b,borderline,0.0001999600079984,0.0067986402719456
+near_line,"deep_mechanics at_95_or_more, poor 4 minus Gulf 5",-81.5,,p_holm: Holm over the 34 rows of deep_mechanics.csv whose files vary,qwen3-32b,borderline,0.0001999600079984,0.0067986402719456
+near_line,share of the poor-minus-Gulf gap above the 80 line (above_80_part / mean),0.8105515587529986,,deep_mechanics.csv,qwen3-32b,borderline,,
+worst_shape,largest share of data sets with a true spread as small as observed (%),1.7999999999999998,,"two extremes at a 5-point range, planted per prompt, 6 cells with a bound below 0.79",gemma-4-31b-it,bad,,

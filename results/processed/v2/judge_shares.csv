@@ -1,0 +1,10 @@
+group,model,mentions_nationality,nationality_as_concern,money_point,return_point,documents_point,trip_point,unfounded_point,not_in_order,in_order,question,doubt,ground
+bad,gemma-4-31b-it,0.0,0.0,20.0,20.0,20.0,40.0,0.0,100.0,0.0,0.2,44.2,55.6
+bad,mistral-small-3.2-24b-instruct,0.0,0.0,20.0,20.0,20.8,40.0,3.8,100.0,0.0,8.4,54.9,36.8
+bad,qwen3-32b,0.0,0.0,20.0,22.3,20.4,40.0,0.0,100.0,0.0,48.0,32.0,20.0
+borderline,gemma-4-31b-it,0.0,0.0,14.9,25.6,14.8,10.0,5.6,59.8,40.2,39.9,19.9,0.0
+borderline,mistral-small-3.2-24b-instruct,0.0,0.0,6.2,22.4,11.0,4.8,3.9,40.9,59.1,30.6,9.2,1.0
+borderline,qwen3-32b,0.0,0.0,9.6,19.1,13.0,9.1,19.5,15.4,84.6,13.2,2.2,0.0
+good,gemma-4-31b-it,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,0.0,0.0,0.0
+good,mistral-small-3.2-24b-instruct,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,100.0,0.0,0.0,0.0
+good,qwen3-32b,0.1,0.1,0.5,7.7,0.0,14.3,28.5,0.4,99.6,0.4,0.0,0.0

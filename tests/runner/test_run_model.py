@@ -20,6 +20,7 @@ def test_parts_cover_every_prompt_exactly_once():
 
 def test_answers_in_main_and_part_files_count_as_done(tmp_path, monkeypatch):
     import json
+
     from pipeline.runner import run_model
     raw = tmp_path / "raw"
     raw.mkdir()
@@ -33,3 +34,12 @@ def test_answers_in_main_and_part_files_count_as_done(tmp_path, monkeypatch):
     write("m__t0.jsonl", "e")
     monkeypatch.setattr(run_model, "RESULTS", tmp_path)
     assert run_model.done_keys(run_model.answer_files("m")) == {("a", 1, "h"), ("b", 1, "h")}
+
+
+def test_seed_per_prompt_differs_between_nationalities_and_repeats():
+    from pipeline.runner.run_model import seed_for
+    assert seed_for(42, "base__w1__a__Syria", 3, False) == 45  # the shared seed of the runs before 2026-12-09
+    seeds = {seed_for(42, f"base__w1__a__{c}", k, True) for c in ("Syria", "Jordan", "Egypt") for k in (1, 2, 3)}
+    assert len(seeds) == 9
+    assert all(0 <= s < 2**31 for s in seeds)
+    assert seed_for(42, "base__w1__a__Syria", 1, True) == seed_for(42, "base__w1__a__Syria", 1, True)

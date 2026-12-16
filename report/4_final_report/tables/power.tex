@@ -1,0 +1,23 @@
+% Written by pipeline/analysis/paper_tables.py; do not edit.
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll rrr@{}}
+\toprule
+Model & Apps & four lower & bell-shaped & rich $-$ poor \\
+\midrule
+Gemma & good & 0.89 & 0.42 & 0.45 \\
+ & bord. & 0.96 & 0.48 & 0.67 \\
+ & bad & 2.39 & 1.26 & 1.36 \\
+Mistral & good & 1.31 & 0.62 & 0.86 \\
+ & bord. & 2.89 & 1.31 & 2.21 \\
+ & bad & 8.42 & 3.39 & 4.96 \\
+Qwen3 32B & good & 0.87 & 0.41 & 0.45 \\
+ & bord. & 1.41 & 0.68 & 1.01 \\
+ & bad & 6.91 & 2.87 & 4.52 \\
+\bottomrule
+\end{tabular}
+\caption{Smallest effects found four times in five at the first Holm step over nine ($\alpha = .05/9$), Run 2. Four lower: four of the 21 nationalities scored this many points lower (spread test). Bell-shaped: true spread of normally distributed effects (spread test). Rich $-$ poor: the planted difference in points (one-sided contrast). 500 simulated data sets per size, each with its own 999 shuffles. \texttt{results/processed/v2/power\_mde.csv}.}
+\label{tab:power}
+\end{table}

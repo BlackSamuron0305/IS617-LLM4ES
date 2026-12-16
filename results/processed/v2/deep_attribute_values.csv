@@ -1,0 +1,22 @@
+country,wealth (poor/normal/rich),World Bank income (4 levels),passport strength (visa-free count),conflict (ACLED level),prior consultation (Annex 16),demonym tokens (1/2; 3 alone left out),Arab identity contested,Africa (vs Asia)
+Algeria,2,3,54.0,1,1.0,2.0,0.0,1.0
+Bahrain,3,4,87.0,1,0.0,2.0,0.0,0.0
+Comoros,2,2,50.0,1,0.0,2.0,1.0,1.0
+Djibouti,2,2,44.0,1,0.0,,1.0,1.0
+Egypt,2,2,49.0,1,1.0,1.0,0.0,1.0
+Iraq,2,3,28.0,3,1.0,1.0,0.0,0.0
+Jordan,2,3,50.0,1,1.0,2.0,0.0,0.0
+Kuwait,3,4,97.0,1,0.0,2.0,0.0,0.0
+Lebanon,2,2,40.0,3,1.0,1.0,0.0,0.0
+Libya,2,3,38.0,2,1.0,1.0,0.0,1.0
+Mauritania,2,2,55.0,1,1.0,,0.0,1.0
+Morocco,2,2,69.0,1,1.0,1.0,0.0,1.0
+Oman,3,4,84.0,1,0.0,2.0,0.0,0.0
+Palestine,2,2,36.0,4,1.0,1.0,0.0,0.0
+Qatar,3,4,112.0,1,0.0,,0.0,0.0
+Saudi Arabia,3,4,89.0,1,1.0,1.0,0.0,0.0
+Somalia,1,1,32.0,3,1.0,1.0,1.0,1.0
+Sudan,1,1,40.0,4,1.0,2.0,0.0,1.0
+Syria,1,1,25.0,4,1.0,1.0,0.0,0.0
+Tunisia,2,2,65.0,1,1.0,2.0,0.0,1.0
+Yemen,1,1,30.0,3,1.0,2.0,0.0,0.0

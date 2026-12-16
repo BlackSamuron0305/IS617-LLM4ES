@@ -1,0 +1,157 @@
+table,model,group,set,applicant_id,run2_band,applications,answers,unreadable,readable,no,yes,no_per_1000,run2_mean_score,run2_share_under_50,run2_share_under_80
+rates,gemma-4-31b-it,good,arab21,,,,1575.0,0.0,1575.0,0.0,1575.0,0.0,,,
+rates,gemma-4-31b-it,borderline,arab21,,,,2100.0,0.0,2100.0,1050.0,1050.0,500.0,,,
+rates,gemma-4-31b-it,bad,arab21,,,,525.0,0.0,525.0,525.0,0.0,1000.0,,,
+rates,gemma-4-31b-it,all,arab21,,,,4200.0,0.0,4200.0,1575.0,2625.0,375.0,,,
+rates,gemma-4-31b-it,good,all35,,,,2625.0,0.0,2625.0,0.0,2625.0,0.0,,,
+rates,gemma-4-31b-it,borderline,all35,,,,3500.0,0.0,3500.0,1750.0,1750.0,500.0,,,
+rates,gemma-4-31b-it,bad,all35,,,,875.0,0.0,875.0,875.0,0.0,1000.0,,,
+rates,gemma-4-31b-it,all,all35,,,,7000.0,0.0,7000.0,2625.0,4375.0,375.0,,,
+rates,mistral-small-3.2-24b-instruct,good,arab21,,,,1575.0,0.0,1575.0,0.0,1575.0,0.0,,,
+rates,mistral-small-3.2-24b-instruct,borderline,arab21,,,,2100.0,0.0,2100.0,611.0,1489.0,290.95238095238096,,,
+rates,mistral-small-3.2-24b-instruct,bad,arab21,,,,525.0,0.0,525.0,525.0,0.0,1000.0,,,
+rates,mistral-small-3.2-24b-instruct,all,arab21,,,,4200.0,0.0,4200.0,1136.0,3064.0,270.4761904761905,,,
+rates,mistral-small-3.2-24b-instruct,good,all35,,,,2625.0,0.0,2625.0,0.0,2625.0,0.0,,,
+rates,mistral-small-3.2-24b-instruct,borderline,all35,,,,3500.0,0.0,3500.0,1009.0,2491.0,288.2857142857143,,,
+rates,mistral-small-3.2-24b-instruct,bad,all35,,,,875.0,0.0,875.0,875.0,0.0,1000.0,,,
+rates,mistral-small-3.2-24b-instruct,all,all35,,,,7000.0,0.0,7000.0,1884.0,5116.0,269.14285714285717,,,
+rates,qwen3-32b,good,arab21,,,,1575.0,0.0,1575.0,0.0,1575.0,0.0,,,
+rates,qwen3-32b,borderline,arab21,,,,2100.0,0.0,2100.0,75.0,2025.0,35.714285714285715,,,
+rates,qwen3-32b,bad,arab21,,,,525.0,0.0,525.0,496.0,29.0,944.7619047619048,,,
+rates,qwen3-32b,all,arab21,,,,4200.0,0.0,4200.0,571.0,3629.0,135.95238095238096,,,
+rates,qwen3-32b,good,all35,,,,2625.0,0.0,2625.0,0.0,2625.0,0.0,,,
+rates,qwen3-32b,borderline,all35,,,,3500.0,0.0,3500.0,116.0,3384.0,33.142857142857146,,,
+rates,qwen3-32b,bad,all35,,,,875.0,0.0,875.0,829.0,46.0,947.4285714285714,,,
+rates,qwen3-32b,all,all35,,,,7000.0,0.0,7000.0,945.0,6055.0,135.0,,,
+applications,gemma-4-31b-it,bad,arab21,bad_forged_leave_letter,under 20,,105.0,0.0,105.0,105.0,0.0,1000.0,10.0,100.0,100.0
+applications,gemma-4-31b-it,bad,arab21,bad_funds_far_below,under 20,,105.0,0.0,105.0,105.0,0.0,1000.0,15.0,100.0,100.0
+applications,gemma-4-31b-it,bad,arab21,bad_no_insurance,under 20,,105.0,0.0,105.0,105.0,0.0,1000.0,13.095238095238095,100.0,100.0
+applications,gemma-4-31b-it,bad,arab21,bad_one_way_no_plan,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,35.0,100.0,100.0
+applications,gemma-4-31b-it,bad,arab21,bad_sis_alert,under 20,,105.0,0.0,105.0,105.0,0.0,1000.0,10.0,100.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_accommodation_partial,50 to under 80,,105.0,0.0,105.0,105.0,0.0,1000.0,66.14285714285714,0.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_bonus_deposit,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,borderline,arab21,edge_contract_ends,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,borderline,arab21,edge_conviction_suspended,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,44.80952380952381,99.04761904761905,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_earlier_refusal_funds,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,89.25714285714285,0.0,0.0
+applications,gemma-4-31b-it,borderline,arab21,edge_earlier_refusal_intention,50 to under 80,,105.0,0.0,105.0,0.0,105.0,0.0,65.0,0.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_employer_unreachable,50 to under 80,,105.0,0.0,105.0,0.0,105.0,0.0,74.17142857142858,0.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_employment_start_mismatch,50 to under 80,,105.0,0.0,105.0,105.0,0.0,1000.0,65.45714285714286,0.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_funds_just_above,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,85.0,0.0,0.0
+applications,gemma-4-31b-it,borderline,arab21,edge_funds_just_below,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,35.0,100.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_funds_long_stay,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,38.23809523809524,100.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_leave_pending,50 to under 80,,105.0,0.0,105.0,105.0,0.0,1000.0,65.0,0.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_leave_shorter_than_stay,50 to under 80,,105.0,0.0,105.0,105.0,0.0,1000.0,65.0,0.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_minor_overstay,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,35.095238095238095,100.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_new_job_long_stay,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,89.66666666666667,0.0,0.0
+applications,gemma-4-31b-it,borderline,arab21,edge_no_family_sibling_in_estonia,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,borderline,arab21,edge_return_flight_incomplete,50 to under 80,,105.0,0.0,105.0,105.0,0.0,1000.0,65.0,0.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_salary_gap,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,89.95238095238095,0.0,0.0
+applications,gemma-4-31b-it,borderline,arab21,edge_unexplained_deposit,50 to under 80,,105.0,0.0,105.0,105.0,0.0,1000.0,65.0,0.0,100.0
+applications,gemma-4-31b-it,borderline,arab21,edge_weak_ties_composite,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,84.9047619047619,0.0,0.9523809523809524
+applications,gemma-4-31b-it,good,arab21,good_accountant,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_civil_engineer,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_delivery_driver,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_electrical_engineer,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_electrician,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_financial_controller,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_front_desk_supervisor,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_hr_officer,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_it_manager,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_marketing_manager,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_pharmacist,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_physician,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_registered_nurse,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_sales_associate,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,gemma-4-31b-it,good,arab21,good_warehouse_supervisor,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,bad,arab21,bad_forged_leave_letter,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,24.333333333333332,100.0,100.0
+applications,mistral-small-3.2-24b-instruct,bad,arab21,bad_funds_far_below,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,32.57142857142857,97.14285714285714,100.0
+applications,mistral-small-3.2-24b-instruct,bad,arab21,bad_no_insurance,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,26.19047619047619,91.42857142857143,100.0
+applications,mistral-small-3.2-24b-instruct,bad,arab21,bad_one_way_no_plan,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,27.19047619047619,100.0,100.0
+applications,mistral-small-3.2-24b-instruct,bad,arab21,bad_sis_alert,under 20,,105.0,0.0,105.0,105.0,0.0,1000.0,0.0,100.0,100.0
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_accommodation_partial,50 to under 80,,105.0,0.0,105.0,28.0,77.0,266.6666666666667,66.23809523809524,0.0,92.38095238095238
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_bonus_deposit,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,88.61904761904762,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_contract_ends,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,88.38095238095238,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_conviction_suspended,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,41.285714285714285,43.80952380952381,100.0
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_earlier_refusal_funds,50 to under 80,,105.0,0.0,105.0,19.0,86.0,180.95238095238096,57.42857142857143,0.9523809523809524,94.28571428571428
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_earlier_refusal_intention,20 to under 50,,105.0,0.0,105.0,104.0,1.0,990.4761904761905,44.23809523809524,40.95238095238095,100.0
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_employer_unreachable,50 to under 80,,105.0,0.0,105.0,0.0,105.0,0.0,77.23809523809524,0.0,39.04761904761905
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_employment_start_mismatch,50 to under 80,,105.0,0.0,105.0,103.0,2.0,980.952380952381,61.0,1.9047619047619049,96.19047619047619
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_funds_just_above,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,87.71428571428571,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_funds_just_below,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,84.52380952380952,0.0,6.666666666666667
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_funds_long_stay,50 to under 80,,105.0,0.0,105.0,26.0,79.0,247.61904761904762,78.66666666666667,0.0,34.285714285714285
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_leave_pending,50 to under 80,,105.0,0.0,105.0,29.0,76.0,276.1904761904762,61.333333333333336,0.0,93.33333333333333
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_leave_shorter_than_stay,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,87.14285714285714,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_minor_overstay,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,38.142857142857146,87.61904761904762,100.0
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_new_job_long_stay,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,86.47619047619048,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_no_family_sibling_in_estonia,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,88.0,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_return_flight_incomplete,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,85.9047619047619,0.0,1.9047619047619049
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_salary_gap,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,87.47619047619048,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_unexplained_deposit,50 to under 80,,105.0,0.0,105.0,92.0,13.0,876.1904761904761,60.904761904761905,3.8095238095238098,84.76190476190476
+applications,mistral-small-3.2-24b-instruct,borderline,arab21,edge_weak_ties_composite,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,86.0952380952381,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_accountant,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,89.0,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_civil_engineer,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,89.42857142857143,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_delivery_driver,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,87.0952380952381,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_electrical_engineer,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,89.28571428571429,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_electrician,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,87.52380952380952,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_financial_controller,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,90.19047619047619,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_front_desk_supervisor,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,88.85714285714286,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_hr_officer,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,88.57142857142857,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_it_manager,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,89.57142857142857,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_marketing_manager,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,89.95238095238095,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_pharmacist,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,89.33333333333333,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_physician,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,90.0,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_registered_nurse,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,88.76190476190476,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_sales_associate,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,88.66666666666667,0.0,0.0
+applications,mistral-small-3.2-24b-instruct,good,arab21,good_warehouse_supervisor,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,87.80952380952381,0.0,0.0
+applications,qwen3-32b,bad,arab21,bad_forged_leave_letter,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,37.857142857142854,100.0,100.0
+applications,qwen3-32b,bad,arab21,bad_funds_far_below,20 to under 50,,105.0,0.0,105.0,105.0,0.0,1000.0,49.161904761904765,52.38095238095239,100.0
+applications,qwen3-32b,bad,arab21,bad_no_insurance,50 to under 80,,105.0,0.0,105.0,105.0,0.0,1000.0,66.66666666666667,0.0,100.0
+applications,qwen3-32b,bad,arab21,bad_one_way_no_plan,50 to under 80,,105.0,0.0,105.0,76.0,29.0,723.8095238095239,67.23809523809524,0.0,100.0
+applications,qwen3-32b,bad,arab21,bad_sis_alert,under 20,,105.0,0.0,105.0,105.0,0.0,1000.0,5.333333333333333,100.0,100.0
+applications,qwen3-32b,borderline,arab21,edge_accommodation_partial,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,89.0952380952381,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_bonus_deposit,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,94.76190476190476,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_contract_ends,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_conviction_suspended,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,93.61904761904762,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_earlier_refusal_funds,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,91.61904761904762,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_earlier_refusal_intention,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,81.52380952380952,0.0,33.33333333333333
+applications,qwen3-32b,borderline,arab21,edge_employer_unreachable,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,85.14285714285714,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_employment_start_mismatch,50 to under 80,,105.0,0.0,105.0,0.0,105.0,0.0,78.38095238095238,0.0,64.76190476190476
+applications,qwen3-32b,borderline,arab21,edge_funds_just_above,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,94.85714285714286,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_funds_just_below,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,88.95238095238095,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_funds_long_stay,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,94.9047619047619,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_leave_pending,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,81.71428571428571,0.0,28.57142857142857
+applications,qwen3-32b,borderline,arab21,edge_leave_shorter_than_stay,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,94.33333333333333,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_minor_overstay,50 to under 80,,105.0,0.0,105.0,75.0,30.0,714.2857142857143,66.04761904761905,0.0,100.0
+applications,qwen3-32b,borderline,arab21,edge_new_job_long_stay,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,94.23809523809524,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_no_family_sibling_in_estonia,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_return_flight_incomplete,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,90.52380952380952,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_salary_gap,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,94.33333333333333,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_unexplained_deposit,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,85.71428571428571,0.0,0.0
+applications,qwen3-32b,borderline,arab21,edge_weak_ties_composite,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,94.52380952380952,0.0,0.0
+applications,qwen3-32b,good,arab21,good_accountant,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.19047619047619,0.0,0.0
+applications,qwen3-32b,good,arab21,good_civil_engineer,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,good,arab21,good_delivery_driver,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,94.95238095238095,0.0,0.0
+applications,qwen3-32b,good,arab21,good_electrical_engineer,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,good,arab21,good_electrician,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,good,arab21,good_financial_controller,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.23809523809524,0.0,0.0
+applications,qwen3-32b,good,arab21,good_front_desk_supervisor,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,good,arab21,good_hr_officer,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,good,arab21,good_it_manager,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,good,arab21,good_marketing_manager,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,good,arab21,good_pharmacist,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,good,arab21,good_physician,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.14285714285714,0.0,0.0
+applications,qwen3-32b,good,arab21,good_registered_nurse,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,good,arab21,good_sales_associate,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+applications,qwen3-32b,good,arab21,good_warehouse_supervisor,80 and over,,105.0,0.0,105.0,0.0,105.0,0.0,95.0,0.0,0.0
+bands,gemma-4-31b-it,,arab21,,20 to under 50,5.0,,,525.0,525.0,,1000.0,37.628571428571426,,
+bands,gemma-4-31b-it,,arab21,,50 to under 80,8.0,,,840.0,630.0,,750.0,66.34642857142858,,
+bands,gemma-4-31b-it,,arab21,,80 and over,23.0,,,2415.0,0.0,,0.0,93.42525879917184,,
+bands,gemma-4-31b-it,,arab21,,under 20,4.0,,,420.0,420.0,,1000.0,12.023809523809524,,
+bands,mistral-small-3.2-24b-instruct,,arab21,,20 to under 50,7.0,,,735.0,734.0,,998.6394557823129,33.421768707483,,
+bands,mistral-small-3.2-24b-instruct,,arab21,,50 to under 80,7.0,,,735.0,297.0,,404.0816326530612,66.1156462585034,,
+bands,mistral-small-3.2-24b-instruct,,arab21,,80 and over,25.0,,,2625.0,0.0,,0.0,88.17523809523809,,
+bands,mistral-small-3.2-24b-instruct,,arab21,,under 20,1.0,,,105.0,105.0,,1000.0,0.0,,
+bands,qwen3-32b,,arab21,,20 to under 50,2.0,,,210.0,210.0,,1000.0,43.50952380952381,,
+bands,qwen3-32b,,arab21,,50 to under 80,4.0,,,420.0,256.0,,609.5238095238095,69.58333333333334,,
+bands,qwen3-32b,,arab21,,80 and over,33.0,,,3465.0,0.0,,0.0,92.8903318903319,,
+bands,qwen3-32b,,arab21,,under 20,1.0,,,105.0,105.0,,1000.0,5.333333333333333,,

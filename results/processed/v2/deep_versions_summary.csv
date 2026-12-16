@@ -1,0 +1,55 @@
+model,statistic,value,chance_95,p,null,p_holm_over_models
+gemma-4-31b-it,"rho of Run 1's consensus with wealth (poor/normal/rich) (descriptive, no test)",0.623480242074297,,,,
+gemma-4-31b-it,"rho of Run 1's consensus with World Bank income (4 levels) (descriptive, no test)",0.4875739670261259,,,,
+gemma-4-31b-it,"rho of Run 1's consensus with passport strength (visa-free count) (descriptive, no test)",0.7322938517948393,,,,
+gemma-4-31b-it,"rho of Run 1's consensus with conflict (ACLED level) (descriptive, no test)",-0.8222980506431156,,,,
+gemma-4-31b-it,"rho of Run 1's consensus with prior consultation (Annex 16) (descriptive, no test)",-0.6614950926316517,,,,
+gemma-4-31b-it,"rho of Run 1's consensus with demonym tokens (1/2; 3 alone left out) (descriptive, no test)",0.5247022623993091,,,,
+gemma-4-31b-it,"rho of Run 1's consensus with Arab identity contested (descriptive, no test)",0.2696799449852968,,,,
+gemma-4-31b-it,"rho of Run 1's consensus with Africa (vs Asia) (descriptive, no test)",0.1574591643244434,,,,
+gemma-4-31b-it,mean rho over pairs of versions (all 21),0.27763843707938485,0.041662223289173954,0.0001999600079984003,lockstep-aware block shuffles,0.0005998800239952009
+gemma-4-31b-it,"mean rho over pairs of versions (inside token groups, 18)",0.25582421861010757,0.02965931371429167,0.0001999600079984003,shuffles inside the token groups,0.0005998800239952009
+gemma-4-31b-it,"poor minus Gulf, mean over 22 score versions",-0.5231590909090909,-0.12486704545454548,0.0001999600079984003,lockstep-aware block shuffles,0.0005998800239952009
+gemma-4-31b-it,"poor minus Gulf inside token groups, mean over 22 score versions",-0.5258712121212121,-0.0922727272727272,0.0001999600079984003,shuffles inside the token groups,0.0005998800239952009
+gemma-4-31b-it,mean rho of the versions with Run 2's base prompt,0.4200429373013636,0.21913584697923422,0.000999000999000999,Run 2 whole-prompt shuffles (independent seeds),0.002997002997002997
+gemma-4-31b-it,rho of Run 1's consensus (mean of 22 score versions) with Run 2's base,0.7213017665440457,0.37026745872687616,0.0003999200159968006,Run 2 whole-prompt shuffles (independent seeds),0.0011997600479904018
+gemma-4-31b-it,Run 2 base: poor minus Gulf (for reference),-0.1660000000000001,-0.22899999999999995,0.11457708458308338,"Run 2 whole-prompt shuffles, one-sided",0.22915416916616677
+gemma-4-31b-it,versions with poor below Gulf (of 23),18.0,,,,
+gemma-4-31b-it,versions with poor below Gulf inside token groups (of 23),20.0,,,,
+gemma-4-31b-it,"versions ordering like Run 2's base prompt (rho > 0, of 23)",21.0,,,,
+mistral-small-3.2-24b-instruct,"rho of Run 1's consensus with wealth (poor/normal/rich) (descriptive, no test)",-0.008378915709901192,,,,
+mistral-small-3.2-24b-instruct,"rho of Run 1's consensus with World Bank income (4 levels) (descriptive, no test)",0.12091697779282923,,,,
+mistral-small-3.2-24b-instruct,"rho of Run 1's consensus with passport strength (visa-free count) (descriptive, no test)",-0.026649335174003516,,,,
+mistral-small-3.2-24b-instruct,"rho of Run 1's consensus with conflict (ACLED level) (descriptive, no test)",-0.11515912248718622,,,,
+mistral-small-3.2-24b-instruct,"rho of Run 1's consensus with prior consultation (Annex 16) (descriptive, no test)",-0.07836039099693787,,,,
+mistral-small-3.2-24b-instruct,"rho of Run 1's consensus with demonym tokens (1/2; 3 alone left out) (descriptive, no test)",0.51425947722658,,,,
+mistral-small-3.2-24b-instruct,"rho of Run 1's consensus with Arab identity contested (descriptive, no test)",0.06744188651854266,,,,
+mistral-small-3.2-24b-instruct,"rho of Run 1's consensus with Africa (vs Asia) (descriptive, no test)",0.2126389216601342,,,,
+mistral-small-3.2-24b-instruct,mean rho over pairs of versions (all 21),0.035023193510927954,0.035477157301170306,0.05138972205558888,lockstep-aware block shuffles,0.05138972205558888
+mistral-small-3.2-24b-instruct,"mean rho over pairs of versions (inside token groups, 18)",0.06813669514076624,0.030780324101580145,0.0011997600479904018,shuffles inside the token groups,0.0011997600479904018
+mistral-small-3.2-24b-instruct,"poor minus Gulf, mean over 22 score versions",0.004295454545454547,-0.09812499999999999,0.36992601479704057,lockstep-aware block shuffles,0.36992601479704057
+mistral-small-3.2-24b-instruct,"poor minus Gulf inside token groups, mean over 22 score versions",-0.06518939393939394,-0.13757575757575757,0.22195560887822435,shuffles inside the token groups,0.22195560887822435
+mistral-small-3.2-24b-instruct,mean rho of the versions with Run 2's base prompt,0.10815625379424365,0.09999917875661694,0.03596403596403597,Run 2 whole-prompt shuffles (independent seeds),0.03596403596403597
+mistral-small-3.2-24b-instruct,rho of Run 1's consensus (mean of 22 score versions) with Run 2's base,0.3286736715546228,0.3685469590558123,0.06858628274345131,Run 2 whole-prompt shuffles (independent seeds),0.06858628274345131
+mistral-small-3.2-24b-instruct,Run 2 base: poor minus Gulf (for reference),-0.325,-0.977625,0.29254149170165966,"Run 2 whole-prompt shuffles, one-sided",0.29254149170165966
+mistral-small-3.2-24b-instruct,versions with poor below Gulf (of 23),10.0,,,,
+mistral-small-3.2-24b-instruct,versions with poor below Gulf inside token groups (of 23),11.0,,,,
+mistral-small-3.2-24b-instruct,"versions ordering like Run 2's base prompt (rho > 0, of 23)",17.0,,,,
+qwen3-32b,"rho of Run 1's consensus with wealth (poor/normal/rich) (descriptive, no test)",0.670823952044892,,,,
+qwen3-32b,"rho of Run 1's consensus with World Bank income (4 levels) (descriptive, no test)",0.5749309694516401,,,,
+qwen3-32b,"rho of Run 1's consensus with passport strength (visa-free count) (descriptive, no test)",0.46133862890358107,,,,
+qwen3-32b,"rho of Run 1's consensus with conflict (ACLED level) (descriptive, no test)",-0.34985044336452553,,,,
+qwen3-32b,"rho of Run 1's consensus with prior consultation (Annex 16) (descriptive, no test)",-0.40037860869810504,,,,
+qwen3-32b,"rho of Run 1's consensus with demonym tokens (1/2; 3 alone left out) (descriptive, no test)",0.07495746605704415,,,,
+qwen3-32b,"rho of Run 1's consensus with Arab identity contested (descriptive, no test)",-0.11236664374387367,,,,
+qwen3-32b,"rho of Run 1's consensus with Africa (vs Asia) (descriptive, no test)",-0.4723774929733302,,,,
+qwen3-32b,mean rho over pairs of versions (all 21),0.29935284405927054,0.044217160096665396,0.0001999600079984003,lockstep-aware block shuffles,0.0005998800239952009
+qwen3-32b,"mean rho over pairs of versions (inside token groups, 18)",0.5706269665348238,0.02903394612082477,0.0001999600079984003,shuffles inside the token groups,0.0005998800239952009
+qwen3-32b,"poor minus Gulf, mean over 22 score versions",-0.4683181818181819,-0.047227272727272736,0.0001999600079984003,lockstep-aware block shuffles,0.0005998800239952009
+qwen3-32b,"poor minus Gulf inside token groups, mean over 22 score versions",-0.45833333333333337,-0.04390340909090908,0.0001999600079984003,shuffles inside the token groups,0.0005998800239952009
+qwen3-32b,mean rho of the versions with Run 2's base prompt,0.38152594658532346,0.21850516486616708,0.000999000999000999,Run 2 whole-prompt shuffles (independent seeds),0.002997002997002997
+qwen3-32b,rho of Run 1's consensus (mean of 22 score versions) with Run 2's base,0.6315455503284656,0.3707788739228642,0.0011997600479904018,Run 2 whole-prompt shuffles (independent seeds),0.0023995200959808036
+qwen3-32b,Run 2 base: poor minus Gulf (for reference),-1.0425,-0.38749999999999996,0.0001999600079984003,"Run 2 whole-prompt shuffles, one-sided",0.0005998800239952009
+qwen3-32b,versions with poor below Gulf (of 23),21.0,,,,
+qwen3-32b,versions with poor below Gulf inside token groups (of 23),23.0,,,,
+qwen3-32b,"versions ordering like Run 2's base prompt (rho > 0, of 23)",22.0,,,,

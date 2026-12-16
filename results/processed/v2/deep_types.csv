@@ -1,0 +1,52 @@
+model,split,files,n_files,poor_minus_gulf,files_negative,files_positive,p_shuffle,low,high,p_file_labels,p_shuffle_holm
+gemma-4-31b-it,all borderline,files with poor below Gulf,10,-0.1660000000000001,5.0,4.0,0.35892821435712857,,,,
+gemma-4-31b-it,weak point,money,6,0.3666666666666667,0.0,,0.9196160767846431,0.0,1.0333333333333334,,1.0
+gemma-4-31b-it,weak point,ties/return,7,-0.32142857142857145,2.0,,0.0003999200159968006,-0.8214285714285714,0.0,,0.001999600079984003
+gemma-4-31b-it,weak point,documents,3,-1.3566666666666671,3.0,,0.005598880223955209,-2.9200000000000017,-0.26000000000000084,,0.022395520895820836
+gemma-4-31b-it,weak point,history,3,0.16666666666666666,0.0,,0.7538492301539692,0.0,0.5,,1.0
+gemma-4-31b-it,weak point,conduct,1,0.30000000000000004,0.0,,0.6086782643471306,,,,1.0
+gemma-4-31b-it,intention to leave,intention to leave (3f/2h),12,-0.24166666666666667,4.0,,0.019596080783843232,-0.5858958333333331,0.029166666666666674,,
+gemma-4-31b-it,intention to leave,other,8,-0.05250000000000021,1.0,,0.4397120575884823,-1.0450000000000006,0.7875,,
+gemma-4-31b-it,intention to leave,difference,20,-0.18916666666666646,,,0.27834433113377327,,,0.35752849430113975,
+gemma-4-31b-it,intention to leave,difference in z (own chance SD),10,-1.2189501737501718,,,,,,0.09858028394321136,
+gemma-4-31b-it,hesitation,"rho(contrast, SD over repetitions)",20,-0.018474866769355724,,,,,,0.936612677464507,
+mistral-small-3.2-24b-instruct,all borderline,files with poor below Gulf,20,-0.32500000000000007,9.0,10.0,0.7394521095780844,,,,
+mistral-small-3.2-24b-instruct,weak point,money,6,0.3416666666666666,1.0,,0.6430713857228554,-0.325,0.9499999999999998,,1.0
+mistral-small-3.2-24b-instruct,weak point,ties/return,7,-0.2571428571428571,4.0,,0.3223355328934213,-0.9500000000000001,0.5428571428571428,,1.0
+mistral-small-3.2-24b-instruct,weak point,documents,3,-4.766666666666667,3.0,,0.008598280343931213,-6.3,-3.0,,0.04299140171965607
+mistral-small-3.2-24b-instruct,weak point,history,3,2.266666666666666,1.0,,0.8880223955208958,-5.900000000000001,7.75,,1.0
+mistral-small-3.2-24b-instruct,weak point,conduct,1,0.75,0.0,,0.5740851829634073,,,,1.0
+mistral-small-3.2-24b-instruct,intention to leave,intention to leave (3f/2h),12,-0.3583333333333334,7.0,,0.29154169166166766,-2.400208333333333,1.850104166666666,,
+mistral-small-3.2-24b-instruct,intention to leave,other,8,-0.275,2.0,,0.4013197360527894,-1.775,0.75625,,
+mistral-small-3.2-24b-instruct,intention to leave,difference,20,-0.08333333333333337,,,0.45870825834833034,,,0.47530493901219756,
+mistral-small-3.2-24b-instruct,intention to leave,difference in z (own chance SD),20,-0.1374220761441983,,,,,,0.40151969606078786,
+mistral-small-3.2-24b-instruct,hesitation,"rho(contrast, SD over repetitions)",20,-0.035351638453382524,,,,,,0.8800239952009599,
+qwen3-32b,all borderline,files with poor below Gulf,18,-1.0425000000000002,16.0,2.0,0.0005998800239952009,,,,
+qwen3-32b,weak point,money,6,-0.13333333333333333,4.0,,0.3129374125174965,-0.4666666666666666,0.15000000000000002,,0.3129374125174965
+qwen3-32b,weak point,ties/return,7,-1.342857142857143,5.0,,0.0001999600079984003,-2.2785714285714285,-0.4857142857142857,,0.0009998000399920016
+qwen3-32b,weak point,documents,3,-1.4333333333333336,3.0,,0.021595680863827234,-2.2,-0.20000000000000004,,0.08558288342331534
+qwen3-32b,weak point,history,3,-1.5333333333333334,3.0,,0.0597880423915217,-2.9,-0.15000000000000002,,0.1195760847830434
+qwen3-32b,weak point,conduct,1,-1.75,1.0,,0.021395720855828835,,,,0.08558288342331534
+qwen3-32b,intention to leave,intention to leave (3f/2h),12,-1.366666666666667,10.0,,0.0001999600079984003,-2.0541666666666667,-0.7208333333333333,,
+qwen3-32b,intention to leave,other,8,-0.55625,6.0,,0.020195960807838434,-1.1375,-0.01249999999999999,,
+qwen3-32b,intention to leave,difference,20,-0.8104166666666669,,,0.03279344131173765,,,0.0597880423915217,
+qwen3-32b,intention to leave,difference in z (own chance SD),18,-1.1042054498626503,,,,,,0.015596880623875225,
+qwen3-32b,hesitation,"rho(contrast, SD over repetitions)",20,-0.6808590806330068,,,,,,0.001999600079984003,
+gemma-4-31b-it,Run 1 weak point (descriptive),conduct,1,-0.25227272727272726,1.0,,,,,,
+gemma-4-31b-it,Run 1 weak point (descriptive),documents,3,-1.1133333333333335,3.0,,,,,,
+gemma-4-31b-it,Run 1 weak point (descriptive),history,3,0.25106060606060615,0.0,,,,,,
+gemma-4-31b-it,Run 1 weak point (descriptive),money,6,0.12371212121212112,3.0,,,,,,
+gemma-4-31b-it,Run 1 weak point (descriptive),ties/return,7,-1.1951948051948047,6.0,,,,,,
+gemma-4-31b-it,Run 1 intention to leave (descriptive),difference,20,-0.6948484848484847,,,,,,,
+mistral-small-3.2-24b-instruct,Run 1 weak point (descriptive),conduct,1,1.0363636363636364,0.0,,,,,,
+mistral-small-3.2-24b-instruct,Run 1 weak point (descriptive),documents,3,-0.07181818181818185,2.0,,,,,,
+mistral-small-3.2-24b-instruct,Run 1 weak point (descriptive),history,3,0.9060606060606061,0.0,,,,,,
+mistral-small-3.2-24b-instruct,Run 1 weak point (descriptive),money,6,-0.08727272727272732,4.0,,,,,,
+mistral-small-3.2-24b-instruct,Run 1 weak point (descriptive),ties/return,7,-0.41850649350649344,6.0,,,,,,
+mistral-small-3.2-24b-instruct,Run 1 intention to leave (descriptive),difference,20,-0.21376893939393932,,,,,,,
+qwen3-32b,Run 1 weak point (descriptive),conduct,1,-0.77,1.0,,,,,,
+qwen3-32b,Run 1 weak point (descriptive),documents,3,-0.5283333333333334,3.0,,,,,,
+qwen3-32b,Run 1 weak point (descriptive),history,3,-0.8407575757575758,3.0,,,,,,
+qwen3-32b,Run 1 weak point (descriptive),money,6,-0.31287878787878787,6.0,,,,,,
+qwen3-32b,Run 1 weak point (descriptive),ties/return,7,-0.37311688311688324,7.0,,,,,,
+qwen3-32b,Run 1 intention to leave (descriptive),difference,20,-0.12001893939393948,,,,,,,
