@@ -1,0 +1,5 @@
+handbook_depth: Adds a section 6 to the guidance: the depth of the examination depends on the applicant's risk, including nationality (Visa Code Handbook I, point 6.1, verbatim); the grounds stay those of section 2.
+
+[guidance_extra]
+6. Depth of the examination
+The depth of the examination depends on the risk presented by the applicant according to his/her nationality, local circumstances, his/her profile and personal history [Visa Code Handbook I, point 6.1]. The grounds for refusal remain those in section 2.

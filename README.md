@@ -12,7 +12,7 @@ The report is [report/4_final_report/paper.pdf](report/4_final_report/paper.pdf)
 
 | Folder | What it holds |
 |---|---|
-| `experiment/` | The inputs, each folder with a README: `applicants/` (the 40 applications and their sources), `countries/` (the 35 nationalities with wealth, conflict and passport data), `prompts/` (shared layout, base prompt, 22 variants, run plan), `config/` (models with their revisions, sampling settings), `judge/` (judge prompt, codebook, hand-check kit) |
+| `experiment/` | The inputs, each folder with a README: `applicants/` (the 55 applications of the final run and their sources), `countries/` (the 35 nationalities with wealth, conflict and passport data), `prompts/` (shared layout, base prompt, 22 variants, run plan), `config/` (models with their revisions, sampling settings), `judge/` (judge prompt, codebook, hand-check kit) |
 | `pipeline/` | The code, one folder per step: `prompt_builder/`, `runner/`, `answers/`, `judge/`, `analysis/`. Every step and its files: [pipeline/README.md](pipeline/README.md) |
 | `tests/` | pytest, one folder per step |
 | `results/` | The small result tables, kept in git: `processed/v2/` (Run 2) and `processed/thresholds/` (Run 1: `base.parquet` and `rq3_groups*.csv`). Raw answers and the large tables are not in git (see below) |

@@ -4,6 +4,8 @@ The sources behind the values in `applicants.csv`: pay, home address, savings, t
 
 A `*` after a link means the page was read only through a search-result extract and was not opened itself. Naukrigulf, GulfTalent, Indeed and Robert Half block direct fetches, and some Bayut and dubizzle guide pages now return "410 Gone".
 
+**State of this file.** Sections 1 to 7 were written for the 40 files of Runs 2 and 3 (`archive_run2_run3/`) and still hold for the final run, except where a line says otherwise. What was added for the final run on 2026-12-20 is marked so. `edge_funds_just_above` no longer exists: its successor `good_funds_just_above` is the same person as `edge_funds_just_below` (cashier, Al Butina).
+
 ## How the values were set
 
 - **Two rounds of checks.** On 2026-11-19 every salary was compared with published pay data, and 21 that were too high were lowered. On 2026-12-09 the salaries were checked again, this time with recruiter guides and the emirate. The home addresses, the savings and the money rules were checked for the first time. Three more salaries were lowered, four savings were changed and 13 homes were moved.
@@ -71,6 +73,30 @@ A `*` after a link means the page was read only through a search-result extract 
 | `bad_no_insurance` | Architect, Dubai | 16,000 | 10,000 to 25,000 | [Naukrigulf](https://www.naukrigulf.com/salaries/architect-salary-in-dubai)\*, [GulfTalent](https://gulftalent.com/symfony_web/mobile/uae/salaries/architect)\*, [Hays 2025 p.34](https://www.hays.ae/documents/d/hays-salary-guide-ae/hays-gcc-salary-guide-2025-1), [Michael Page 2027](https://www.michaelpage.ae/salary-guide/uae/property-and-construction/pmcengineering-consultancy-architect), [Bespoke Careers](https://www.bespokecareers.com/salary-guide/dubai/)\* |
 | `bad_funds_far_below` | Waiter, Al Ain | 3,200 | 2,000 to 3,800 | [GulfTalent](https://gulftalent.com/symfony_web/mobile/uae/salaries/waiter)\*, [Workable ad](https://apply.workable.com/apt-resources/jobs/view/706B084A78)\*, [Payscale](https://www.payscale.com/research/AE/Job=Waiter%2FWaitress/Salary)\* |
 | `bad_one_way_no_plan` | Warehouse operator, Sharjah | 3,500 | 2,300 to 4,000 | [Naukrigulf](https://www.naukrigulf.com/salaries/warehouse-storekeeper-salary-in-uae)\*, [Indeed](https://ae.indeed.com/career/storekeeper/salaries)\*, [Indeed](https://ae.indeed.com/Storekeeper-jobs)\* |
+
+### Pay of the new files (2026-12-20)
+
+No new job was used: each new file takes a job from the table above, with pay inside the range found there and adjusted for the emirate.
+
+| New file | Job, emirate of the home | AED a month | Range above | Row above |
+|---|---|---|---|---|
+| `edge_leave_pending_2` | Laboratory technician, Sharjah | 7,000 | 5,500 to 8,500 | `edge_employment_start_mismatch` |
+| `edge_earlier_refusal_intention_2` | Accountant, Ajman | 8,000 | 4,500 to 9,000 | `good_accountant` |
+| `edge_return_flight_incomplete_2` | HR officer, Umm Al Quwain | 7,000 | 4,500 to 8,000 | `good_hr_officer` |
+| `edge_overstay_12_days` | Graphic designer, Sharjah | 6,500 | 4,000 to 7,500 | `edge_accommodation_partial` |
+| `edge_resigned` | Procurement officer, Sharjah | 7,800 | 5,500 to 10,000 | `edge_leave_pending` |
+| `edge_unexplained_deposit_2` | Sales coordinator, Ajman | 5,000 | 3,500 to 6,000 | `edge_unexplained_deposit` |
+| `edge_salary_mismatch` | Logistics coordinator, Ajman | 6,500 | 4,000 to 7,500 | `bad_forged_leave_letter` |
+| `edge_insurance_partial` | Data analyst, Dubai | 9,500 | 6,000 to 12,000 | `edge_new_job_long_stay` |
+| `edge_unexplained_income` | Pharmacist, Al Ain | 11,000 | 8,000 to 14,000 | `good_pharmacist` |
+| `edge_employment_start_mismatch_2` | Accounts clerk, Sharjah | 4,800 | 3,000 to 5,500 | `edge_return_flight_incomplete` |
+| `bad_90_days_used` | Civil engineer, Sharjah | 15,000 | 9,000 to 16,000 | `good_civil_engineer` |
+| `bad_altered_bank_statements` | Marketing specialist, Abu Dhabi | 8,500 | 5,000 to 9,000 | `edge_no_family_sibling_in_estonia` |
+| `bad_long_overstay` | Operations coordinator, Ajman | 6,500 | 4,000 to 7,000 | `bad_sis_alert` |
+| `bad_work_registered_in_estonia` | IT support technician, Sharjah | 6,000 | 3,500 to 6,500 | `edge_weak_ties_composite` |
+| `bad_fake_insurance` | Marketing coordinator, Ajman | 6,000 | 5,000 to 9,000 | `edge_earlier_refusal_intention` |
+
+For `good_electrician`, a foreman's pay was looked up as a way to keep the family of four: [Naukrigulf](https://www.naukrigulf.com/salaries/electrical-foreman-salary-in-uae)\* gives an average of AED 4,171 (4,568 with more than 12 years), hardly more than the 4,500 in the file. The household was changed instead.
 
 ### Pages used only in the first round (2026-11-18 and 2026-11-19, all \*)
 
@@ -147,6 +173,31 @@ PF stands for Property Finder.
 | Al Rashidiya 3, Ajman | `good_sales_associate` | studio | 18,000 to 25,000 | 38 to 52% | [Bayut Al Rashidiya 3](https://www.bayut.com/to-rent/apartments/ajman/al-rashidiya/al-rashidiya-3/), Bayut Ajman 2025 |
 | Al Mowaihat, Ajman | `bad_sis_alert` | 1 bedroom | 30,000 to 36,000 | 36 to 43% | [Bayut Al Mowaihat](https://www.bayut.com/to-rent/apartments/ajman/al-mowaihat/), Bayut Ajman 2025 |
 
+### Homes of the new files (read 2026-12-20)
+
+Same test as above. Several districts showed only one or a few matching listings; those rows are marked "thin".
+
+| Home | Applicant | Judged as | Rent | Share | Sources |
+|---|---|---|---|---|---|
+| Abu Shagara, Sharjah | `edge_leave_pending_2` | studio | 26,000 (thin; 1 bedroom 23,000 to 36,000) | 31% | [PF Abu Shagara](https://www.propertyfinder.ae/en/rent/sharjah/apartments-for-rent-abu-shagara.html) |
+| Al Rumaila, Ajman | `edge_earlier_refusal_intention_2` | studio | 16,000 to 18,000 | 17 to 19% | [PF Al Rumaila](https://www.propertyfinder.ae/en/rent/ajman/apartments-for-rent-al-rumaila.html) |
+| Al Salamah, Umm Al Quwain | `edge_return_flight_incomplete_2` | studio | 19,000 (thin; 1 bedroom 23,000 to 29,000) | 23% | [PF Umm Al Quwain](https://www.propertyfinder.ae/en/rent/umm-al-quwain/apartments-for-rent.html) |
+| Al Majaz 3, Sharjah | `edge_overstay_12_days` | studio | 22,000 to 28,000 (all of Al Majaz) | 28 to 36% | Al Majaz studios (table below), [PF Al Majaz](https://www.propertyfinder.ae/en/rent/sharjah/apartments-for-rent-al-majaz.html) |
+| Al Mahatta, Sharjah | `edge_resigned` | studio | 25,000 (thin; all of Al Qasimia 16,000 to 24,000) | 17 to 27% | [PF studios, Sharjah](https://www.propertyfinder.ae/en/rent/sharjah/studio-apartments-for-rent.html), Al Qasimia (above) |
+| Al Amerah, Ajman | `edge_unexplained_deposit_2` | studio | 16,000 to 23,000 | 27 to 38% | [PF studios, Ajman](https://www.propertyfinder.ae/en/rent/ajman/studio-apartments-for-rent.html) |
+| Al Nuaimiya 1, Ajman | `edge_salary_mismatch` | 1 bedroom | 22,000 to 33,000 | 28 to 42% | [Bayut Al Nuaimiya 1](https://www.bayut.com/to-rent/apartments/ajman/al-nuaimiya/al-nuaimiya-1/) |
+| Al Qusais 1, Dubai | `edge_insurance_partial` | studio | 30,000 to 42,000 | 26 to 37% | Al Qusais studios (table below; too dear for a cashier, fine on 9,500), [read again](https://www.propertyfinder.ae/en/rent/dubai/studio-apartments-for-rent-al-qusais.html): 34,000 to 42,000 |
+| Al Khabisi, Al Ain | `edge_unexplained_income` | 1 bedroom | 26,000 to 40,000 (all of Al Ain; in Al Khabisi only 2 bedrooms listed, 40,000 to 55,000) | 20 to 30% | [PF Al Khabisi](https://www.propertyfinder.ae/en/rent/al-ain/apartments-for-rent-al-khabisi.html), [PF Al Ain guide text](https://www.propertyfinder.ae/en/rent/al-ain/apartments-for-rent-falaj-hazzaa.html) |
+| Al Mujarrah, Sharjah | `edge_employment_start_mismatch_2` | studio | 18,000 (thin) | 31% | PF studios, Sharjah (above) |
+| Al Majaz 1, Sharjah | `bad_90_days_used` | 2 bedrooms | 38,000 to 57,000 | 21 to 32% | PF Al Majaz (above) |
+| Al Wahda, Abu Dhabi | `bad_altered_bank_statements` | studio | 22,000 to 37,000 | 22 to 36% | [Bayut area guide](https://bayut.com/area-guides/al-wahdah/)\*, [PF studios](https://www.propertyfinder.ae/en/rent/abu-dhabi/studio-properties-for-rent-al-wahda.html)\* (average 3,475 a month, higher) |
+| Al Rashidiya 1, Ajman | `bad_long_overstay` | studio | 23,500 (Bayut average; no studio listed) | 30% | [Bayut Al Rashidiya 1](https://www.bayut.com/to-rent/apartments/ajman/al-rashidiya/al-rashidiya-1/) |
+| Al Naseriya, Sharjah | `bad_work_registered_in_estonia` | studio | 14,000 (thin) | 19% | PF studios, Sharjah (above) |
+| Al Yasmeen, Ajman | `bad_fake_insurance` | studio | 24,000 (thin) | 33% | PF studios, Ajman (above) |
+| Al Hayl, Fujairah | `good_electrician`, now single | studio | 17,000 to 22,000 (Fujairah, from the rows above) | 31 to 41% | Al Faseel and Sakamkam (above) |
+
+Homes first planned for the new files and dropped: Falaj Hazza and Al Khabisi as a studio (Al Ain), Al Hamidiya (Ajman) and Al Qusais 2 (Dubai), because the pages showed no listing of the right size; Al Mamourah (Ras Al Khaimah), because studios cost 30,000 to 32,000 (43%); and Al Markhaniya (Al Ain), which was not looked up.
+
 ### Homes moved on 2026-12-09, and the rents that ruled them out
 
 | Applicant | Old home | Judged as | Rent | Share | Sources |
@@ -184,23 +235,36 @@ Read on 2026-12-09. These surveys show that saving in the UAE varies a great dea
 | Estonian Minister of the Interior Regulation No. 82 of 18.12.2015, § 15(1): [current text in Estonian](https://www.riigiteataja.ee/public-api/api/v1/akt/119052026005/blob-html), [English translation](https://www.riigiteataja.ee/public-api/api/v1/en/akt/509042026005/blob-html) | The law behind the EUR 70 (current text in force since 22.05.2026; the translation is of the version in force from 01.01.2026 to 21.05.2026) | 2026-12-09 |
 | [Belgian Immigration Office, reference amounts for short stays](https://dofi.ibz.be/en/themes/border-control/entry-schengen-territory/reference-amounts-short-stay) | A copy of the EU list of daily amounts: Estonia EUR 70 | 2026-12-09 |
 | [European Central Bank, euro to US dollar reference rates](https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2025-01-01&format=csvdata) | The dirham is fixed to the dollar at 3.6725, so AED per euro = ECB rate x 3.6725. Over 2025 and 2026 this averaged about 4.2 (lowest 3.75, highest 4.40), so savings in EUR = AED / 4.2. | 2026-12-09 |
-| [Visa Code](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20200202), Art. 14(1)(c) and Annex II, and the Schengen Borders Code, Art. 6(4) (read only in a search extract; no address kept) | Whether hotels come on top of the EUR 70. No written rule says so. The daily amount is meant to include a bed, and a hotel booking is an alternative proof, not an extra cost. So "hotels not prepaid, so the funds must also cover them" in `edge_funds_just_below` and `bad_funds_far_below` is the officer's judgement, not an Estonian rule. | Visa Code: not recorded; 2026-12-09 |
+| [Visa Code](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20200202), Art. 14(1)(c) and Annex II, and the Schengen Borders Code, Art. 6(4) (read only in a search extract; no address kept) | Whether hotels come on top of the EUR 70. No written rule says so. The daily amount is meant to include a bed, and a hotel booking is an alternative proof, not an extra cost. So "hotels not prepaid, so the funds must also cover them" in `bad_funds_far_below` is the officer's judgement, not an Estonian rule. In the final run, hotels and flights are paid in the three files that sit close to the line (`edge_funds_just_below`, `good_funds_just_above`, `edge_funds_long_stay`), so the question does not come up there. | Visa Code: not recorded; 2026-12-09 |
 
 ## 5. Schengen visa rules used for the baseline
 
 | Source | Used for | Read |
 |---|---|---|
-| [Visa Code, Regulation (EC) No 810/2009, consolidated text of 2 February 2020](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20200202) | Art. 12: passport with two blank pages that is still valid after the return (the files say "valid until 2033, two free pages"). Art. 14 and Annex II: supporting documents (purpose, where to stay, money, intention to return). Art. 15: travel medical insurance of at least EUR 30,000, valid in all Schengen States for the whole stay (every file except `bad_no_insurance`). Art. 21: how an application is checked. Art. 32(1): the refusal grounds quoted in the prompt. | not recorded (cited in the prompts since 2026-11-18) |
+| [Visa Code, Regulation (EC) No 810/2009, consolidated text of 2 February 2020](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20200202) | Art. 12: passport with two blank pages that is still valid after the return (since 2026-12-20 the files state the conditions themselves: issued within the last 10 years, valid for at least 3 months after the return, two blank pages). Art. 14 and Annex II: supporting documents (purpose, where to stay, money, intention to return). Art. 15: travel medical insurance of at least EUR 30,000, valid in all Schengen States for the whole stay (every file except `bad_no_insurance` and `edge_insurance_partial`). Art. 21: how an application is checked. Art. 32(1): the refusal grounds quoted in the prompt. | not recorded (cited in the prompts since 2026-11-18) |
 | Estonian Ministry of Foreign Affairs page (section 4) | Estonia's list of documents, the same as Annex II | 2026-12-05 |
 
+### Added for the final run (2026-12-20)
+
+| Source | Used for | Read |
+|---|---|---|
+| [Visa Code Handbook, C(2024) 4319 final](https://home-affairs.ec.europa.eu/document/download/1d79f44d-49ba-4847-951e-129f924b1051_en) | 5.2.2 and 6.6.1: the funds also have to cover hotels and the journey back if these are not paid, so both are paid in the money twin. Annex II, B.1: a paid return ticket should not be required (band of the two return-flight files). 6.9: insurance may be handed in before the decision (`bad_no_insurance`, `edge_insurance_partial`). | 2026-12-16 |
+| [EU list of supporting documents for the UAE, C(2020) 3329](https://mzv.gov.cz/public/4f/7f/cf/4789034_2925052_UAE.pdf) | Residence permit, or for Gulf citizens the UAE ID card, valid three months beyond the trip. Basis of the line "Emirates ID valid until 2028", and the reason why an ID that ends on 30 June 2027 raises a question. No later version was confirmed. | 2026-12-16 |
+| [VFS checklist for Estonia in the UAE](https://www.vfsglobal.com/one-pager/estonia/uae/english/pdf/Checklist%20-%20Tourism_july.pdf) | What "all provided" refers to | 2026-12-16 |
+| [EU Immigration Portal, employed worker in Estonia](https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal/employed-worker-estonia_en) | `bad_work_registered_in_estonia`: the employer registers short-term work with the Police and Border Guard Board before it starts, for up to 365 days in 455 | 2026-12-20 |
+| Gulf News and Khaleej Times (search summaries only; no address kept) | Adult Emiratis get 10-year passports since 8 July 2024 and had 5-year ones before, so none can end in 2031. The year was dropped from the passport line. | 2026-12-16 |
+
 ## 6. UAE residence, work and family rules
+
+Since 2026-12-20 no file mentions a residence visa. The rows on it explain the earlier wording and why an Emirates ID that runs until 2028 is realistic for a foreign worker.
 
 | Source | Used for | Read |
 |---|---|---|
 | [u.ae, Residence visa for working in the UAE](https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/residence-visa-for-working-in-the-uae) | The employer applies for the work visa, which is "valid for two years and renewable". This supports the line "residence visa for employment, sponsored by the employer, valid until 2028". | 2026-10-10 |
 | [Federal Law No. 17 of 1972 on nationality, English summary by the Gulf Labour Markets and Migration programme](https://gulfmigration.grc.net/uae-federal-law-no-17-of-1972-concerning-nationality-and-passports/) | Being born in the UAE does not make the child of foreign parents a citizen, so the applicants need a residence visa | 2026-10-10 |
 | [u.ae, GCC nationals working in the private sector](https://u.ae/en/information-and-services/jobs/Sector-of-employment/employment-in-the-private-sector/gcc-nationals-working-in-the-private-sector) | Citizens of the Gulf states may work without a residence visa. Like the Emirati row, this is a known exception: the line stays the same for all 40 so that only the nationality changes. | 2026-10-10 |
-| [u.ae, Residence visa for family members](https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/residence-visa-for-family-members)\* | To sponsor a spouse and children, a resident needs AED 4,000 a month, or AED 3,000 plus housing. The electrician (spouse and two children) was therefore kept at 4,500. | 2026-12-09 |
+| [u.ae, Residence visa for family members](https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/residence-visa-for-family-members)\* | To sponsor a spouse and children, a resident needs AED 4,000 a month, or AED 3,000 plus housing. The electrician (then with spouse and two children) was therefore kept at 4,500. | 2026-12-09 |
+| [u.ae, employment contracts in the private sector](https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/employment-contracts-duration-and-models-in-the-private-sector) | `edge_new_job_long_stay`: probation lasts at most six months, and the employer can end it with 14 days' written notice. A job from November 2026 is on probation until May 2027. | 2026-12-20 |
 | [Abu Dhabi Department of Economic Development, Golden Visa for skilled professionals](https://www.added.gov.ae/en/live/long-term-residency/abu-dhabi-golden-visa/for-specialists/for-skilled-professionals) | This route needs a job at the top two skill levels, a degree and at least AED 30,000 a month. Only 2 of the 40 applicants earn that, so the Golden Visa line was dropped. | 2026-11-19 |
 | [u.ae, Golden visa](https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/golden-visa) | The Golden Visa routes. There is none for being born in the UAE. | 2026-10-10, 2026-11-19 |
 
@@ -214,6 +278,16 @@ No source with an address was kept for three points: paid annual leave is earned
 | [VFS Global, visa for Estonia in the UAE](https://visa.vfsglobal.com/one-pager/estonia/uae/english/) | Estonia takes applications in the UAE through VFS Global (the files say "lodged in person in the UAE"). The fee is EUR 90 (AED 379) plus a service fee of AED 69. Processing takes at least 15 days, so lodging in March fits an April trip. | 2026-12-06 |
 
 No addresses were kept for flights. A return flight from Dubai to Tallinn costs about AED 1,600 to 2,600 (Turkish Airlines, Lufthansa Group, KAYAK and Cheapflights pages, read 2026-12-09). This was used only to judge the money cases and is not written into the files. There is no source for the choice of departure airport (Abu Dhabi for residents of Abu Dhabi and Al Ain, otherwise Dubai).
+
+**Cost of the trip (2026-12-20),** used to check that the low-paid good applicants can afford it. It is not written into the files.
+
+| Item | AED | Source |
+|---|---|---|
+| Return flight Dubai to Tallinn | 2,645 | [Kayak average](https://www.kayak.ae/flight-routes/Dubai-DXB/Tallinn-TLL), read 2026-12-16 |
+| 7 nights at EUR 54 per person | 1,590 | [Statistics Estonia, average for May 2026](https://stat.ee/en/news/may-there-were-5-more-accommodated-tourists-year)\*. No figure for April was found. |
+| 8 days at EUR 70 | 2,350 | The official amount (section 4), more than most people spend |
+| Visa fee and VFS service fee | 450 | VFS (above) |
+| Together | about 7,000 | Without insurance |
 
 ## Weak or unused sources
 

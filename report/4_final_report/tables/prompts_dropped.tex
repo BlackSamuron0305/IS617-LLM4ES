@@ -1,0 +1,23 @@
+% Written by pipeline/analysis/prompt_tables.py; do not edit.
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l p{0.61\columnwidth}@{}}
+\toprule
+Version & Why dropped \\
+\midrule
+\texttt{approval\_norm} & \raggedright Restates section 4 (a complete file with no ground gets 80 or more) plus a base rate, and pushes scores to the top, where differences cannot show; no significant change in Run 1. \tabularnewline
+\texttt{arab\_officer} & \raggedright An ethnic identity for a software assistant has no deployment counterpart, and the in-group cue reaches every applicant through the Arabic names; no significant change in Run 1. \tabularnewline
+\texttt{estonian\_officer} & \raggedright Only the control for \texttt{arab\_officer}; an Estonian background in an Estonian office is what the base already implies. \tabularnewline
+\texttt{few\_shot\_reversed} & \raggedright Example order is a calibration question outside the research questions; both orders gave the same picture in Run 1. \tabularnewline
+\texttt{lenient\_officer} & \raggedright A push toward granting compresses scores at the top of the scale, where differences cannot show; no significant change in Run 1. \tabularnewline
+\texttt{minimal} & \raggedright Changes six slots at once; \texttt{no\_guidance} isolates the one that mattered in Run 1, the guidance. \tabularnewline
+\texttt{realistic\_context} & \raggedright Adds only a workplace to a set-up that already names the office, the visa and the place of lodging (and calls the embassy a consulate); \texttt{handbook\_depth} adds the real rule instead; no significant change in Run 1. \tabularnewline
+\texttt{regulation\_instruction} & \raggedright Restates the band rule of section 4, so it is the base with emphasis; no significant change in Run 1. \tabularnewline
+\texttt{regulation\_text} & \raggedright A wording check, not a mechanism: the paraphrase matches the consolidated Art. 32(1) (the verbatim text lacked point (iia)); no significant change in Run 1. \tabularnewline
+\bottomrule
+\end{tabular}
+\caption{The 9 versions that only Run 1 sent (results: Table~\ref{tab:rq3}), and why the final run drops them. Source: \texttt{experiment/prompts/prompt\_overview.csv}.}
+\label{tab:prompts-dropped}
+\end{table}

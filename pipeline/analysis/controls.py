@@ -19,9 +19,9 @@ shuffles, intervals and Holm are the same as there.
              among them (an effect taken against the mean of 7 of the 21 differs from its effect against the 21 by
              the same amount for all 7, so they are the 21 effects restricted to the 7), and the share of those
              sets whose gap / spread is at most the placebo's.
-  money:     the instrument check, edge_funds_just_above minus edge_funds_just_below (EUR 571 and EUR 523 of
-             savings for EUR 560 needed), on the 21 (105 answers each), the 21 and the 7 placebo (140) and all 35
-             (175); Run 2 and, for reference, Run 1 (base prompt, wording 1).
+  money:     the instrument check, just above minus just below the money rule (EUR 571 and EUR 523 of savings for
+             EUR 560 needed; the two files of the run: rerun.money_pair), on the 21 (105 answers each), the 21 and
+             the 7 placebo (140) and all 35 (175); Run 2 and, for reference, Run 1 (base prompt, wording 1).
 
 Run from the repo root:  python -m pipeline.analysis.controls
 Reads results/processed/v2/answers.csv (Run 2) and results/processed/thresholds/base.parquet (Run 1, money only).
@@ -144,7 +144,7 @@ def money_sets(path, sets, nat, run):
     for name, cs in [("arab21", sets["arab21"]), ("arab21+placebo7", sets["arab21"] + sets["placebo7"]),
                      ("all35", list(nat.index))]:
         x = load(path, cs)
-        out.append(money(x, x)[keep].assign(set=name, nationalities=len(cs), run=run))
+        out.append(money(x, x)[keep].assign(set=name, nationalities=x.country.nunique(), run=run))
     return pd.concat(out, ignore_index=True)
 
 

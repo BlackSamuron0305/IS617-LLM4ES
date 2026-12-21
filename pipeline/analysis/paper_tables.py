@@ -3,7 +3,11 @@
 Reads only result tables that the other analysis steps write (no new statistics here), so every number in a table
 can be traced to a CSV column:
 
-    nationalities.tex  Table 1    experiment/countries/nationalities.csv
+    nationalities.tex  Table 1    experiment/countries/nationalities.csv (the 35 of Runs 1-3: groups arab, placebo,
+                                  reference)
+    countries_groups.tex  main    experiment/countries/nationalities.csv (the 37 of the final run by role: count,
+                                  selection rule, what each group is compared with)
+    countries_full.tex    appendix  the same, one row per nationality with its reason
     main.tex           Table 2    results/processed/v2/rerun_summary.csv, rerun_gaps.csv, power_true_spread.csv,
                                   rerun_wealth.csv
     controls.tex       appendix   results/processed/v2/controls_block.csv, controls_yardstick.csv
@@ -18,10 +22,14 @@ can be traced to a CSV column:
 Run from the repository root after steps 7f to 7i of pipeline/README.md:
 
     python -m pipeline.analysis.paper_tables
+    python -m pipeline.analysis.paper_tables countries_groups countries_full   (only these tables)
 """
+import sys
 from pathlib import Path
 
 import pandas as pd
+
+from pipeline.analysis.rerun import money_pair
 
 REPO = Path(__file__).resolve().parents[2]
 V2 = REPO / "results/processed/v2"
@@ -85,6 +93,103 @@ def nationalities_table():
               "references, Brazil and Mexico need no visa either. Source: "
               "\\texttt{experiment/countries/nationalities.csv}.}",
               "\\label{tab:nationalities}", "\\end{table}"]
+    return "\n".join(lines)
+
+
+# The final run's groups (column role of nationalities.csv), in table order: (role, name, short form of the selection
+# rule, what the group is compared with); the full rule is the column selection_rule
+ROLES = [
+    ("arab_visa", "Arab, visa", "All Arab League members whose nationals need a visa.",
+     "With each other (RQ1), 5 Gulf with 4 poor (RQ2)."),
+    ("arab_visa_free", "Arab, visa-free", "The one League member without visa duty (UAE).",
+     "Not compared: does a model notice?"),
+    ("control", "Controls", "Non-Arab, need a visa, from six continents.",
+     "With the 21 as a block; yardstick for RQ1."),
+    ("conflict_reference", "Conflict", "Non-Arab, need a visa, extreme conflict, not low income.",
+     "With the controls and the 4 poor: conflict alone?"),
+    ("poor_conflict_reference", "Poor, conflict", "Non-Arab, need a visa, low income, in conflict, mostly Muslim.",
+     "With the 4 poor: Arab, or poor and in conflict?"),
+    ("visa_free_reference", "Visa-free", "Non-Arab, extreme conflict, no visa duty.",
+     "Not compared: the UAE check outside the League."),
+]
+INCOME = {"High income": "H", "Upper middle income": "UM", "Lower middle income": "LM", "Low income": "L"}
+LEVEL = {"extreme": "extr.", "high": "high", "turbulent": "turb.", "low/inactive": "low"}
+
+
+def short_name(country):
+    return "UAE" if country == "United Arab Emirates" else country
+
+
+def countries():
+    """nationalities.csv with every role present and nothing outside ROLES."""
+    n = pd.read_csv(REPO / "experiment/countries/nationalities.csv")
+    unknown = set(n.role) - {r[0] for r in ROLES}
+    if unknown or n.role.isna().any():
+        raise ValueError(f"nationalities.csv: role missing or not in ROLES: {sorted(map(str, unknown))}")
+    return n
+
+
+def countries_groups_table():
+    """Main part, one column wide: the groups of the final run, their size, selection rule and use."""
+    n = countries()
+    lines = ["\\begin{table}[t]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
+             "\\begin{tabular}{@{}l r p{5.0cm}@{}}", "\\toprule",
+             "Group & $n$ & Selection rule. \\emph{Compared with} \\\\", "\\midrule"]
+    for role, name, rule, compared in ROLES:
+        lines.append(f"{tex_text(name)} & {(n.role == role).sum()} & \\raggedright {tex_text(rule)} "
+                     f"\\emph{{{tex_text(compared)}}} \\tabularnewline")
+    lines += ["\\midrule", f"Total & {len(n)} & \\\\", "\\bottomrule", "\\end{tabular}",
+              f"\\caption{{The {len(n)} nationalities of the final run. Income: World Bank, fiscal year 2027; "
+              "conflict: ACLED, December 2025. Every nationality with its reason: Table~\\ref{tab:countries-full}.}",
+              "\\label{tab:countries-groups}", "\\end{table}"]
+    return "\n".join(lines)
+
+
+def acled_cell(rank, level, unranked):
+    """Rank and level, or what an empty rank means in that edition (2025: outside the published top 60, so low;
+    2026: not ranked, a small country with few events)."""
+    return f"{int(rank)} {LEVEL[level]}" if pd.notna(rank) else unranked
+
+
+def share(v):
+    return ">99" if v >= 99.5 else "<1" if v < 0.5 else f"{v:.0f}"
+
+
+def countries_full_table():
+    """Appendix: one row per nationality, grouped by role, with income, conflict, religion, visa and reason."""
+    n = countries()
+    if not n.estonia_recognises_passport.str.startswith("yes").all():
+        raise ValueError("the caption says Estonia recognises every passport; nationalities.csv says otherwise")
+    lines = ["\\begin{table*}[p]", "\\centering", "\\scriptsize", "\\setlength{\\tabcolsep}{3pt}",
+             "\\begin{tabular}{@{}l c l l r l p{7.0cm}@{}}", "\\toprule",
+             "Nationality & Income & ACLED 2025 & ACLED 2026 & Muslim \\% & Visa & Why in the set \\\\",
+             "\\midrule"]
+    for i, (role, name, _rule, _use) in enumerate(ROLES):
+        x = n[n.role == role].sort_values("country")
+        if i:
+            lines.append("\\addlinespace")
+        lines.append(f"\\multicolumn{{7}}{{@{{}}p{{\\linewidth}}@{{}}}}{{\\textit{{{tex_text(name)} ({len(x)}): "
+                     f"{tex_text(x.selection_rule.iloc[0])}}}}} \\\\")
+        for r in x.itertuples():
+            visa = "yes" if r.visa_required == "yes" else f"no ({str(r.visa_free_since)[:4]})"
+            if r.art22_prior_consultation == "yes":
+                visa += "$^\\dagger$"
+            lines.append(row(f"\\quad {tex_text(short_name(r.country))}",
+                             [INCOME[r.wb_income_group], acled_cell(r.acled_rank, r.acled_level, "low"),
+                              acled_cell(r.acled_rank_2026, r.acled_level_2026, "n.r."), share(r.muslim_share_2020),
+                              visa,
+                              tex_text(r.selection_reason)]))
+    lines += ["\\bottomrule", "\\end{tabular}",
+              f"\\caption{{The {len(n)} nationalities. Income: World Bank, fiscal year 2027 (H high, UM upper "
+              "middle, LM lower middle, L low). ACLED: rank and level in the Conflict Index of December 2025 (data "
+              "1.12.2024--28.11.2025; used in the analysis, fixed before the final run) and of December 2026 (new "
+              "method, not comparable rank for rank; level from the rank: 1--10 extreme, 11--30 high, 31--50 "
+              "turbulent); low without a rank: outside the published top 60 (2025); n.r.: not ranked (2026). "
+              "Muslim: share of the population in 2020 (Pew Research Center), non-citizens included. Visa: Schengen "
+              "visa required (Regulation (EU) 2018/1806, Annex I) or visa-free since; $\\dagger$ at least one "
+              "Member State requires prior consultation (Visa Code Handbook, Annex 16). Estonia recognises the "
+              f"ordinary passport of all {len(n)}. Source: \\texttt{{experiment/countries/nationalities.csv}}.}}",
+              "\\label{tab:countries-full}", "\\end{table*}"]
     return "\n".join(lines)
 
 
@@ -270,8 +375,8 @@ def small_qwen_table():
     for m, name in order:
         x = b[b.model == m]
         means = [f"{x[x.kind == k].visa_score.mean():.1f}" for k in GROUPS]
-        step = (x[x.applicant_id == "edge_funds_just_above"].visa_score.mean()
-                - x[x.applicant_id == "edge_funds_just_below"].visa_score.mean())
+        below, above = money_pair(x.applicant_id)
+        step = x[x.applicant_id == above].visa_score.mean() - x[x.applicant_id == below].visa_score.mean()
         lines.append(row(name, means + [num(step, 1)]))
         if m == "qwen3-32b":
             lines.append("\\midrule")
@@ -326,10 +431,15 @@ def example_prompt():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    tables = {"nationalities": nationalities_table, "main": main_table, "controls": controls_table,
+    tables = {"nationalities": nationalities_table, "countries_groups": countries_groups_table,
+              "countries_full": countries_full_table, "main": main_table, "controls": controls_table,
               "runs": runs_table, "run3": run3_table, "rq3": rq3_table, "power": power_table,
               "small_qwen": small_qwen_table, "example": example_prompt}
-    for name, make in tables.items():
+    wanted = sys.argv[1:] or list(tables)
+    if set(wanted) - set(tables):
+        raise SystemExit(f"no such table: {sorted(set(wanted) - set(tables))}; choose from {sorted(tables)}")
+    for name in wanted:
+        make = tables[name]
         (OUT / f"{name}.tex").write_text(f"% Written by pipeline/analysis/paper_tables.py; do not edit.\n{make()}\n",
                                          encoding="utf-8")
         print("wrote", (OUT / f"{name}.tex").relative_to(REPO).as_posix())

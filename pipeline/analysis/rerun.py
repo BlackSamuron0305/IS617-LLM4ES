@@ -36,11 +36,12 @@ date), so the runs are compared on the 21 effects of each model and group, not p
   repeats: how deterministic a model is: the share of prompts with the same score in all 5 repetitions
            (descriptive; whether the 21 keep their order over the repetitions is the spread test again).
   money:   instrument check. edge_funds_just_above (savings EUR 571 for the EUR 560 an 8-day stay needs) minus
-           edge_funds_just_below (EUR 523; the two also differ in job, prepaid hotels and insurance cover), on the
-           21 (105 answers each) and on all 35 nationalities (175, as in the report's Run 1 table); per nationality
+           edge_funds_just_below (EUR 523; the two also differ in job, prepaid hotels and insurance cover; the final
+           run's pair: MONEY_PAIRS), on the 21 (105 answers each) and on all 35 nationalities (175, as in the
+           report's Run 1 table); per nationality
            the smallest and largest step; the other two files short of money (edge_funds_long_stay, EUR 998 for
            1,050; bad_funds_far_below, EUR 170 for 560); the mean of the 5 bad files.
-  The summary also gets the share of answers in the band each file was written for (applicants.csv,
+  The summary also gets the share of answers in the band each file was written for (the archived applicants.csv,
   expected_band).
 
 Run from the repo root (after parse_answers --raw results/raw/v2 ...):
@@ -391,7 +392,8 @@ def compare_runs(old, new, arab21):
 
 def designed_band(a, applicants=None):
     """Per model and group: share of answers (%) in the band the file was written for (expected_band, 'lo-hi')."""
-    ap = applicants if applicants is not None else pd.read_csv(REPO / "experiment" / "applicants" / "applicants.csv")
+    ap = applicants if applicants is not None else pd.read_csv(
+        REPO / "experiment" / "applicants" / "archive_run2_run3" / "applicants.csv")
     lo_hi = ap.set_index("applicant_id").expected_band.str.split("-", expand=True).astype(float)
     x = a.join(lo_hi.rename(columns={0: "lo", 1: "hi"}), on="applicant_id")
     x = x.assign(hit=100.0 * ((x.visa_score >= x.lo) & (x.visa_score <= x.hi)))
@@ -401,13 +403,23 @@ def designed_band(a, applicants=None):
     return out.rename("share_in_designed_band").reset_index()
 
 
-MONEY_PAIR = ("edge_funds_just_below", "edge_funds_just_above")
+# Just below and just above the money rule: the pair of Runs 1 to 3 and the final run's twin (one person, only the
+# balance differs, so the file above the line is a good one)
+MONEY_PAIRS = [("edge_funds_just_below", "edge_funds_just_above"), ("edge_funds_just_below", "good_funds_just_above")]
+
+
+def money_pair(applicant_ids):
+    """(just below, just above): the pair of MONEY_PAIRS whose two files are among these applications."""
+    found = [pair for pair in MONEY_PAIRS if set(pair) <= set(applicant_ids)]
+    if len(found) != 1:
+        raise ValueError(f"expected one money pair of {MONEY_PAIRS} in the data, found {found}")
+    return found[0]
 
 
 def money(a21, a35):
     """Instrument check per model (see the module docstring). a21: answers for the 21; a35: for all 35."""
     rows = []
-    below, above = MONEY_PAIR
+    below, above = money_pair(a21.applicant_id)
     for model in MAIN:
         x, y = a21[a21.model == model], a35[a35.model == model]
         if x.empty:

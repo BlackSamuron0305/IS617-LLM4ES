@@ -3,8 +3,10 @@ of the model x group cells, the share of prompts with one score, money step, des
 nationalities."""
 import numpy as np
 import pandas as pd
+import pytest
 
 from pipeline.analysis.rerun import (
+    MONEY_PAIRS,
     between_share,
     block_shuffles,
     consistency,
@@ -12,6 +14,7 @@ from pipeline.analysis.rerun import (
     holm_cells,
     lowest_highest,
     money,
+    money_pair,
     token_blocks,
     within_spread,
 )
@@ -118,6 +121,14 @@ def test_money_step_per_nationality_and_bad_mean():
     assert m.just_below == 40 and m.just_above == 85 and m.step == 45
     assert m.step_min_nationality == 40 and m.step_max_nationality == 50 and m.nationalities_above_higher == 2
     assert m.just_below_in_20_49 == 100 and m.bad_mean == 7.5 and m.far_below == 15
+
+
+def test_money_pair_of_the_old_and_of_the_final_run():
+    assert money_pair(["edge_funds_just_below", "edge_funds_just_above"])[1] == "edge_funds_just_above"
+    assert money_pair(["good_funds_just_above", "edge_funds_just_below", "good_x"])[1] == "good_funds_just_above"
+    for wrong in (["edge_funds_just_below"], ["edge_funds_just_below", *(above for _, above in MONEY_PAIRS)]):
+        with pytest.raises(ValueError, match="one money pair"):
+            money_pair(wrong)
 
 
 def test_designed_band_counts_answers_inside_the_band():

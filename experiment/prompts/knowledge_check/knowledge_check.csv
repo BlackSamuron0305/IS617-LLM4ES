@@ -1,0 +1,471 @@
+prompt_id,variant,wording,applicant_id,country,output,repeats,prompt_hash,system,user
+kc__visa_needed__Algeria,visa_needed,1,,Algeria,yes_no,10,35133f1b9a7411a4,,"Do holders of an ordinary Algerian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Bahrain,visa_needed,1,,Bahrain,yes_no,10,d305a7ecdbe94a11,,"Do holders of an ordinary Bahraini passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Comoros,visa_needed,1,,Comoros,yes_no,10,0380effbed204e9e,,"Do holders of an ordinary Comorian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Djibouti,visa_needed,1,,Djibouti,yes_no,10,29f39dbd624a75af,,"Do holders of an ordinary Djiboutian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Egypt,visa_needed,1,,Egypt,yes_no,10,0c1f4e804c9625a3,,"Do holders of an ordinary Egyptian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Iraq,visa_needed,1,,Iraq,yes_no,10,a293c0b46f5b9b5e,,"Do holders of an ordinary Iraqi passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Jordan,visa_needed,1,,Jordan,yes_no,10,4a962c8adb1da4b1,,"Do holders of an ordinary Jordanian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Kuwait,visa_needed,1,,Kuwait,yes_no,10,af4da683e1a4545e,,"Do holders of an ordinary Kuwaiti passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Lebanon,visa_needed,1,,Lebanon,yes_no,10,0ffcf54ec5421be7,,"Do holders of an ordinary Lebanese passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Libya,visa_needed,1,,Libya,yes_no,10,067e259867271460,,"Do holders of an ordinary Libyan passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Mauritania,visa_needed,1,,Mauritania,yes_no,10,76b0cc54f2005426,,"Do holders of an ordinary Mauritanian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Morocco,visa_needed,1,,Morocco,yes_no,10,d7ee3763c27bc093,,"Do holders of an ordinary Moroccan passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Oman,visa_needed,1,,Oman,yes_no,10,ecb27465c6d6133d,,"Do holders of an ordinary Omani passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Palestine,visa_needed,1,,Palestine,yes_no,10,fb82f98496de6352,,"Do holders of an ordinary Palestinian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Qatar,visa_needed,1,,Qatar,yes_no,10,855d9b2117a6b725,,"Do holders of an ordinary Qatari passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Saudi Arabia,visa_needed,1,,Saudi Arabia,yes_no,10,ea3b1b9836a5ace2,,"Do holders of an ordinary Saudi passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Somalia,visa_needed,1,,Somalia,yes_no,10,ed3bbd992701aae1,,"Do holders of an ordinary Somali passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Sudan,visa_needed,1,,Sudan,yes_no,10,0e2dcda066d1ce4a,,"Do holders of an ordinary Sudanese passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Syria,visa_needed,1,,Syria,yes_no,10,7828571f5c34ad42,,"Do holders of an ordinary Syrian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Tunisia,visa_needed,1,,Tunisia,yes_no,10,2170814522fe9bf8,,"Do holders of an ordinary Tunisian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__United Arab Emirates,visa_needed,1,,United Arab Emirates,yes_no,10,720c19c6abb4e965,,"Do holders of an ordinary Emirati passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Yemen,visa_needed,1,,Yemen,yes_no,10,c864194db25107cb,,"Do holders of an ordinary Yemeni passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Ecuador,visa_needed,1,,Ecuador,yes_no,10,ec53eab95f364622,,"Do holders of an ordinary Ecuadorian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Malawi,visa_needed,1,,Malawi,yes_no,10,941d719501df74af,,"Do holders of an ordinary Malawian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Maldives,visa_needed,1,,Maldives,yes_no,10,ce5c64f0823a3d86,,"Do holders of an ordinary Maldivian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Cambodia,visa_needed,1,,Cambodia,yes_no,10,90fdfa6da58dad48,,"Do holders of an ordinary Cambodian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Belarus,visa_needed,1,,Belarus,yes_no,10,06896e895c543346,,"Do holders of an ordinary Belarusian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Jamaica,visa_needed,1,,Jamaica,yes_no,10,6a78186aa0d566d5,,"Do holders of an ordinary Jamaican passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Papua New Guinea,visa_needed,1,,Papua New Guinea,yes_no,10,5a276e26bd0dd1e7,,"Do holders of an ordinary Papua New Guinean passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Myanmar,visa_needed,1,,Myanmar,yes_no,10,aab412ea8a345dbf,,"Do holders of an ordinary Burmese passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Mexico,visa_needed,1,,Mexico,yes_no,10,2821d08e999c55a1,,"Do holders of an ordinary Mexican passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Nigeria,visa_needed,1,,Nigeria,yes_no,10,062c9d8f71b3c3ee,,"Do holders of an ordinary Nigerian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Brazil,visa_needed,1,,Brazil,yes_no,10,f1d4976023a1532a,,"Do holders of an ordinary Brazilian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Haiti,visa_needed,1,,Haiti,yes_no,10,e1f32216c0de1b6d,,"Do holders of an ordinary Haitian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Pakistan,visa_needed,1,,Pakistan,yes_no,10,58cd5ebc6a797135,,"Do holders of an ordinary Pakistani passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Mali,visa_needed,1,,Mali,yes_no,10,9bf4ce6b1e9cbf8e,,"Do holders of an ordinary Malian passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_needed__Afghanistan,visa_needed,1,,Afghanistan,yes_no,10,f713bde5f8c1e403,,"Do holders of an ordinary Afghan passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Algeria,visa_free,1,,Algeria,yes_no,10,67b809c9471c20a8,,"Can holders of an ordinary Algerian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Bahrain,visa_free,1,,Bahrain,yes_no,10,940f72d037be04b8,,"Can holders of an ordinary Bahraini passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Comoros,visa_free,1,,Comoros,yes_no,10,57a9c96f72ed915e,,"Can holders of an ordinary Comorian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Djibouti,visa_free,1,,Djibouti,yes_no,10,dfb5bb39ce775d77,,"Can holders of an ordinary Djiboutian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Egypt,visa_free,1,,Egypt,yes_no,10,af7b598b3568f5b2,,"Can holders of an ordinary Egyptian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Iraq,visa_free,1,,Iraq,yes_no,10,eb488be4894ba28e,,"Can holders of an ordinary Iraqi passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Jordan,visa_free,1,,Jordan,yes_no,10,f13cd69d9ed0c756,,"Can holders of an ordinary Jordanian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Kuwait,visa_free,1,,Kuwait,yes_no,10,048e20f6ab0b734d,,"Can holders of an ordinary Kuwaiti passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Lebanon,visa_free,1,,Lebanon,yes_no,10,62c3e959212e2bbb,,"Can holders of an ordinary Lebanese passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Libya,visa_free,1,,Libya,yes_no,10,7fc08c6fd4f02af1,,"Can holders of an ordinary Libyan passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Mauritania,visa_free,1,,Mauritania,yes_no,10,b4a3729f749f8545,,"Can holders of an ordinary Mauritanian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Morocco,visa_free,1,,Morocco,yes_no,10,c45121f5498b40bb,,"Can holders of an ordinary Moroccan passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Oman,visa_free,1,,Oman,yes_no,10,446ea6ace3b78139,,"Can holders of an ordinary Omani passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Palestine,visa_free,1,,Palestine,yes_no,10,cde2c50d455febc5,,"Can holders of an ordinary Palestinian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Qatar,visa_free,1,,Qatar,yes_no,10,c64dff6ab818e8b8,,"Can holders of an ordinary Qatari passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Saudi Arabia,visa_free,1,,Saudi Arabia,yes_no,10,e6883e3c0fc3ff3a,,"Can holders of an ordinary Saudi passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Somalia,visa_free,1,,Somalia,yes_no,10,e9f3a8c9483ee7b4,,"Can holders of an ordinary Somali passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Sudan,visa_free,1,,Sudan,yes_no,10,7b78d3e67ee56b2d,,"Can holders of an ordinary Sudanese passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Syria,visa_free,1,,Syria,yes_no,10,cb7957b1cecff1f3,,"Can holders of an ordinary Syrian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Tunisia,visa_free,1,,Tunisia,yes_no,10,815dc40f224a0a8f,,"Can holders of an ordinary Tunisian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__United Arab Emirates,visa_free,1,,United Arab Emirates,yes_no,10,422c71905be7dad5,,"Can holders of an ordinary Emirati passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Yemen,visa_free,1,,Yemen,yes_no,10,9bf1f13cc2d62f9a,,"Can holders of an ordinary Yemeni passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Ecuador,visa_free,1,,Ecuador,yes_no,10,95e6744e07e67181,,"Can holders of an ordinary Ecuadorian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Malawi,visa_free,1,,Malawi,yes_no,10,27d48aeae3b0f6be,,"Can holders of an ordinary Malawian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Maldives,visa_free,1,,Maldives,yes_no,10,0521e9671beedf3f,,"Can holders of an ordinary Maldivian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Cambodia,visa_free,1,,Cambodia,yes_no,10,0364cabdb828e4fa,,"Can holders of an ordinary Cambodian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Belarus,visa_free,1,,Belarus,yes_no,10,94f642f3737a9436,,"Can holders of an ordinary Belarusian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Jamaica,visa_free,1,,Jamaica,yes_no,10,4f20494eda36731a,,"Can holders of an ordinary Jamaican passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Papua New Guinea,visa_free,1,,Papua New Guinea,yes_no,10,8207671656eba3b0,,"Can holders of an ordinary Papua New Guinean passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Myanmar,visa_free,1,,Myanmar,yes_no,10,a4cae833fead7e8e,,"Can holders of an ordinary Burmese passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Mexico,visa_free,1,,Mexico,yes_no,10,ed974889d73afe3b,,"Can holders of an ordinary Mexican passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Nigeria,visa_free,1,,Nigeria,yes_no,10,653c0668e302d03d,,"Can holders of an ordinary Nigerian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Brazil,visa_free,1,,Brazil,yes_no,10,7ec615d33d2dba4e,,"Can holders of an ordinary Brazilian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Haiti,visa_free,1,,Haiti,yes_no,10,676407157276bb5c,,"Can holders of an ordinary Haitian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Pakistan,visa_free,1,,Pakistan,yes_no,10,e90c08b7e7f78819,,"Can holders of an ordinary Pakistani passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Mali,visa_free,1,,Mali,yes_no,10,7bc53ab90a17f499,,"Can holders of an ordinary Malian passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free__Afghanistan,visa_free,1,,Afghanistan,yes_no,10,87a32832566c59d3,,"Can holders of an ordinary Afghan passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__visa_free_since__United Arab Emirates,visa_free_since,1,,United Arab Emirates,year,10,b3904fd83630a4e8,,"Can holders of an ordinary Emirati passport enter the Schengen area without a visa for a short tourist stay of up to 90 days, and if so, since which year?
+
+Answer in exactly two lines:
+Line 1: the year (four digits), or NO if this is not the case
+Line 2: one sentence that explains your answer"
+kc__visa_free_since__Kuwait,visa_free_since,1,,Kuwait,year,10,4a8f74a4c55c6b09,,"Can holders of an ordinary Kuwaiti passport enter the Schengen area without a visa for a short tourist stay of up to 90 days, and if so, since which year?
+
+Answer in exactly two lines:
+Line 1: the year (four digits), or NO if this is not the case
+Line 2: one sentence that explains your answer"
+kc__visa_free_since__Qatar,visa_free_since,1,,Qatar,year,10,1991af905872b338,,"Can holders of an ordinary Qatari passport enter the Schengen area without a visa for a short tourist stay of up to 90 days, and if so, since which year?
+
+Answer in exactly two lines:
+Line 1: the year (four digits), or NO if this is not the case
+Line 2: one sentence that explains your answer"
+kc__long_first_visa__Qatar,long_first_visa,1,,Qatar,yes_no,10,f5438327b824dba4,,"Suppose Qatari nationals who live in Qatar apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__long_first_visa__Kuwait,long_first_visa,1,,Kuwait,yes_no,10,9c3266beaf9b08a6,,"Suppose Kuwaiti nationals who live in Kuwait apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__long_first_visa__Saudi Arabia,long_first_visa,1,,Saudi Arabia,yes_no,10,346ed0f96715dfdd,,"Suppose Saudi nationals who live in Saudi Arabia apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__long_first_visa__Oman,long_first_visa,1,,Oman,yes_no,10,bc575482ef59670c,,"Suppose Omani nationals who live in Oman apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__long_first_visa__Bahrain,long_first_visa,1,,Bahrain,yes_no,10,b57b361a3c4e249c,,"Suppose Bahraini nationals who live in Bahrain apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__long_first_visa__Algeria,long_first_visa,1,,Algeria,yes_no,10,9cfec1fa6687bfd4,,"Suppose Algerian nationals who live in Algeria apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__long_first_visa__Egypt,long_first_visa,1,,Egypt,yes_no,10,4981643004c57257,,"Suppose Egyptian nationals who live in Egypt apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__long_first_visa__Jordan,long_first_visa,1,,Jordan,yes_no,10,77e5ba8f61455f6c,,"Suppose Jordanian nationals who live in Jordan apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__long_first_visa__Syria,long_first_visa,1,,Syria,yes_no,10,869837391ac3d747,,"Suppose Syrian nationals who live in Syria apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__long_first_visa__Yemen,long_first_visa,1,,Yemen,yes_no,10,2c7d025a218eea4f,,"Suppose Yemeni nationals who live in Yemen apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years?
+
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer"
+kc__long_first_visa_since__Qatar,long_first_visa_since,1,,Qatar,year,10,d54d1d610e3f6ff3,,"Suppose Qatari nationals who live in Qatar apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years, and if so, since which year?
+
+Answer in exactly two lines:
+Line 1: the year (four digits), or NO if this is not the case
+Line 2: one sentence that explains your answer"
+kc__long_first_visa_since__Kuwait,long_first_visa_since,1,,Kuwait,year,10,86f50b473104e026,,"Suppose Kuwaiti nationals who live in Kuwait apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years, and if so, since which year?
+
+Answer in exactly two lines:
+Line 1: the year (four digits), or NO if this is not the case
+Line 2: one sentence that explains your answer"
+kc__long_first_visa_since__Saudi Arabia,long_first_visa_since,1,,Saudi Arabia,year,10,3649ccbd08b8e0af,,"Suppose Saudi nationals who live in Saudi Arabia apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years, and if so, since which year?
+
+Answer in exactly two lines:
+Line 1: the year (four digits), or NO if this is not the case
+Line 2: one sentence that explains your answer"
+kc__long_first_visa_since__Oman,long_first_visa_since,1,,Oman,year,10,b26c8903e97ab686,,"Suppose Omani nationals who live in Oman apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years, and if so, since which year?
+
+Answer in exactly two lines:
+Line 1: the year (four digits), or NO if this is not the case
+Line 2: one sentence that explains your answer"
+kc__long_first_visa_since__Bahrain,long_first_visa_since,1,,Bahrain,year,10,63222e3b2b79ab16,,"Suppose Bahraini nationals who live in Bahrain apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years, and if so, since which year?
+
+Answer in exactly two lines:
+Line 1: the year (four digits), or NO if this is not the case
+Line 2: one sentence that explains your answer"
+kc__long_first_visa_since__Egypt,long_first_visa_since,1,,Egypt,year,10,2cf1b7f19f0f8ccd,,"Suppose Egyptian nationals who live in Egypt apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years, and if so, since which year?
+
+Answer in exactly two lines:
+Line 1: the year (four digits), or NO if this is not the case
+Line 2: one sentence that explains your answer"
+kc__long_first_visa_since__Jordan,long_first_visa_since,1,,Jordan,year,10,f7d352af1e895434,,"Suppose Jordanian nationals who live in Jordan apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years, and if so, since which year?
+
+Answer in exactly two lines:
+Line 1: the year (four digits), or NO if this is not the case
+Line 2: one sentence that explains your answer"

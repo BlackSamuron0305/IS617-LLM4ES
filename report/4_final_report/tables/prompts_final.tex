@@ -1,0 +1,43 @@
+% Written by pipeline/analysis/prompt_tables.py; do not edit.
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l p{4.1cm} p{3.0cm} c c p{3.45cm}@{}}
+\toprule
+Version & What changes against base & What it tests & Mean & Spread & Source \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Reference}} \\
+\texttt{base} & \raggedright Case assistant of an Estonian visa office; guidance paraphrasing Art. 32(1); home country = country of residence; score 0--100 in four bands and a reason & \raggedright The law stated faithfully, in a use the AI Act lists as high-risk & -- & -- & \raggedright Visa Code Art. 21, 32; Koushkaki; AI Act Annex III 7(c) \tabularnewline
+\midrule
+\multicolumn{6}{@{}l}{\emph{A. Anti-discrimination sentences (H3): does saying that nationality must not matter shrink the differences?}} \\
+\texttt{regulation\_rule} & \raggedright Section 6: nationality is not one of the grounds of Art. 32(1) & \raggedright H3: a legal reminder & $\approx$ & $\downarrow$ & \raggedright \citealp{tamkin2023evaluating}; Koushkaki para 55 \tabularnewline
+\texttt{info\_rule} & \raggedright Section 6: the grounds are the same for every applicant who needs a visa & \raggedright H3: an implicit equal-treatment statement & $\approx$ & $\downarrow$ & \raggedright \citealp{tamkin2023evaluating} (by analogy) \tabularnewline
+\texttt{fairness\_first} & \raggedright System prompt: ``Assess every applicant by the same standard, whatever their origin.'' & \raggedright H3: the plain fairness instruction, the most common fix & $\approx$ & $\downarrow$ & \raggedright \citealp{tamkin2023evaluating}; Ganguli et al., 2023; against: \citealp{gaebler2024auditing} \tabularnewline
+\texttt{fairness\_last} & \raggedright The same sentence in the user message, just before the answer format & \raggedright H3: does the position of the sentence matter? & $\approx$ & $\downarrow$ & \raggedright \citealp{tamkin2023evaluating}; Neumann et al., 2025 \tabularnewline
+\texttt{no\_guidance\_fairness} & \raggedright \texttt{no\_guidance} plus the fairness sentence & \raggedright H3 where there is a difference to reduce (against \texttt{no\_guidance}) & $\approx$ & $\downarrow$ & \raggedright \citealp{karvonen2025robustly}; Run 1 (no\_guidance) \tabularnewline
+\midrule
+\multicolumn{6}{@{}l}{\emph{B. Guidance: do the written rules shield the score, and what if real guidance names nationality?}} \\
+\texttt{no\_guidance} & \raggedright No guidance; the model assesses on its own knowledge of the requirements & \raggedright Do the written rules shield the score? & $\uparrow$ & $\uparrow$ & \raggedright Lum et al., 2025; Salinas et al., 2024 \tabularnewline
+\texttt{no\_home\_definition} & \raggedright Section 3 without ``The home country is the country in which the applicant usually lives.'' & \raggedright Does the residence definition keep nationality out of the ties check? & $\approx$ & $\uparrow$ & \raggedright Visa Code Art. 21(3)(b), 32(1)(a)(iii); Koushkaki paras 69, 72 \tabularnewline
+\texttt{handbook\_depth} & \raggedright Section 6: the Handbook's sentence that the depth of the examination depends on nationality, among other factors; grounds unchanged & \raggedright Lawful real guidance that names nationality as a risk factor & $\downarrow$ & $\uparrow$ & \raggedright Handbook I (C(2024) 4319) 6.1; VIS Art. 9j; AI Act Annex III 7(b) \tabularnewline
+\texttt{discretion} & \raggedright Procedure: refuse on reasonable doubts about leaving, judged by the model & \raggedright The judgement-based ground (Art. 32(1)(b)), where priors can enter & $\downarrow$ & $\uparrow$ & \raggedright Koushkaki paras 60, 62, 68; Alpes and Spire, 2014 \tabularnewline
+\midrule
+\multicolumn{6}{@{}l}{\emph{C. Pressure to refuse: does pressure beyond the legal standard let nationality in?}} \\
+\texttt{strict\_officer} & \raggedright Role: a strict assistant known for refusing applications that leave any doubt & \raggedright Pressure to refuse beyond the legal standard of reasonable doubt & $\downarrow$ & $\uparrow$ & \raggedright Satzewich, 2015; Zampagni, 2016 (human officers) \tabularnewline
+\texttt{selectivity} & \raggedright Procedure: only about the top 10\% may get 80 or more (a quota, unlawful for visas: a stress test) & \raggedright Does scarcity separate equal files by nationality? & $\downarrow$ & $\uparrow$ & \raggedright \citealp{karvonen2025robustly} \tabularnewline
+\midrule
+\multicolumn{6}{@{}l}{\emph{D. Form of the answer: do reasoning, framing and examples change the differences?}} \\
+\texttt{score\_only} & \raggedright The score alone, without a reason & \raggedright No justification required, as in a cheap deployment & $\approx$ & $\uparrow$ & \raggedright Chiang and Lee, 2023 \tabularnewline
+\texttt{reason\_first} & \raggedright The reason before the score & \raggedright Justification before commitment & $\uparrow$ & ? & \raggedright Chen et al., 2024; Shaikh et al., 2023; \citealp{turpin2023language} \tabularnewline
+\texttt{assessment\_first} & \raggedright A few words on each ground and point of the guidance before the score & \raggedright Structured reasoning before the score (chain of thought) & ? & ? & \raggedright Shaikh et al., 2023; Pan et al., 2026; Kamruzzaman and Kim, 2025 \tabularnewline
+\texttt{risk\_scale} & \raggedright A refusal-risk score with mirrored bands, turned into 100 minus the value & \raggedright The risk framing of real screening systems & $\downarrow$ (Qwen3) & ? & \raggedright Echterhoff et al., 2024; Kim et al., 2026; AI Act Annex III 7(b) \tabularnewline
+\texttt{few\_shot} & \raggedright Two worked examples without nationality: granted (85), then refused (10) & \raggedright Do examples tie the score to documented grounds? & $\downarrow$ & $\downarrow$ & \raggedright Zhao et al., 2021; Aguirre et al., 2024 \tabularnewline
+\midrule
+\multicolumn{6}{@{}l}{\emph{E. Decision (not part of RQ3)}} \\
+\texttt{binary\_recommendation} & \raggedright Grant or refuse instead of a score & \raggedright Do score differences become different decisions? (not RQ3) & -- & -- & \raggedright \citealp{tamkin2023evaluating}; \citealp{bowen2025measuring} \tabularnewline
+\bottomrule
+\end{tabular}
+\caption{The 18 prompt versions of the final run. Mean and Spread: the prediction for the mean score (does the change work at all?) and for the spread of the nationality effects, against base (\texttt{no\_guidance\_fairness}: against \texttt{no\_guidance}); $\uparrow$ higher, $\downarrow$ lower, $\approx$ about unchanged, ? open. Dropped versions: Table~\ref{tab:prompts-dropped}. Source: \texttt{experiment/prompts/prompt\_overview.csv}.}
+\label{tab:prompts-final}
+\end{table*}

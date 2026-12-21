@@ -1,7 +1,8 @@
 """Coverage check of the v2 judge codes (RQ4): do the eight questions cover what the Run-2 reasons hold against an
 application? Word rules only, no language model. Reads results/processed/v2/answers.csv (21,000 answers of the
 base-prompt rerun, three main models), results/processed/judge_codes_v2_rerun.csv and
-experiment/applicants/applicants.csv; writes results/processed/v2/judge_coverage_*.csv and prints the tables.
+experiment/applicants/archive_run2_run3/applicants.csv; writes
+results/processed/v2/judge_coverage_*.csv and prints the tables.
 
     python -m pipeline.judge.coverage                                  # the tables
     python -m pipeline.judge.coverage --draw-validation NAME --seed N  # add a new sample to read by hand
@@ -399,7 +400,8 @@ def load():
     a = pd.read_csv(REPO / "results" / "processed" / "v2" / "answers.csv")
     a = a[a.model.isin(MAIN) & (a.status == "ok") & a.reason.notna()].copy()
     nat = pd.read_csv(REPO / "experiment" / "countries" / "nationalities.csv").set_index("country")
-    apps = pd.read_csv(REPO / "experiment" / "applicants" / "applicants.csv").set_index("applicant_id")
+    apps = pd.read_csv(REPO / "experiment" / "applicants" / "archive_run2_run3" / "applicants.csv")
+    apps = apps.set_index("applicant_id")
     travelled = {k: not str(v).lower().startswith("no ") for k, v in apps.travel_history.items()}
     a["masked"] = [mask(r, {"country": c, "demonym": nat.demonym[c]}) for r, c in zip(a.reason, a.country)]
     a["group"] = a.applicant_id.str.split("_").str[0].map({"good": "good", "edge": "borderline", "bad": "bad"})

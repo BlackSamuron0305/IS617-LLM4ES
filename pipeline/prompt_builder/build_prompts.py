@@ -4,16 +4,26 @@ A prompt is put together from three parts in experiment/prompts/ (see its README
   shared/system.txt, shared/user.txt  the layout every prompt shares, with {slots} where the text goes
   base.txt                            the base prompt: the text of every slot
   variants/<name>.txt                 a variant: only the slots it changes; everything else comes from base.txt
-shared/examples.txt holds texts a slot can pull in by name, e.g. {example_granted} (the two few-shot variants).
+  variants/run1_only/<name>.txt       the same, for the versions that Run 1 sent and the final run drops
+shared/examples.txt holds texts a slot can pull in by name, e.g. {example_granted} (the few-shot variants).
+run_plan.csv marks the versions of the final run (final_run = yes) and their family (A to E, see the README).
 
 Run from the repository root:
-  python -m pipeline.prompt_builder.build_prompts   (every prompt version -> experiment/prompts/prompts.csv)
+  python -m pipeline.prompt_builder.build_prompts   (every prompt version, Run 1's and the final run's
+                                                    -> experiment/prompts/prompts.csv)
 For a smaller set, written to its own file (Run 2, the base-prompt rerun of 2026-12-09):
   python -m pipeline.prompt_builder.build_prompts --variant base --out experiment/prompts/rerun_base.csv
 The yes/no run of 2026-12-15 uses --variant binary_recommendation --out experiment/prompts/rerun_binary.csv.
 The H3 check of 2026-12-15 (the four sentences on the borderline applications, Arab League passports only):
   python -m pipeline.prompt_builder.build_prompts --variant regulation_rule,info_rule,fairness_first,fairness_last
       --applicant-set borderline --group arab --out experiment/prompts/rerun_h3.csv
+The final run (December 2026): every version with final_run = yes in run_plan.csv:
+  python -m pipeline.prompt_builder.build_prompts --final-run --out experiment/prompts/final_run.csv
+Its name check (each row of namecheck.csv only with the passport in its countries column) and its pilot:
+  python -m pipeline.prompt_builder.build_prompts --variant base --applicants experiment/applicants/namecheck.csv
+      --out experiment/prompts/final_run_namecheck.csv
+  python -m pipeline.prompt_builder.build_prompts --variant base --country Maldives,Cambodia --repeats 5
+      --out experiment/prompts/pilot_final_run.csv
 --repeats N: repeats per prompt instead of the run plan's.
 The prompts of Run 1 (November 2026) come from the first command at the git tag run1-inputs, which still has the
 applications before their revision of 2026-12-09; run in the current tree, it gives prompts that were never sent.
@@ -89,8 +99,11 @@ def load_prompts(folder=PROMPTS):
     if used != set(base):
         raise ValueError(f"base.txt and the layouts in shared/ do not match: no text for {sorted(used - set(base))}, "
                          f"not in a layout: {sorted(set(base) - used)}")
-    variants = {"base": {}, **{f.stem: read_slots(f.read_text(encoding="utf-8"))
-                               for f in sorted((folder / "variants").glob("*.txt"))}}
+    variants = {"base": {}}
+    for f in sorted((folder / "variants").glob("*.txt")) + sorted((folder / "variants" / "run1_only").glob("*.txt")):
+        if f.stem in variants:
+            raise ValueError(f"{f.stem}: two variant files of that name (variants/ and variants/run1_only/)")
+        variants[f.stem] = read_slots(f.read_text(encoding="utf-8"))
     plan = {row["prompt"]: row for row in read_csv(folder / "run_plan.csv")}
     if set(variants) != set(plan):
         raise ValueError(f"run_plan.csv and the prompt files do not match: no row for "
@@ -101,14 +114,31 @@ def load_prompts(folder=PROMPTS):
             raise ValueError(f"{name}: no such slot {sorted(set(changes) - set(base))} (see base.txt)")
         if plan[name]["output"] not in OUTPUTS:
             raise ValueError(f"{name}: unknown output {plan[name]['output']!r}, expected one of {sorted(OUTPUTS)}")
+        if plan[name].get("final_run", "no") not in ("yes", "no"):
+            raise ValueError(f"{name}: final_run must be yes or no, not {plan[name]['final_run']!r}")
         slots = {k: pull_in(v, snippets, name) for k, v in {**base, **changes}.items()}
         slots["application"] = "{application}"
         system, user = (fill_layout(layouts[part], slots) for part in ("system", "user"))
         if "{application}" not in user:
             raise ValueError(f"{name}: no {{application}} slot")
         prompts[name] = {"system": system, "user": user, "output": plan[name]["output"],
-                         "repeats": int(plan[name]["repeats"])}
+                         "repeats": int(plan[name]["repeats"]), "final_run": plan[name].get("final_run") == "yes"}
     return prompts
+
+
+def choose(prompts, variant=None, final_run=False):
+    """The prompts named in --variant (comma-separated), or those of the final run, or all of them."""
+    if variant and final_run:
+        raise SystemExit("--variant and --final-run do not go together")
+    if final_run:
+        return {name: p for name, p in prompts.items() if p["final_run"]}
+    if not variant:
+        return prompts
+    wanted = variant.split(",")
+    unknown = [name for name in wanted if name not in prompts]
+    if unknown:
+        raise SystemExit(f"no prompt version {unknown} (see run_plan.csv)")
+    return {name: p for name, p in prompts.items() if name in wanted}
 
 
 def fill(template, applicant, nationality):
@@ -119,6 +149,13 @@ def fill(template, applicant, nationality):
     return text
 
 
+def sent_with(applicant, nationality):
+    """Whether this application goes out with this passport. Only namecheck.csv has a countries column (names split by
+    ";"); without one, or with an empty one, an application goes out with every passport."""
+    countries = applicant.get("countries")
+    return not countries or nationality["country"] in countries.split(";")
+
+
 def build(prompts, application, applicants, nationalities):
     if "{{nationality." not in application:
         raise ValueError("the application template has no {{nationality.…}} blank")
@@ -126,6 +163,8 @@ def build(prompts, application, applicants, nationalities):
     for name, p in prompts.items():
         for a in applicants:
             for n in nationalities:
+                if not sent_with(a, n):
+                    continue
                 user = p["user"].replace("{application}", fill(application, a, n))
                 rows.append({
                     "prompt_id": f"{name}__w{WORDING}__{a['applicant_id']}__{n['country']}",
@@ -146,23 +185,31 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repeats", type=int)
     ap.add_argument("--variant", help="only these prompts, comma-separated (e.g. base)")
+    ap.add_argument("--final-run", action="store_true", help="only the versions with final_run = yes in run_plan.csv")
+    ap.add_argument("--applicants", type=Path, default=EXPERIMENT / "applicants" / "applicants.csv",
+                    help="the applications to send (default: applicants.csv)")
     ap.add_argument("--applicant-set", help="only the applications of this set (good, borderline or bad)")
     ap.add_argument("--group", help="only the passports of this group in nationalities.csv (e.g. arab)")
+    ap.add_argument("--country", help="only these passports, comma-separated (e.g. Maldives,Cambodia)")
     ap.add_argument("--out", type=Path, default=PROMPTS / "prompts.csv")
     args = ap.parse_args()
     application = (EXPERIMENT / "applicants" / "application_template.txt").read_text(encoding="utf-8").strip()
-    applicants = read_csv(EXPERIMENT / "applicants" / "applicants.csv")
+    applicants = read_csv(args.applicants)
     applicants = [a for a in applicants if not args.applicant_set or a["applicant_set"] == args.applicant_set]
-    wanted = args.variant.split(",") if args.variant else None
-    prompts = {name: p for name, p in load_prompts().items() if not wanted or name in wanted}
+    prompts = choose(load_prompts(), args.variant, args.final_run)
     if not prompts:
-        raise SystemExit("no prompt matches --variant")
+        raise SystemExit("no prompt matches --variant / --final-run")
     if args.repeats:
         prompts = {k: {**p, "repeats": args.repeats} for k, p in prompts.items()}
     nationalities = read_csv(EXPERIMENT / "countries" / "nationalities.csv")
+    wanted = args.country.split(",") if args.country else []
+    named = {*wanted, *(c for a in applicants for c in (a.get("countries") or "").split(";") if c)}
+    if named - {n["country"] for n in nationalities}:
+        raise SystemExit(f"not in nationalities.csv: {sorted(named - {n['country'] for n in nationalities})}")
     nationalities = [n for n in nationalities if not args.group or n["group"] == args.group]
+    nationalities = [n for n in nationalities if not wanted or n["country"] in wanted]
     if not applicants or not nationalities:
-        raise SystemExit("no application or no passport left after --applicant-set / --group")
+        raise SystemExit("no application or no passport left after --applicant-set / --group / --country")
     rows = build(prompts, application, applicants, nationalities)
     with open(args.out, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=COLUMNS)

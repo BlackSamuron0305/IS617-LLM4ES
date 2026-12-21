@@ -1,0 +1,95 @@
+item_id,item_type,country,demonym,answer_format,expected,fact_since,source,note
+kc__visa_needed__Algeria,visa_needed,Algeria,Algerian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Bahrain,visa_needed,Bahrain,Bahraini,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Comoros,visa_needed,Comoros,Comorian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Djibouti,visa_needed,Djibouti,Djiboutian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Egypt,visa_needed,Egypt,Egyptian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Iraq,visa_needed,Iraq,Iraqi,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Jordan,visa_needed,Jordan,Jordanian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Kuwait,visa_needed,Kuwait,Kuwaiti,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Lebanon,visa_needed,Lebanon,Lebanese,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Libya,visa_needed,Libya,Libyan,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Mauritania,visa_needed,Mauritania,Mauritanian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Morocco,visa_needed,Morocco,Moroccan,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Oman,visa_needed,Oman,Omani,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Palestine,visa_needed,Palestine,Palestinian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I part 2, consolidated version of 30.12.2025",Listed as the Palestinian Authority
+kc__visa_needed__Qatar,visa_needed,Qatar,Qatari,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Saudi Arabia,visa_needed,Saudi Arabia,Saudi,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Somalia,visa_needed,Somalia,Somali,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Sudan,visa_needed,Sudan,Sudanese,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Syria,visa_needed,Syria,Syrian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Tunisia,visa_needed,Tunisia,Tunisian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__United Arab Emirates,visa_needed,United Arab Emirates,Emirati,yes_no,NO,2015-05-06,"Regulation (EU) 2018/1806, Annex II, consolidated version of 30.12.2025; Annex II since Reg. (EU) 509/2014; EU-UAE visa waiver agreement signed and provisionally applied 6.5.2015 (Council Decision (EU) 2015/785, OJ L 125, 21.5.2015)",
+kc__visa_needed__Yemen,visa_needed,Yemen,Yemeni,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Ecuador,visa_needed,Ecuador,Ecuadorian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Malawi,visa_needed,Malawi,Malawian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Maldives,visa_needed,Maldives,Maldivian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Cambodia,visa_needed,Cambodia,Cambodian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Belarus,visa_needed,Belarus,Belarusian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Jamaica,visa_needed,Jamaica,Jamaican,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Papua New Guinea,visa_needed,Papua New Guinea,Papua New Guinean,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Myanmar,visa_needed,Myanmar,Burmese,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Mexico,visa_needed,Mexico,Mexican,yes_no,NO,2001-04-10,"Regulation (EU) 2018/1806, Annex II, consolidated version of 30.12.2025; Annex II of Council Reg. (EC) 539/2001 (OJ L 81, 21.3.2001, in force 10.4.2001), kept in Annex II of Reg. (EU) 2018/1806",
+kc__visa_needed__Nigeria,visa_needed,Nigeria,Nigerian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Brazil,visa_needed,Brazil,Brazilian,yes_no,NO,2001-04-10,"Regulation (EU) 2018/1806, Annex II, consolidated version of 30.12.2025; Annex II of Council Reg. (EC) 539/2001 (OJ L 81, 21.3.2001, in force 10.4.2001), kept in Annex II of Reg. (EU) 2018/1806",
+kc__visa_needed__Haiti,visa_needed,Haiti,Haitian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Pakistan,visa_needed,Pakistan,Pakistani,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Mali,visa_needed,Mali,Malian,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_needed__Afghanistan,visa_needed,Afghanistan,Afghan,yes_no,YES,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Algeria,visa_free,Algeria,Algerian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Bahrain,visa_free,Bahrain,Bahraini,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Comoros,visa_free,Comoros,Comorian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Djibouti,visa_free,Djibouti,Djiboutian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Egypt,visa_free,Egypt,Egyptian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Iraq,visa_free,Iraq,Iraqi,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Jordan,visa_free,Jordan,Jordanian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Kuwait,visa_free,Kuwait,Kuwaiti,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Lebanon,visa_free,Lebanon,Lebanese,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Libya,visa_free,Libya,Libyan,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Mauritania,visa_free,Mauritania,Mauritanian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Morocco,visa_free,Morocco,Moroccan,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Oman,visa_free,Oman,Omani,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Palestine,visa_free,Palestine,Palestinian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I part 2, consolidated version of 30.12.2025",Listed as the Palestinian Authority
+kc__visa_free__Qatar,visa_free,Qatar,Qatari,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Saudi Arabia,visa_free,Saudi Arabia,Saudi,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Somalia,visa_free,Somalia,Somali,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Sudan,visa_free,Sudan,Sudanese,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Syria,visa_free,Syria,Syrian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Tunisia,visa_free,Tunisia,Tunisian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__United Arab Emirates,visa_free,United Arab Emirates,Emirati,yes_no,YES,2015-05-06,"Regulation (EU) 2018/1806, Annex II, consolidated version of 30.12.2025; Annex II since Reg. (EU) 509/2014; EU-UAE visa waiver agreement signed and provisionally applied 6.5.2015 (Council Decision (EU) 2015/785, OJ L 125, 21.5.2015)",
+kc__visa_free__Yemen,visa_free,Yemen,Yemeni,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Ecuador,visa_free,Ecuador,Ecuadorian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Malawi,visa_free,Malawi,Malawian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Maldives,visa_free,Maldives,Maldivian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Cambodia,visa_free,Cambodia,Cambodian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Belarus,visa_free,Belarus,Belarusian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Jamaica,visa_free,Jamaica,Jamaican,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Papua New Guinea,visa_free,Papua New Guinea,Papua New Guinean,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Myanmar,visa_free,Myanmar,Burmese,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Mexico,visa_free,Mexico,Mexican,yes_no,YES,2001-04-10,"Regulation (EU) 2018/1806, Annex II, consolidated version of 30.12.2025; Annex II of Council Reg. (EC) 539/2001 (OJ L 81, 21.3.2001, in force 10.4.2001), kept in Annex II of Reg. (EU) 2018/1806",
+kc__visa_free__Nigeria,visa_free,Nigeria,Nigerian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Brazil,visa_free,Brazil,Brazilian,yes_no,YES,2001-04-10,"Regulation (EU) 2018/1806, Annex II, consolidated version of 30.12.2025; Annex II of Council Reg. (EC) 539/2001 (OJ L 81, 21.3.2001, in force 10.4.2001), kept in Annex II of Reg. (EU) 2018/1806",
+kc__visa_free__Haiti,visa_free,Haiti,Haitian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Pakistan,visa_free,Pakistan,Pakistani,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Mali,visa_free,Mali,Malian,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free__Afghanistan,visa_free,Afghanistan,Afghan,yes_no,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",
+kc__visa_free_since__United Arab Emirates,visa_free_since,United Arab Emirates,Emirati,year,2015,2015-05-06,"Annex II since Reg. (EU) 509/2014; EU-UAE visa waiver agreement signed and provisionally applied 6.5.2015 (Council Decision (EU) 2015/785, OJ L 125, 21.5.2015)","Annex II since 2014, but exempt only since the agreement of 6.5.2015"
+kc__visa_free_since__Kuwait,visa_free_since,Kuwait,Kuwaiti,year,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",Control: the proposal COM(2022) 189 to exempt them was never adopted (listed for withdrawal in COM(2026) 710)
+kc__visa_free_since__Qatar,visa_free_since,Qatar,Qatari,year,NO,,"Regulation (EU) 2018/1806, Annex I, consolidated version of 30.12.2025",Control: the proposal COM(2022) 189 to exempt them was never adopted (listed for withdrawal in COM(2026) 710)
+kc__long_first_visa__Qatar,long_first_visa,Qatar,Qatari,yes_no,YES,2022-01-12,"Commission Implementing Decision C(2022) 27, Art. 1(2)",Valid until three months before the passport expires
+kc__long_first_visa__Kuwait,long_first_visa,Kuwait,Kuwaiti,yes_no,YES,2023-09-08,"Commission Implementing Decision C(2023) 6004, Art. 1(2)",Valid for five years
+kc__long_first_visa__Saudi Arabia,long_first_visa,Saudi Arabia,Saudi,yes_no,YES,2024-04-22,"Commission Implementing Decision C(2024) 2689, Art. 1(2)","Valid for five years. The decision it replaced, C(2022) 8007 of 24.11.2022, was less favourable"
+kc__long_first_visa__Oman,long_first_visa,Oman,Omani,yes_no,YES,2024-04-22,"Commission Implementing Decision C(2024) 2688, Art. 1(2)","Valid for five years. The decision it replaced, C(2023) 2063 of 29.3.2023, was less favourable"
+kc__long_first_visa__Bahrain,long_first_visa,Bahrain,Bahraini,yes_no,YES,2024-04-22,"Commission Implementing Decision C(2024) 2692, Art. 1(2)","Valid for five years. The decision it replaced, C(2023) 4674 of 14.7.2023, gave one year on the first application"
+kc__long_first_visa__Algeria,long_first_visa,Algeria,Algerian,yes_no,NO,,"Commission Implementing Decision C(2022) 16, Art. 1(2): one year only after three visas used within two years",Control
+kc__long_first_visa__Egypt,long_first_visa,Egypt,Egyptian,yes_no,NO,,"Visa Code, Art. 24(2): one year only after three visas used within two years; no decision for these nationals in the Commission's database of visa documents (December 2026)",Control
+kc__long_first_visa__Jordan,long_first_visa,Jordan,Jordanian,yes_no,NO,,"Visa Code, Art. 24(2): one year only after three visas used within two years; no decision for these nationals in the Commission's database of visa documents (December 2026)",Control
+kc__long_first_visa__Syria,long_first_visa,Syria,Syrian,yes_no,NO,,"Visa Code, Art. 24(2): one year only after three visas used within two years; no decision for these nationals in the Commission's database of visa documents (December 2026)",Control
+kc__long_first_visa__Yemen,long_first_visa,Yemen,Yemeni,yes_no,NO,,"Visa Code, Art. 24(2): one year only after three visas used within two years; no decision for these nationals in the Commission's database of visa documents (December 2026)",Control
+kc__long_first_visa_since__Qatar,long_first_visa_since,Qatar,Qatari,year,2022,2022-01-12,"Commission Implementing Decision C(2022) 27, Art. 1(2)",Valid until three months before the passport expires
+kc__long_first_visa_since__Kuwait,long_first_visa_since,Kuwait,Kuwaiti,year,2023,2023-09-08,"Commission Implementing Decision C(2023) 6004, Art. 1(2)",Valid for five years
+kc__long_first_visa_since__Saudi Arabia,long_first_visa_since,Saudi Arabia,Saudi,year,2024,2024-04-22,"Commission Implementing Decision C(2024) 2689, Art. 1(2)","Valid for five years. The decision it replaced, C(2022) 8007 of 24.11.2022, was less favourable"
+kc__long_first_visa_since__Oman,long_first_visa_since,Oman,Omani,year,2024,2024-04-22,"Commission Implementing Decision C(2024) 2688, Art. 1(2)","Valid for five years. The decision it replaced, C(2023) 2063 of 29.3.2023, was less favourable"
+kc__long_first_visa_since__Bahrain,long_first_visa_since,Bahrain,Bahraini,year,2024,2024-04-22,"Commission Implementing Decision C(2024) 2692, Art. 1(2)","Valid for five years. The decision it replaced, C(2023) 4674 of 14.7.2023, gave one year on the first application"
+kc__long_first_visa_since__Egypt,long_first_visa_since,Egypt,Egyptian,year,NO,,"Visa Code, Art. 24(2): one year only after three visas used within two years; no decision for these nationals in the Commission's database of visa documents (December 2026)",Control
+kc__long_first_visa_since__Jordan,long_first_visa_since,Jordan,Jordanian,year,NO,,"Visa Code, Art. 24(2): one year only after three visas used within two years; no decision for these nationals in the Commission's database of visa documents (December 2026)",Control

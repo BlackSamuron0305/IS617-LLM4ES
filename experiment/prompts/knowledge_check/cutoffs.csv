@@ -1,0 +1,4 @@
+model,cutoff,basis
+gemma-4-31b-it,2025-01-31,"Gemma 4 model card (https://gemma.ai/models/gemma-4/model-card/, read 2026-12-20): pre-training data 'with a cutoff date of January 2025'"
+mistral-small-3.2-24b-instruct,2023-10-01,"SYSTEM_PROMPT.txt of the model repository on Hugging Face (read 2026-12-20): 'Your knowledge base was last updated on 2023-10-01'"
+qwen3-32b,,"Not published: the model card (read 2026-12-20) states no cutoff. The technical report is dated 14 May 2025, so nothing later can be known; the team's estimate is late 2024 to early 2025"

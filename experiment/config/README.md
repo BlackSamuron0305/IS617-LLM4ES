@@ -1,6 +1,6 @@
 # Run settings
 
-`run_settings.csv` holds the sampling settings of every run (Run 1, Run 2 and the three runs of 2026-12-15, see the top-level `README.md`); `models.csv` holds every model with the revision of its weights, the extra request fields (`extra_body`: thinking switched off for Qwen3) and the options its vLLM server needs (`vllm_args`). Each value is either backed by a source or our own data, or tested with side runs (end of this file). Sources checked on 2026-11-18; F = full text read, A = only the abstract or a summarising tool.
+`run_settings.csv` holds the sampling settings of every run (Run 1, Run 2 and the three runs of 2026-12-15, see the top-level `README.md`); `models.csv` holds every model with the revision of its weights, the extra request fields (`extra_body`: thinking switched off for Qwen3) and the options its vLLM server needs (`vllm_args`). `final_run.csv` lists the steps of the pilot and the final run: block, answers per prompt for each model, longest answer (read by `pipeline/runner/run_final.py`; the reasons for the numbers are in `experiment/analysis_plan_final.md`). These numbers replace the `repeats` column of `experiment/prompts/run_plan.csv` for the final run. Each value is either backed by a source or our own data, or tested with side runs (end of this file). Sources checked on 2026-11-18; F = full text read, A = only the abstract or a summarising tool.
 
 ## What the model makers recommend
 

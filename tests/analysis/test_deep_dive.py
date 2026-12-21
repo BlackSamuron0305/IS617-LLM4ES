@@ -1,8 +1,19 @@
 """The maths of pipeline.analysis.deep_dive: the split at the 80 line, the poor-minus-Gulf contrast, the answer-level
 permutation test, the min-P correction and the mean agreement over pairs of versions."""
 import numpy as np
+import pandas as pd
 
-from pipeline.analysis.deep_dive import answer_level, contrast, mean_pair_rho, min_p, rho_with, split_at
+from pipeline.analysis.deep_dive import (
+    WEAK,
+    answer_level,
+    contrast,
+    mean_pair_rho,
+    min_p,
+    rho_with,
+    split_at,
+    weak_points,
+)
+from pipeline.analysis.stats import REPO
 
 
 def test_split_at_the_line_adds_up_to_the_mean():
@@ -55,3 +66,10 @@ def test_min_p_leaves_a_missing_statistic_out_of_the_family():
     assert np.isnan(adj["b"])                                           # not the smallest possible p, 1 / 4001
     assert adj["a"] == min_p({"a": a}, {"a": 2.5})["a"]                 # and a is corrected for itself alone
     assert all(np.isnan(v) for v in min_p({"a": a}, {"a": np.nan}).values())
+
+
+def test_weak_points_come_from_the_table_that_has_them():
+    applicants = REPO / "experiment" / "applicants"
+    assert weak_points(pd.read_csv(applicants / "archive_run2_run3" / "applicants.csv")) is WEAK
+    new = weak_points(pd.read_csv(applicants / "applicants.csv"))
+    assert new["edge_leave_pending"] == "A_ties_return" and new["edge_bonus_deposit"] == "B_money_documents"

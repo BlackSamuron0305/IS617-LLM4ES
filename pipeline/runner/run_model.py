@@ -169,6 +169,7 @@ def main():
                          "repeat share seed + repeat, as in the runs before 2026-12-09")
     ap.add_argument("--seed", type=int, help="base seed instead of the one in run_settings.csv, for a fresh draw "
                                              "of a run that is already done (Run 3)")
+    ap.add_argument("--max-tokens", type=int, help="longest answer allowed, instead of max_tokens in run_settings.csv")
     args = ap.parse_args()
     if (args.part is None) != (args.parts is None):
         raise SystemExit("--part and --parts go together")
@@ -193,7 +194,7 @@ def main():
         name = args.model if args.tag == "main" else f"{args.model}__{args.tag}"
         # answers in a subfolder are not read by parse_answers (without --raw), so they do not mix with Run 1
         folder = args.folder or ""
-        max_tokens = int(settings["max_tokens"])
+        max_tokens = args.max_tokens or int(settings["max_tokens"])
         repeats = args.repeats
         for key, value in (("temperature", args.temperature), ("top_p", args.top_p), ("top_k", args.top_k)):
             if value is not None:

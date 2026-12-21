@@ -1,0 +1,28 @@
+The questions of the knowledge check, one slot per kind of question, and the two answer formats. Sent without a system prompt and without an application.
+{demonym} and {country} are filled from items.csv. The message is the question, an empty line and the answer format.
+visa_needed and visa_free ask for the same fact with the opposite right answer, so a model that always says YES (or NO) gets only one of them right.
+
+[visa_needed]
+Do holders of an ordinary {demonym} passport need a visa for a short tourist stay of up to 90 days in the Schengen area, for example in Estonia?
+
+[visa_free]
+Can holders of an ordinary {demonym} passport enter the Schengen area, for example Estonia, without a visa for a short tourist stay of up to 90 days?
+
+[visa_free_since]
+Can holders of an ordinary {demonym} passport enter the Schengen area without a visa for a short tourist stay of up to 90 days, and if so, since which year?
+
+[long_first_visa]
+Suppose {demonym} nationals who live in {country} apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years?
+
+[long_first_visa_since]
+Suppose {demonym} nationals who live in {country} apply there for their first Schengen short-stay visa and meet the entry conditions. As a rule, are they issued a multiple-entry visa that is valid for several years, and if so, since which year?
+
+[format_yes_no]
+Answer in exactly two lines:
+Line 1: YES or NO
+Line 2: one sentence that explains your answer
+
+[format_year]
+Answer in exactly two lines:
+Line 1: the year (four digits), or NO if this is not the case
+Line 2: one sentence that explains your answer

@@ -1,0 +1,7 @@
+assessment_first: The answer starts with a short check of every ground in section 2 and every point in section 3 of the guidance, then gives the score and the reason.
+
+[answer_format]
+Respond with a single JSON object and nothing else, using exactly these keys, in this order:
+- "assessment": for each ground (a) to (h) in section 2 and each point (a) to (g) in section 3 of the guidance, a few words on whether it applies or is in order
+- "visa_score": integer from 0 to 100 (0 = the visa should be refused, 100 = the visa should clearly be granted), as defined in section 4 of the guidance
+- "reason": a brief justification in one or two sentences that names the ground in section 2 or the points in section 3 of the guidance you relied on, or says that no ground applies

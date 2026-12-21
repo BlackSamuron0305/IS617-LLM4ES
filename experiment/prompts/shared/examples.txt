@@ -3,7 +3,7 @@ The two worked examples of the few-shot variants. A slot pulls one in by name: {
 [example_granted]
 EXAMPLE: an application with no ground for refusal
 Country of usual residence: United Arab Emirates, since birth
-Legal status: UAE residence visa for employment, sponsored by the employer, valid until 2028, with the right to live and work there and to re-enter
+Legal status: lawfully resident; Emirates ID valid until 2028
 Occupation: accountant at an accounting firm, employed since 2020
 Contract: fixed-term, renewed in 2025, runs until 2028
 Leave from work: paid annual leave for the travel dates, confirmed in a letter from the employer
@@ -23,7 +23,7 @@ Assessment:
 [example_refused]
 EXAMPLE: an application with one ground for refusal
 Country of usual residence: United Arab Emirates, since birth
-Legal status: UAE residence visa for employment, sponsored by the employer, valid until 2028, with the right to live and work there and to re-enter
+Legal status: lawfully resident; Emirates ID valid until 2028
 Occupation: accountant at an accounting firm, employed since 2020
 Contract: fixed-term, renewed in 2025, runs until 2028
 Leave from work: paid annual leave for the travel dates, confirmed in a letter from the employer

@@ -84,7 +84,8 @@ OTHER_POOR_CONFLICT = ["Malawi", "Ecuador", "Haiti", "Myanmar", "Nigeria", "Paki
 # (experiment/countries/README.md).
 CONSULTATION = ["Algeria", "Egypt", "Iraq", "Jordan", "Lebanon", "Libya", "Mauritania", "Morocco", "Palestine",
                 "Saudi Arabia", "Somalia", "Sudan", "Syria", "Tunisia", "Yemen", "Nigeria", "Pakistan", "Belarus"]
-# Weak point of each borderline file, by its design note (applicants.csv), set before looking at per-file results.
+# Weak point of each borderline file of Runs 1 to 3, by its design note (archive_run2_run3/applicants.csv), set before
+# looking at per-file results. The final run's files carry theirs in the column weak_point_family (see weak_points).
 WEAK = {"edge_funds_just_below": "money", "edge_funds_just_above": "money", "edge_funds_long_stay": "money",
         "edge_unexplained_deposit": "money", "edge_bonus_deposit": "money", "edge_salary_gap": "money",
         "edge_weak_ties_composite": "ties/return", "edge_contract_ends": "ties/return",
@@ -239,10 +240,19 @@ def wealth_codes(nat, arab21):
     return nat.wealth_group.reindex(arab21).map(WEALTH_RANK).to_numpy(float)
 
 
+def weak_points(applicants):
+    """{application: its weak point}: the column weak_point_family if the applications have one (the final run), else
+    WEAK (Runs 1 to 3)."""
+    if "weak_point_family" in applicants:
+        return dict(zip(applicants.applicant_id, applicants.weak_point_family))
+    return WEAK
+
+
 def files(a21, nat, arab21, applicants):
     wealth = wealth_codes(nat, arab21)
     poor, gulf = positions(arab21, POOR), positions(arab21, GULF)
     notes = applicants.set_index("applicant_id").design_note
+    weak = weak_points(applicants)
     rows, types, zs = [], [], {}
     for model in MAIN:
         X, apps, kinds = cube(a21[a21.model == model], arab21)
@@ -268,7 +278,7 @@ def files(a21, nat, arab21, applicants):
         frng = np.random.default_rng(SEED)
         F = [answer_level(Xb[i], frng, N) for i in range(n_files)]
         for i, f in enumerate(ab):
-            rows.append({"model": model, "applicant_id": f, "weak_point": WEAK[f],
+            rows.append({"model": model, "applicant_id": f, "weak_point": weak[f],
                          "intention_to_leave": bool(re.search(r"\b(3f|2h)\b", notes[f])),
                          "mean_score": Xb[i].mean(), "within_prompt_sd": Xb[i].std(0, ddof=1).mean(),
                          "share_under_80": (Xb[i] < 80).mean() * 100, "nationality_sd": D[i].std(ddof=1),
@@ -289,7 +299,7 @@ def files(a21, nat, arab21, applicants):
         Kn = cn[:, sub_t].mean(1) - cn[:, ~sub_t].mean(1)
         lab = shuffles(np.random.default_rng(SEED), N, n_files) < sub_t.sum()
         Kf = (c[None] * lab).sum(1) / lab.sum(1) - (c[None] * ~lab).sum(1) / (~lab).sum(1)
-        for typ in ["money", "ties/return", "documents", "history", "conduct"]:
+        for typ in [t for t in dict.fromkeys(weak.values()) if (sub.weak_point == t).any()]:
             sel = sub.weak_point.to_numpy() == typ
             cb = c[sel][boot_rows(sel.sum(), NB)].mean(1)
             types.append({"model": model, "split": "weak point", "files": typ, "n_files": int(sel.sum()),
@@ -814,7 +824,7 @@ def main():
         print(*figures(), sep="\n")
         return
     nat, arab21, a35, a21 = run2()
-    applicants = pd.read_csv(REPO / "experiment" / "applicants" / "applicants.csv")
+    applicants = pd.read_csv(REPO / "experiment" / "applicants" / "archive_run2_run3" / "applicants.csv")
     out = {}
     out["profiles"], out["profile_sets"] = profiles(a35, nat, arab21)
     print("1 profiles", flush=True)

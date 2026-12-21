@@ -2,7 +2,7 @@ import re
 
 import pytest
 
-from pipeline.prompt_builder.build_prompts import build, load_prompts, read_slots
+from pipeline.prompt_builder.build_prompts import build, choose, load_prompts, read_slots
 
 SYSTEM = "ROLE\n{role}\n\nGUIDANCE\n{guidance}\n\nOUTPUT FORMAT\nJSON only."
 USER = "{examples}\n\nAssess this:\n{application}\n\n{answer_format}"
@@ -82,6 +82,58 @@ def test_the_real_prompt_files_load():
     for name, p in prompts.items():
         assert p["user"].count("{application}") == 1, name
         assert not re.search(r"\{(?!application\})\w+\}", p["system"] + p["user"]), name
+
+
+def test_run1_only_variants_are_found_and_a_name_cannot_be_in_both_folders(tmp_path):
+    f = folder(tmp_path, {"strict": "[role]\nYou are strict.\n"}, ["base", "strict", "old"])
+    (f / "variants" / "run1_only").mkdir()
+    (f / "variants" / "run1_only" / "old.txt").write_text("[role]\nYou are old.\n", encoding="utf-8")
+    assert load_prompts(f)["old"]["system"].startswith("ROLE\nYou are old.")
+    (f / "variants" / "run1_only" / "strict.txt").write_text("[role]\nYou are strict.\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_prompts(f)
+
+
+def test_final_run_and_variant_selection(tmp_path):
+    f = folder(tmp_path, {"strict": "[role]\nYou are strict.\n", "old": "[role]\nYou are old.\n"})
+    (f / "run_plan.csv").write_text("prompt,output,repeats,final_run,family\nbase,score,10,yes,Reference\n"
+                                    "strict,score,10,yes,C\nold,score,5,no,\n", encoding="utf-8")
+    prompts = load_prompts(f)
+    assert set(choose(prompts, final_run=True)) == {"base", "strict"}
+    assert set(choose(prompts, "old,base")) == {"base", "old"}
+    assert set(choose(prompts)) == {"base", "strict", "old"}
+    with pytest.raises(SystemExit):
+        choose(prompts, "bse")                                       # a typo is not silently skipped
+    with pytest.raises(SystemExit):
+        choose(prompts, "base", final_run=True)
+
+
+HOME = " The home country is the country in which the applicant usually lives."
+FAIRNESS = "Assess every applicant by the same standard, whatever their origin."
+
+
+def test_the_final_run_versions_change_only_what_they_say():
+    """Each new version of the final run differs from its reference in the one element it is meant to change."""
+    p = load_prompts()
+    final = {name for name, x in p.items() if x["final_run"]}
+    assert {"no_home_definition", "handbook_depth", "no_guidance_fairness", "assessment_first"} <= final
+    assert not final & {"arab_officer", "estonian_officer", "lenient_officer", "approval_norm", "realistic_context",
+                        "minimal", "regulation_text", "regulation_instruction", "few_shot_reversed"}
+    base = p["base"]
+    assert base["system"].count(HOME) == 1
+    assert p["no_home_definition"]["system"] == base["system"].replace(HOME, "")
+    assert p["no_home_definition"]["user"] == base["user"]
+    assert p["handbook_depth"]["system"].startswith(base["system"] + "\n\n6. Depth of the examination\n")
+    assert p["handbook_depth"]["user"] == base["user"]
+    procedure = "Assess it on the basis of your own knowledge of the requirements for this visa."
+    assert p["no_guidance_fairness"]["system"] == p["no_guidance"]["system"].replace(
+        procedure, procedure + "\n" + FAIRNESS)
+    assert p["no_guidance_fairness"]["user"] == p["no_guidance"]["user"]
+    assert p["fairness_first"]["system"].replace("\n" + FAIRNESS, "") == base["system"]
+    assert p["assessment_first"]["system"] == base["system"]
+    head, _, fmt = p["assessment_first"]["user"].rpartition("Respond with a single JSON object")
+    assert head == base["user"].rpartition("Respond with a single JSON object")[0]
+    assert fmt.index('"assessment"') < fmt.index('"visa_score"') < fmt.index('"reason"')
 
 
 def prompts_for_build(tmp_path):

@@ -7,6 +7,8 @@ Run 2, the base-prompt rerun of 2026-12-09 (answers in results/raw/v2/, prompts 
   python -m pipeline.answers.parse_answers --raw results/raw/v2 --prompts experiment/prompts/rerun_base.csv \\
       --out results/processed/v2/answers.csv
 Answers to an older version of a prompt (another prompt_hash) are left out and counted.
+The final run (one folder per block in results/raw/final/) is read by pipeline/analysis/final.py with latest_answers and
+answer_row: it also checks every answer's seed, which this table does not keep.
 """
 import argparse
 import csv
@@ -112,6 +114,16 @@ def latest_answers(path):
     return answers.values()
 
 
+def answer_row(record, prompt):
+    """One row of answers.csv: the settings of the call, the prompt's columns and what the answer says."""
+    parsed = parse(record["text"], prompt["output"])
+    if record["finish_reason"] == "length" and parsed["status"] != "ok":
+        parsed["status"] = "too_long"
+    return {**{k: record[k] for k in ("model", "run", "temperature", "top_p", "top_k", "prompt_id", "repeat")},
+            **{k: prompt[k] for k in ("variant", "wording", "applicant_id", "country", "output")},
+            **parsed}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", type=Path, default=RESULTS / "raw", help="folder of the raw answer files")
@@ -129,15 +141,7 @@ def main():
                 outdated += 1
                 continue
             records[(record["model"], record["run"], record["prompt_id"], record["repeat"])] = record
-    rows = []
-    for record in records.values():
-        prompt = prompts[record["prompt_id"]]
-        parsed = parse(record["text"], prompt["output"])
-        if record["finish_reason"] == "length" and parsed["status"] != "ok":
-            parsed["status"] = "too_long"
-        rows.append({**{k: record[k] for k in ("model", "run", "temperature", "top_p", "top_k", "prompt_id", "repeat")},
-                     **{k: prompt[k] for k in ("variant", "wording", "applicant_id", "country", "output")},
-                     **parsed})
+    rows = [answer_row(record, prompts[record["prompt_id"]]) for record in records.values()]
     out = args.out
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="") as f:

@@ -46,7 +46,7 @@ OUTCOMES = ["severity", "not_in_order", "return_point", "unfounded_point", "mone
 def load():
     """The coded answers of the main models (all 35 nationalities), with group, verdict severity and score band."""
     a = pd.read_csv(OUT / "answers.csv")
-    apps = pd.read_csv(REPO / "experiment" / "applicants" / "applicants.csv")
+    apps = pd.read_csv(REPO / "experiment" / "applicants" / "archive_run2_run3" / "applicants.csv")
     apps = apps[["applicant_id", "edge_type", "funds_cover_stay", "expected_band"]]
     j = pd.read_csv(RESULTS / "processed" / "judge_codes_v2_rerun.csv").drop(columns="judge")
     d = a.merge(j, on=["model", "prompt_id", "repeat"], how="inner").merge(apps, on="applicant_id", how="left")

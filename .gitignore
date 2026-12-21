@@ -75,6 +75,8 @@ results/processed/*.csv
 # Pilot prompt sets (rebuilt with build_prompts --out)
 experiment/prompts/pilot_*.csv
 experiment/prompts/rerun_*.csv
+experiment/prompts/final_run*.csv
+experiment/prompts/final_run/
 
 # LaTeX build leftovers (report/4_final_report/build.ps1 deletes them)
 *.aux
@@ -94,6 +96,9 @@ results/processed/v2/answers.csv
 results/processed/v3/answers.csv
 results/processed/yn/answers.csv
 results/processed/h3/answers.csv
+
+# Answers of the final run in one table (about 170 MB, pipeline.analysis.final); the small tables next to it are committed
+results/processed/final/answers.csv
 
 # The judge's codes for the annotation sample: commit them (git add -f) only after all three annotators handed in
 experiment/judge/annotation/key/

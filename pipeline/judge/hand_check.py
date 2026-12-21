@@ -165,7 +165,8 @@ def load_units():
     links = pd.read_csv(REPO / "results" / "processed" / "judge_links_v2_rerun.csv")
     d["answer_id"] = d.model + "__" + d.prompt_id + "__" + d.repeat.astype(str)
     d = d.merge(links, on="answer_id", how="left")
-    apps = pd.read_csv(REPO / "experiment" / "applicants" / "applicants.csv").set_index("applicant_id")
+    apps = pd.read_csv(REPO / "experiment" / "applicants" / "archive_run2_run3" / "applicants.csv")
+    apps = apps.set_index("applicant_id")
     first = d.sort_values(["model", "judge_prompt_id", "answer_id"]).groupby(["model", "judge_prompt_id"]).first()
     units = first.reset_index()
     units["answers"] = d.groupby(["model", "judge_prompt_id"]).size().reindex(
