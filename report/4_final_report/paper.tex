@@ -461,7 +461,7 @@ its one-sided 95\% upper bound; Run 1 hollow. Dashed: 0.79. Star: beyond chance 
 \label{sec:appendix-run3}
 The tests below were fixed in \texttt{experiment/analysis\_plan\_run3.md} (commits e68e743 and 19841d3) before any of
 these answers was read; \texttt{pipeline/analysis/run3.py} computes them into \texttt{results/processed/v3/}. All
-51,800 answers were readable.
+50,800 answers were readable.
 
 \paragraph{Run 3.} Run 2's 7,000 prompts per model, sent again with another base seed (1042). Five confirmatory tests,
 one-sided, 10,000 shuffles, Holm over five: Qwen3 32B's borderline spread, 0.41 against 0.52 in Run 2 ($p = .017$,
@@ -483,7 +483,7 @@ prompt, five times each (8,800 answers; the 400 for the UAE are left out). The t
 under Run 2's base prompt, whole applications swapped (10,000 swaps), one-sided, Holm over four: 0.20 ($-0.19$
 [$-0.53$, 0.14], Holm $p = .42$), 0.26 ($-0.13$ [$-0.46$, 0.14], .38), 0.36 ($-0.03$ [$-0.31$, 0.20], .45) and
 0.29 ($-0.10$ [$-0.45$, 0.18], .45), in that order; intervals by resampling applications. Run 3's base prompt gives
-0.27, so all four lie within the range two seeds give the base prompt. The Gulf five minus the poor four, 1.04 under
+0.27: the drop from Run 2 to Run 3 under the same base prompt (0.12) is about as large as the drops the sentences bring (0.03 to 0.19). The Gulf five minus the poor four, 1.04 under
 Run 2's base prompt, is 0.92, 0.57, 0.96 and 0.77 (the information rule: $-0.47$ [$-0.90$, $-0.08$], $p = .022$, Holm
 $p = .087$ over four).
 
