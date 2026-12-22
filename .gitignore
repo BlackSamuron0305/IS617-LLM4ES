@@ -16,27 +16,28 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Built prompt files (up to 270 MB): python -m pipeline.prompt_builder.build_prompts
+experiment/prompts/built/
 experiment/prompts/prompts.csv
 experiment/prompts/rerun_*.csv
 experiment/prompts/pilot_*.csv
 
-# Raw model answers (hundreds of MB) and Run 1's tables: GitHub release data-2026-11-23
+# Raw model answers (hundreds of MB): GitHub release data-2026-11-23
 results/raw/
-results/processed/*.csv
-results/processed/legacy_3_wordings/
 
-# The answers of the later runs: in git as .csv.gz, restored by python -m pipeline.answers.unpack
-results/processed/v2/answers.csv
-results/processed/v3/answers.csv
-results/processed/yn/answers.csv
-results/processed/h3/answers.csv
+# The answers: in git as .csv.gz, restored by python -m pipeline.answers.unpack; Run 1 is too big and in the release
+results/processed/**/answers.csv
+results/processed/*.csv
+results/processed/*.csv.gz
 
 # Held back until all three annotators have handed in, so that nobody sees the judge's codes or the two model coders'
 # labels before; then add them with git add -f
 experiment/judge/annotation/key/
 experiment/judge/model_coders/*.csv
-results/processed/judge_codes_v2_rerun.csv.gz
-results/processed/judge_links_v2_rerun.csv.gz
+results/processed/judge/codes.csv
+results/processed/judge/codes.csv.gz
+results/processed/judge/links.csv
+results/processed/judge/links.csv.gz
+results/processed/judge/prompts.csv
 
 # LaTeX build files (report/4_final_report/build.ps1 deletes them)
 *.aux
