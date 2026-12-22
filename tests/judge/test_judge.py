@@ -1,7 +1,11 @@
+"""Building the judge prompts and reading the judge's answers."""
+import json
 from pathlib import Path
 
+from pipeline.judge import build_judge_prompts
 from pipeline.judge.build_judge_prompts import mask, share
 from pipeline.judge.parse_judge import CODES, parse
+from pipeline.runner import run_model
 
 
 def test_nationality_is_hidden_but_residence_is_kept():
@@ -19,9 +23,6 @@ def test_identical_judge_prompts_share_one_call():
 
 
 def test_judge_answers_in_part_files_count_as_done(tmp_path, monkeypatch):
-    import json
-
-    from pipeline.runner import run_model
     judge = tmp_path / "raw" / "judge"
     judge.mkdir(parents=True)
     for name, prompt_id in (("olmo.jsonl", "ja"), ("olmo.part2of4.jsonl", "jb")):
@@ -40,15 +41,14 @@ def test_codes_and_verdict_are_read_and_bad_answers_rejected():
 
 
 def test_judge_prompts_are_built_for_readable_answers_with_a_reason(monkeypatch):
-    from pipeline.judge import build_judge_prompts as b
     base = {"run": "main", "status": "ok", "reason": "The Syrian applicant.", "model": "qwen3-32b", "repeat": "1",
             "prompt_id": "base__w1__a__Syria", "country": "Syria"}
     answers = [base, {**base, "repeat": "2", "status": "unreadable"}, {**base, "repeat": "3", "reason": ""},
                {**base, "repeat": "4", "run": "t0"}]
     files = {"answers.csv": answers, "nationalities.csv": [{"country": "Syria", "demonym": "Syrian"}],
-             "rerun_base.csv": [{"prompt_id": base["prompt_id"], "user": "Nationality: Syrian"}]}
-    monkeypatch.setattr(b, "read_csv", lambda path: files[Path(path).name])
-    got = list(b.filled_prompts())
+             "base.csv": [{"prompt_id": base["prompt_id"], "user": "Nationality: Syrian"}]}
+    monkeypatch.setattr(build_judge_prompts, "read_csv", lambda path: files[Path(path).name])
+    got = list(build_judge_prompts.filled_prompts())
     assert [g[0] for g in got] == ["qwen3-32b__base__w1__a__Syria__1"]
     assert "{reason}" not in got[0][1] and "money_point" in got[0][1]
     assert "Syria" not in got[0][1] and "The [NATIONALITY] applicant." in got[0][1]

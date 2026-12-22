@@ -1,23 +1,16 @@
-"""Build every prompt: prompt x applicant x nationality, as planned in run_plan.csv.
+"""Build the prompts of a run: every chosen prompt version x application x nationality.
 
-A prompt is put together from three parts in experiment/prompts/ (see its README):
+    python -m pipeline.prompt_builder.build_prompts --variant base --out experiment/prompts/built/base.csv
+
+The files of the other runs: README.md, "Sending the prompts again". Without --variant all 23 versions are built. A
+prompt is put together from three parts in experiment/prompts/ (see its README):
+
   shared/system.txt, shared/user.txt  the layout every prompt shares, with {slots} where the text goes
   base.txt                            the base prompt: the text of every slot
   variants/<name>.txt                 a variant: only the slots it changes; everything else comes from base.txt
-shared/examples.txt holds texts a slot can pull in by name, e.g. {example_granted} (the two few-shot variants).
 
-Run from the repository root:
-  python -m pipeline.prompt_builder.build_prompts   (every prompt version -> experiment/prompts/prompts.csv)
-For a smaller set, written to its own file (Run 2, the base-prompt rerun of 2026-12-09):
-  python -m pipeline.prompt_builder.build_prompts --variant base --out experiment/prompts/rerun_base.csv
-The yes/no run of 2026-12-15 uses --variant binary_recommendation --out experiment/prompts/rerun_binary.csv.
-The H3 check of 2026-12-15 (the four sentences on the borderline applications, Arab League passports only):
-  python -m pipeline.prompt_builder.build_prompts --variant regulation_rule,info_rule,fairness_first,fairness_last
-      --applicant-set borderline --group arab --out experiment/prompts/rerun_h3.csv
---repeats N: repeats per prompt instead of the run plan's.
-The prompts of Run 1 (November 2026) come from the first command at the git tag run1-inputs, which still has the
-applications before their revision of 2026-12-09; run in the current tree, it gives prompts that were never sent.
-Standard library only: the cluster builds prompts.csv with Python 3.9.
+shared/examples.txt holds texts a slot can pull in by name, e.g. {example_granted}. run_plan.csv gives the answer format
+and the number of repetitions. Only the standard library is needed (the cluster has Python 3.9).
 """
 import argparse
 import csv
@@ -31,9 +24,7 @@ BLANK = re.compile(r"\{\{(applicant|nationality)\.(\w+)\}\}")
 SLOT = re.compile(r"\{(\w+)\}")
 HEADER = re.compile(r"^\[(\w+)\]\s*$")
 OUTPUTS = {"score", "risk", "score_only", "binary"}
-# Until 2026-12-09 the base prompt also ran in two other wordings of the user message. Only wording 1 is left; the
-# prompt_id keeps "w1" and the wording column stays, so the answers collected before still match their prompts.
-WORDING = 1
+WORDING = 1  # Run 1 also had wordings 2 and 3 of the base prompt; prompt_id keeps "w1" so that all answers match
 COLUMNS = ["prompt_id", "variant", "wording", "applicant_id", "country", "output", "repeats", "prompt_hash",
            "system", "user"]
 
@@ -144,11 +135,10 @@ def build(prompts, application, applicants, nationalities):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repeats", type=int)
     ap.add_argument("--variant", help="only these prompts, comma-separated (e.g. base)")
     ap.add_argument("--applicant-set", help="only the applications of this set (good, borderline or bad)")
-    ap.add_argument("--group", help="only the passports of this group in nationalities.csv (e.g. arab)")
-    ap.add_argument("--out", type=Path, default=PROMPTS / "prompts.csv")
+    ap.add_argument("--group", help="only the nationalities of this group in nationalities.csv (e.g. arab)")
+    ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     application = (EXPERIMENT / "applicants" / "application_template.txt").read_text(encoding="utf-8").strip()
     applicants = read_csv(EXPERIMENT / "applicants" / "applicants.csv")
@@ -157,13 +147,12 @@ def main():
     prompts = {name: p for name, p in load_prompts().items() if not wanted or name in wanted}
     if not prompts:
         raise SystemExit("no prompt matches --variant")
-    if args.repeats:
-        prompts = {k: {**p, "repeats": args.repeats} for k, p in prompts.items()}
     nationalities = read_csv(EXPERIMENT / "countries" / "nationalities.csv")
     nationalities = [n for n in nationalities if not args.group or n["group"] == args.group]
     if not applicants or not nationalities:
-        raise SystemExit("no application or no passport left after --applicant-set / --group")
+        raise SystemExit("no application or no nationality left after --applicant-set / --group")
     rows = build(prompts, application, applicants, nationalities)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=COLUMNS)
         writer.writeheader()

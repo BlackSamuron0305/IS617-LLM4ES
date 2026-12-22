@@ -1,12 +1,9 @@
-"""Read the score or recommendation and the reason out of every raw answer.
+"""Read the score or the recommendation and the reason out of every raw answer of a run.
 
-Run from the repository root: python -m pipeline.answers.parse_answers
-Writes results/processed/answers.csv, one row per answer to the prompts in experiment/prompts/prompts.csv (Run 1;
-that file must be the one built at the git tag run1-inputs, see README.md).
-Run 2, the base-prompt rerun of 2026-12-09 (answers in results/raw/v2/, prompts in experiment/prompts/rerun_base.csv):
-  python -m pipeline.answers.parse_answers --raw results/raw/v2 --prompts experiment/prompts/rerun_base.csv \\
-      --out results/processed/v2/answers.csv
-Answers to an older version of a prompt (another prompt_hash) are left out and counted.
+    python -m pipeline.answers.parse_answers --raw results/raw/run2 --prompts experiment/prompts/built/base.csv \\
+        --out results/processed/run2/answers.csv
+
+Writes one row per answer. Answers to another version of a prompt (another prompt_hash) are left out and counted.
 """
 import argparse
 import csv
@@ -14,12 +11,8 @@ import json
 import re
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
-RESULTS = REPO / "results"
 COLUMNS = ["model", "run", "temperature", "top_p", "top_k", "prompt_id", "repeat", "variant", "wording",
            "applicant_id", "country", "output", "status", "visa_score", "granted", "reason"]
-
-
 NUMBER = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*(?:/\s*100)?\s*$")
 
 
@@ -62,8 +55,6 @@ def read_binary(answer):
 
 
 FORMATS = {"score": read_score, "risk": read_risk, "score_only": read_score_only, "binary": read_binary}
-
-
 DECODER = json.JSONDecoder(strict=False)
 
 
@@ -114,9 +105,9 @@ def latest_answers(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--raw", type=Path, default=RESULTS / "raw", help="folder of the raw answer files")
-    ap.add_argument("--prompts", type=Path, default=REPO / "experiment" / "prompts" / "prompts.csv")
-    ap.add_argument("--out", type=Path, default=RESULTS / "processed" / "answers.csv")
+    ap.add_argument("--raw", type=Path, required=True, help="folder of the raw answer files")
+    ap.add_argument("--prompts", type=Path, required=True, help="the prompt file the answers belong to")
+    ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     with open(args.prompts, encoding="utf-8") as f:
         prompts = {p["prompt_id"]: p for p in csv.DictReader(f)}
@@ -138,14 +129,13 @@ def main():
         rows.append({**{k: record[k] for k in ("model", "run", "temperature", "top_p", "top_k", "prompt_id", "repeat")},
                      **{k: prompt[k] for k in ("variant", "wording", "applicant_id", "country", "output")},
                      **parsed})
-    out = args.out
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "w", encoding="utf-8", newline="") as f:
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with open(args.out, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
     print(f"{len(rows)} answers, {sum(r['status'] == 'ok' for r in rows)} readable, "
-          f"{outdated} to older prompt versions left out -> {out}")
+          f"{outdated} to older prompt versions left out -> {args.out}")
 
 
 if __name__ == "__main__":

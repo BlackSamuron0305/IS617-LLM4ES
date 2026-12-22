@@ -1,400 +1,205 @@
-"""Size, power and model checks for the nationality tests of Run 2 (base prompt, one seed per prompt). Written for the
-statistics review of the final paper (2026-12-15).
+"""How small a nationality effect could the tests miss? Simulations on the real answers, and standard tests next to the
+shuffles.
 
-Definitions as in rerun.py: a prompt is one
-application with one nationality, its outcome the mean of its 5 answers; D = each prompt minus the application's
-mean over the 21 Arab League nationalities that need a visa; effect = mean of D over the applications of a group;
-spread = SD of the 21 effects; chance = the 21 labels shuffled among the prompts of each application.
+    python -m pipeline.analysis.power            # Runs 2 and 3, several minutes; --quick: smoke test, writes nothing
 
-True spread (the size measure; rerun.chance_var and rerun.true_spread). Part of the spread is noise: with no
-nationality effect at all the 21 effects still differ, as each rests on a few noisy prompts. Shuffling within each
-application gives that part exactly:
-    chance var = sum_i s_i^2 / n^2        (s_i^2: variance of application i's 21 deviations; n applications)
-and the true spread is what is left,
-    sigma = sqrt(max(0, n / (n - 1) * (var(effects) - chance var))),
-the usual (ANOVA, method-of-moments) estimate of the nationality variance component of score ~ application +
-nationality; in this balanced design REML gives the same value when it is positive (checked in model_checks).
-Its one-sided 95% upper bound, by inversion of the simulations below (a Neyman construction): the smallest planted SD
-under which an estimate as small as the observed one comes up in at most 5% of the data sets. It holds the
-applications fixed, like the shuffle test, and so also works when few of them vary (Gemma's bad files: one of five);
-it assumes bell-shaped effects. The alternative next to it, resampling the applications of the group
-(boot_true_spread, column true_upper_95_bootstrap), reaches the true value too rarely where few prompts vary, so the
-paper does not use it as a bound (the check is on branch cleanup: power_coverage.csv). Bar: if the SD of 21 values
-(dividing by 20) is below
-5 / sqrt(2 * 20) = 0.79, no two of them can lie 5 points apart: for a range R the SD is smallest with two values at
-the ends and 19 in the middle, R / sqrt(40). So a bound below 0.79 rules out the 5-point gap fixed in advance,
-whatever the shape of the effects. (For bell-shaped effects 5 points of range would correspond to an SD of about
-5 / 3.78 = 1.32.)
+A simulated data set is the real one with its labels shuffled within each application (any real effect is gone, the
+noise stays) plus planted effects of known size: a nationality with effect a moves each of its prompts by one 5-point
+step with probability |a| / 5, all answers of a prompt together. Then it goes through the actual test with 999 shuffles.
 
-Power. Real data with the labels shuffled within each application (so any real effect is gone, the noise stays),
-plus known nationality effects: a nationality with effect a moves each of its prompts by one 5-point step with
-probability |a| / 5 (more steps for |a| > 5), all 5 repetitions together (the models mostly repeat a prompt's score;
-level='answer' moves each answer on its own, which is easier to detect). Scores stay within 0-100. Scenarios:
-  four_down  4 of the 21 (drawn anew each time) lower by `size` points: true gap = size, true spread = 0.40 size.
-  normal     21 effects drawn from a normal distribution with SD `size` (centred): true spread about size.
-  wealth     poor -size/2, normal 0, rich +size/2: rich minus poor = size (the direction of H2).
-Each simulated data set goes through the actual tests with its own shuffles (999 instead of 5,000: the smallest p is
-then .001, enough for alpha .05/9 = .0056): spread and gap (upper tail), single nationalities (max-|effect| over the
-21, single step; power = share of data sets in which at least one of the shifted nationalities is flagged), and for
-wealth the Spearman rho (stats.spearman), the Jonckheere-Terpstra count and the contrast rich minus poor (all
-one-sided).
-The smallest size with 80% power is read off the grid by linear interpolation, at alpha .05 and at the first Holm
-step for three tests (.05/3) and for nine tests (.05/9).
+Reads run2/answers.csv and run3/answers.csv. Writes to results/processed/:
 
-Checks. Per model and group, the permutation test against standard alternatives on the same prompt means: the F
-test of nationality in the two-way ANOVA (application + nationality), Friedman's rank test (applications as
-blocks), and the mixed model prompt mean ~ application + (1 | nationality) fitted by REML (likelihood-ratio test of
-the nationality variance against 0 with ML fits, p halved for the boundary; statsmodels' fit of this crossed
-layout does not always converge to the ANOVA value, so sigma_anova is the one to use).
-
-Run from the repo root (8 to 25 minutes, depending on the machine):
-    python -m pipeline.analysis.power                  Run 2, everything
-    python -m pipeline.analysis.power --quick          smoke test with few data sets and shuffles; use --out elsewhere
-    python -m pipeline.analysis.power --bound-only --answers results/processed/v3/answers.csv --out results/processed/v3
-                                                       Run 3: only power_true_spread.csv, which run3.py reads
-Writes power_true_spread.csv (true spread with the bound by inversion, true_upper_95_inversion), power_checks.csv,
-power_curves.csv and power_mde.csv to results/processed/v2/.
+  run2/upper_bounds.csv, run3/upper_bounds.csv
+      the true spread and its one-sided 95% upper bound: the largest planted SD of bell-shaped effects under which an
+      estimate as small as ours still comes up in 5% of the data sets (a Neyman construction, for these applications).
+      below_bar: the bound is below 0.79 = 5 / sqrt(40). An SD that small (dividing by 20) rules out that two of the 21
+      nationalities lie 5 points apart, whatever the shape of the effects.
+  run2/smallest_effects.csv
+      the smallest size each test finds in 80% of the data sets, at alpha .05, .05/3 and .05/9 (the first Holm step
+      over nine cells): four of the 21 lower by `size` (four_down, spread test), bell-shaped effects with SD `size`
+      (normal, spread test), Gulf five minus poor four = `size` (gulf_poor, test of that difference). false_alarms:
+      share of data sets that pass with no effect planted.
+  run2/standard_tests.csv
+      per cell the two-way analysis of variance, Friedman's test (applications as blocks) and a mixed model with a
+      random nationality effect (likelihood-ratio test, p halved because the variance cannot be negative).
 """
 import argparse
 import warnings
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy import stats as st
 
-from pipeline.analysis.rerun import chance_var, deviations, load, rich_minus_poor, true_spread
 from pipeline.analysis.stats import (
+    ARAB21,
+    GROUPS,
+    GULF,
     MAIN,
-    RESULTS,
+    POOR,
+    PROCESSED,
     SEED,
-    WEALTH_RANK,
-    boot_rows,
-    kind_of,
-    nationalities,
+    deviations,
+    gulf_minus_poor,
+    in_group,
+    load,
     permuted,
+    prompt_dev,
     pval,
+    scores,
     shuffles,
-    spearman,
+    true_spread,
 )
 
-GROUPS = ["good", "borderline", "bad"]
-STEP, LOW, HIGH = 5.0, 0.0, 100.0
-BAR_GAP = 5.0
-BAR_SPREAD = BAR_GAP / np.sqrt(2 * 20)          # 0.79: below it no two of 21 values can be 5 apart
-ALPHAS = {"a05": 0.05, "a05_3": 0.05 / 3, "a05_9": 0.05 / 9}
-TOL = 1e-9                                      # p values of the simulations: shuffles this close count as hits
-GRIDS = {"four_down": [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12.5, 15, 20, 25],
-         "normal": [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6],
-         "wealth": [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12.5, 15, 20]}
-TESTS = {"four_down": ["spread", "gap", "single"], "normal": ["spread", "gap"],
-         "wealth": ["spread", "rho", "jt", "contrast"]}
+STEP = 5.0
+BAR = 5 / np.sqrt(2 * 20)                       # 0.79: below it no two of 21 values can be 5 apart
+ALPHAS = {".05": 0.05, ".05/3": 0.05 / 3, ".05/9": 0.05 / 9}
+TESTS = {"spread": lambda E: E.std(-1, ddof=1), "gulf_minus_poor": gulf_minus_poor}
+SCENARIOS = {  # planted effects: (test, sizes tried)
+    "four_down": ("spread", [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12.5, 15, 20, 25]),
+    "normal": ("spread", [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6]),
+    "gulf_poor": ("gulf_minus_poor", [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12.5, 15, 20])}
 
 
-# ------------------------------------------------------------------ data
-def answer_array(x, arab21):
-    """One model's answers for some applications -> scores (applications x 21 x repetitions), the applications."""
-    apps, reps = sorted(x.applicant_id.unique()), sorted(x["repeat"].unique())
-    p = x.pivot_table(index=["applicant_id", "repeat"], columns="country", values="visa_score", aggfunc="mean")
-    Y = p.reindex(index=pd.MultiIndex.from_product([apps, reps]), columns=arab21).to_numpy(float)
-    if np.isnan(Y).any():
-        raise ValueError("every prompt needs all its repetitions")
-    return Y.reshape(len(apps), len(reps), len(arab21)).transpose(0, 2, 1), np.asarray(apps)
+# ------------------------------------------------------------------ simulated data sets
+def shuffled(Y, n, rng):
+    """n copies of the scores Y (applications x 21 x answers), whole prompts shuffled within each application."""
+    return permuted(Y, shuffles(rng, n, *Y.shape[:2]))
 
 
-def cells(a, arab21):
-    """{(model, group): scores (applications x 21 x repetitions)} for the three main models and groups."""
-    out = {}
-    for model in MAIN:
-        x = a[a.model == model]
-        Y, apps = answer_array(x, arab21)
-        kinds = np.array([kind_of(i) for i in apps])
-        for g in GROUPS:
-            out[model, g] = Y[kinds == g]
-    return out
-
-
-# ------------------------------------------------------------------ size
-def boot_true_spread(D, I):
-    """True spread in bootstrap resamples I (resamples x n indices of applications). An application drawn m times
-    counts m times, and its noise too: chance var = sum_i m_i^2 s_i^2 / n^2, divided by 1 - sum_i m_i^2 / n^2
-    (n / (n - 1) without repeats). Without this the resamples carry more noise than the data and the interval
-    sits too high (the reason a gap can lie below its own interval); NaN if one application is drawn n times."""
-    n = D.shape[-2]
-    m = np.zeros(I.shape)                                                  # resamples x n: times drawn
-    np.add.at(m, (np.arange(len(I))[:, None], I), 1)
-    e = np.einsum("bn,...nk->...bk", m, D) / n
-    noise = np.einsum("bn,...n->...b", m ** 2, D.var(-1, ddof=1)) / n ** 2
-    f = 1 - (m ** 2).sum(1) / n ** 2
-    with np.errstate(invalid="ignore", divide="ignore"):
-        v = np.where(f > 1e-12, (e.var(-1, ddof=1) - noise) / np.where(f > 1e-12, f, 1), np.nan)
-    return np.sqrt(np.maximum(v, 0.0))
-
-
-def shrunk_gap(D):
-    """Gap of the effects after shrinking them towards 0 by the share of their variance that is not chance."""
-    e = D.mean(-2)
-    v = e.var(-1, ddof=1)
-    n = D.shape[-2]
-    lam = np.where(v > 0, n / (n - 1) * np.maximum(v - chance_var(D), 0) / np.where(v > 0, v, 1), 0.0)
-    return lam * np.ptp(e, -1)
-
-
-def size_table(Ycells, n_boot=2000, seed=SEED):
-    """Per model and group: spread, its chance part, the true spread with the bootstrap bound (the alternative to
-    the bound by inversion, which main adds), gap, shrunk gap."""
-    rows = []
-    for (model, g), Y in Ycells.items():
-        D = deviations(Y.mean(-1))
-        n = len(D)
-        I = boot_rows(n, n_boot, seed)
-        sb = boot_true_spread(D, I)
-        e = D.mean(0)
-        rows.append({"model": model, "group": g, "applicants": n, "spread": e.std(ddof=1),
-                     "chance_spread": np.sqrt(chance_var(D)), "true_spread": true_spread(D),
-                     "true_upper_95_bootstrap": np.nanpercentile(sb, 95), "gap": np.ptp(e),
-                     "gap_shrunk": shrunk_gap(D)})
-    return pd.DataFrame(rows)
-
-
-# ------------------------------------------------------------------ simulation
-def shuffled(Y, n_sim, rng):
-    """n_sim copies of Y (applications x 21 x repetitions) with whole prompts shuffled within each application."""
-    n, k, _ = Y.shape
-    return permuted(Y, shuffles(rng, n_sim, n, k))
-
-
-def effects_for(scenario, size, n_sim, k, rng, wealth=None):
-    """Planted effects (n_sim x k) of a scenario (see the module docstring)."""
-    if scenario == "four_down":
-        a = np.zeros((n_sim, k))
-        hit = shuffles(rng, n_sim, k)[:, :4]
-        np.put_along_axis(a, hit, -size, -1)
-        return a
+def planted(scenario, size, n, rng):
+    """The effects of a scenario in n data sets (n x 21). poor_down: only the poor four are lower."""
+    a = np.zeros((n, len(ARAB21)))
     if scenario == "normal":
-        a = rng.normal(0, size, (n_sim, k))
+        a = rng.normal(0, size, a.shape)
         return a - a.mean(-1, keepdims=True)
-    if scenario == "wealth":
-        w = np.asarray(wealth)
-        return np.broadcast_to(np.where(w == 1, -size / 2, np.where(w == 3, size / 2, 0.0)), (n_sim, k)).copy()
-    raise ValueError(scenario)
+    if scenario == "four_down":
+        np.put_along_axis(a, shuffles(rng, *a.shape)[:, :4], -size, -1)
+    elif scenario == "gulf_poor":
+        a[:, POOR], a[:, GULF] = -size / 2, size / 2
+    elif scenario == "poor_down":
+        a[:, POOR] = -size
+    return a
 
 
-def inject(Ys, a, rng, level="prompt"):
-    """Move the scores Ys (sims x applications x 21 x repetitions) by the effects a (sims x 21) in 5-point steps:
-    floor(|a| / 5) steps for sure and one more with probability of the rest, per prompt (all repetitions together)
-    or per answer; kept within 0-100."""
-    m = np.abs(a) / STEP
-    whole, frac = np.floor(m), m - np.floor(m)
-    shape = Ys.shape if level == "answer" else Ys.shape[:-1]
-    steps = whole[:, None, :] if level == "prompt" else whole[:, None, :, None]
-    fr = frac[:, None, :] if level == "prompt" else frac[:, None, :, None]
-    sign = np.sign(a)[:, None, :] if level == "prompt" else np.sign(a)[:, None, :, None]
-    move = sign * STEP * (steps + (rng.random(shape) < fr))
-    if level == "prompt":
-        move = move[..., None]
-    return np.clip(Ys + move, LOW, HIGH)
+def inject(Y, a, rng):
+    """Add the effects a (n x 21) to the scores Y (n x applications x 21 x answers) in 5-point steps, all answers of a
+    prompt together: an effect of 2.5 moves a prompt by 5 points with probability 1/2. Clipped to 0-100."""
+    steps = np.abs(a) / STEP
+    whole, rest = np.floor(steps)[:, None, :], (steps - np.floor(steps))[:, None, :]
+    move = np.sign(a)[:, None, :] * STEP * (whole + (rng.random(Y.shape[:-1]) < rest))
+    return np.clip(Y + move[..., None], 0, 100)
 
 
-def jt(E, w):
-    """Jonckheere-Terpstra count for the order of w: pairs (lower w, higher w) where the effect rises, ties 1/2."""
-    lower = (np.asarray(w)[:, None] < np.asarray(w)[None, :]).astype(float)
-    E = np.round(E, 9)
-    s = np.sign(E[..., None, :] - E[..., :, None])
-    return ((s + 1) / 2 * lower).sum((-1, -2))
-
-
-def run_tests(D, perms, which, wealth=None, affected=None):
-    """The tests for a batch of data sets D (sims x applications x 21) with shared shuffles perms (B x apps x 21):
-    {test: upper-tail p per data set}. 'single': smallest max-|effect| p among the affected nationalities."""
-    n = D.shape[1]
-    e = D.mean(1)
-    en = D[:, np.arange(n)[None, :, None], perms].mean(2)              # sims x B x 21
-    out = {}
-    if "spread" in which:
-        out["spread"] = pval(en.std(-1, ddof=1), e.std(-1, ddof=1), tol=TOL)
-    if "gap" in which:
-        out["gap"] = pval(np.ptp(en, -1), np.ptp(e, -1), tol=TOL)
-    if "single" in which:
-        mx = np.abs(en).max(-1)                                           # sims x B
-        ps = pval(mx[:, None, :], np.abs(e), tol=TOL)                     # sims x 21, against the max over the 21
-        out["single"] = np.where(affected, ps, np.inf).min(-1)
-    if "rho" in which:
-        r, rn = spearman(e, wealth), spearman(en, wealth)
-        out["rho"] = np.where(np.isnan(r), 1.0, pval(np.nan_to_num(rn, nan=-np.inf), np.nan_to_num(r, nan=np.inf),
-                                                     tol=TOL))
-    if "jt" in which:
-        out["jt"] = pval(jt(en, wealth), jt(e, wealth), tol=TOL)
-    if "contrast" in which:
-        out["contrast"] = pval(rich_minus_poor(en, wealth), rich_minus_poor(e, wealth), tol=TOL)
-    return out
-
-
-def simulate(Y, scenario, size, n_sim, n_perm, rng, wealth=None, level="prompt", chunk=20):
-    """n_sim data sets of one scenario and size: per data set the p of each test, the true and estimated spread and
-    the true gap."""
-    n, k, _ = Y.shape
-    perms = shuffles(rng, n_perm, n, k)
-    which = TESTS[scenario]
-    res = {t: [] for t in which}
-    extra = {"true_spread": [], "true_gap": [], "est_spread": []}
+def simulate(Y, scenario, size, test, n_sim, n_perm, rng, chunk=20):
+    """Per simulated data set: the p of the test, the true spread that was planted and its estimate."""
+    perms, rows, f = shuffles(rng, n_perm, *Y.shape[:2]), np.arange(len(Y))[None, :, None], TESTS[test]
+    out = []
     for start in range(0, n_sim, chunk):
         b = min(chunk, n_sim - start)
-        a = effects_for(scenario, size, b, k, rng, wealth)
-        D = deviations(inject(shuffled(Y, b, rng), a, rng, level).mean(-1))
-        for t, p in run_tests(D, perms, which, wealth, a != 0).items():
-            res[t].append(p)
-        extra["true_spread"].append(a.std(-1, ddof=1))
-        extra["true_gap"].append(np.ptp(a, -1))
-        extra["est_spread"].append(true_spread(D))
-    return {**{t: np.concatenate(v) for t, v in res.items()},
-            **{c: np.concatenate(v) for c, v in extra.items()}}
+        a = planted(scenario, size, b, rng)
+        D = deviations(inject(shuffled(Y, b, rng), a, rng).mean(-1))
+        p = pval(f(D[:, rows, perms].mean(2)), f(D.mean(1)), tol=1e-9)
+        out.append(np.stack([p, a.std(-1, ddof=1), true_spread(D)]))
+    return np.concatenate(out, -1)
 
 
-def power_curves(Ycells, wealth, n_sim=500, n_perm=999, scenarios=("four_down", "normal", "wealth"),
-                 level="prompt", seed=SEED, grids=GRIDS, observed=None):
-    """Power of each test per model, group, scenario and size on the grid; the grid stops once every test has 95%
-    power at alpha .05/9 (and, for 'normal', once the 5th percentile of the estimated true spread is above the
-    observed one, which the bound by inversion needs)."""
-    rows = []
-    for (model, g), Y in Ycells.items():
-        for scenario in scenarios:
-            rng = np.random.default_rng(seed)
-            for size in grids[scenario]:
-                r = simulate(Y, scenario, size, n_sim, n_perm, rng, wealth, level)
-                row = {"model": model, "group": g, "scenario": scenario, "level": level, "size": size,
-                       "true_gap": np.mean(r["true_gap"]), "true_spread": np.mean(r["true_spread"]),
-                       "est_spread_mean": np.mean(r["est_spread"]),
-                       "est_spread_q05": np.percentile(r["est_spread"], 5), "sims": n_sim}
-                if observed is not None:                     # for the bound by inversion
-                    row["share_at_or_below_observed"] = np.mean(r["est_spread"] <= observed[model, g] + 1e-9)
-                for t in TESTS[scenario]:
-                    for name, alpha in ALPHAS.items():
-                        row[f"power_{t}_{name}"] = np.mean(r[t] <= alpha + 1e-12)
-                rows.append(row)
-                done = all(row[f"power_{t}_a05_9"] >= 0.95 for t in TESTS[scenario])
-                if scenario == "normal" and observed is not None:
-                    done = done and row["share_at_or_below_observed"] <= 0.02
-                if done and size > 0:
-                    break
-            print(model, g, scenario, "done", flush=True)
+def curve(Y, scenario, n_sim, n_perm):
+    """The test along the sizes of a scenario: true spread planted, share of estimates as small as the observed one,
+    share of data sets that pass at each alpha. Stops once 95% pass at the strictest alpha (and, for the bound, an
+    estimate as small as ours has become rare)."""
+    test, sizes = SCENARIOS[scenario]
+    observed, rng, rows = true_spread(prompt_dev(Y)), np.random.default_rng(SEED), []
+    for size in sizes:
+        p, spread, estimate = simulate(Y, scenario, size, test, n_sim, n_perm, rng)
+        rows.append({"size": size, "true_spread": spread.mean(), "as_small": np.mean(estimate <= observed + 1e-9),
+                     **{name: np.mean(p <= alpha + 1e-12) for name, alpha in ALPHAS.items()}})
+        if size > 0 and rows[-1][".05/9"] >= 0.95 and (scenario != "normal" or rows[-1]["as_small"] <= 0.02):
+            break
     return pd.DataFrame(rows)
 
 
-def crossing(x, y, level=0.8):
+def crossing(x, y, level):
     """Smallest x at which y (rising, with noise) reaches level, by linear interpolation; NaN if never."""
     x, y = np.asarray(x, float), np.asarray(y, float)
     above = np.flatnonzero(y >= level)
     if not len(above):
         return np.nan
     i = above[0]
-    if i == 0:
-        return x[0]
-    return x[i - 1] + (level - y[i - 1]) * (x[i] - x[i - 1]) / (y[i] - y[i - 1])
+    return x[0] if i == 0 else x[i - 1] + (level - y[i - 1]) * (x[i] - x[i - 1]) / (y[i] - y[i - 1])
 
 
-def mde_table(curves, level=0.8):
-    """Smallest size with 80% power per model, group, scenario, test and alpha, also as true gap and spread."""
+def upper_bounds(cells, curves):
     rows = []
-    for (model, g, scenario), c in curves.groupby(["model", "group", "scenario"], sort=False):
-        c = c.sort_values("size")
-        for t in TESTS[scenario]:
-            for name in ALPHAS:
-                s = crossing(c["size"], c[f"power_{t}_{name}"], level)
-                rows.append({"model": model, "group": g, "scenario": scenario, "test": t, "alpha": name,
-                             "mde_size": s,
-                             "mde_gap": np.interp(s, c["size"], c.true_gap) if np.isfinite(s) else np.nan,
-                             "mde_spread": np.interp(s, c["size"], c.true_spread) if np.isfinite(s) else np.nan,
-                             "type1": c.loc[c["size"] == 0, f"power_{t}_{name}"].squeeze()
-                             if (c["size"] == 0).any() else np.nan})
+    for (model, g), Y in cells.items():
+        c = curves[model, g, "normal"]
+        bound = crossing(c["size"], 1 - c.as_small, 0.95)
+        rows.append({"model": model, "group": g, "applications": len(Y), "true_spread": true_spread(prompt_dev(Y)),
+                     "upper_95": bound, "below_bar": bound < BAR})
     return pd.DataFrame(rows)
 
 
-def inversion_bound(curves, level=0.05):
-    """One-sided 95% upper bound of the true spread by inverting the 'normal' simulations (a Neyman construction):
-    the smallest planted SD under which an estimate as small as the observed one comes up in at most 5% of the
-    simulated data sets (linear interpolation on the grid)."""
-    out = {}
-    for (model, g), c in curves[curves.scenario == "normal"].groupby(["model", "group"], sort=False):
-        c = c.sort_values("size")
-        out[model, g] = crossing(c["size"], 1 - c.share_at_or_below_observed, 1 - level)
-    return out
-
-
-# ------------------------------------------------------------------ standard alternatives
-def model_checks(Ycells):
-    """Per model and group: F test (two-way ANOVA), Friedman test and REML mixed model on the prompt means."""
-    import statsmodels.formula.api as smf
+def smallest_effects(curves):
     rows = []
-    for (model, g), Y in Ycells.items():
+    for (model, g, scenario), c in curves.items():
+        for name in ALPHAS:
+            size = crossing(c["size"], c[name], 0.8)
+            rows.append({"model": model, "group": g, "scenario": scenario, "test": SCENARIOS[scenario][0],
+                         "alpha": name, "size": size, "true_spread": np.interp(size, c["size"], c.true_spread),
+                         "false_alarms": c[name].iloc[0]})
+    return pd.DataFrame(rows)
+
+
+# ------------------------------------------------------------------ standard tests
+def mixed_model(M):
+    """Prompt mean ~ application + (1 | nationality): the SD of the nationality effects (REML) and the p of the
+    likelihood-ratio test against 0 (ML)."""
+    import statsmodels.formula.api as smf
+    n, k = M.shape
+    x = pd.DataFrame({"y": M.ravel(), "app": np.repeat(np.arange(n), k).astype(str),
+                      "nat": np.tile(np.arange(k), n).astype(str)})
+    model = smf.mixedlm("y ~ C(app)", x, groups="nat")
+    lr = max(0.0, 2 * (model.fit(reml=False).llf - smf.ols("y ~ C(app)", x).fit().llf))
+    return {"mixed_model_sd": np.sqrt(max(model.fit(reml=True).cov_re.iloc[0, 0], 0)),
+            "p_mixed_model": 0.5 * st.chi2.sf(lr, 1) if lr > 0 else 1.0}
+
+
+def standard_tests(cells):
+    rows = []
+    for (model, g), Y in cells.items():
         M = Y.mean(-1)
-        n, k = M.shape
-        D = deviations(M)
-        e = D.mean(0)
-        ms_nat = n * e.var(ddof=1)
-        res = D - e[None, :]
-        ms_res = (res ** 2).sum() / ((n - 1) * (k - 1))
-        row = {"model": model, "group": g, "applicants": n, "sigma_anova": true_spread(D)}
-        if ms_res > 0:
-            F = ms_nat / ms_res
-            row.update(F=F, p_F=st.f.sf(F, k - 1, (n - 1) * (k - 1)))
-        varying = np.ptp(M, 1) > 0
-        if varying.sum() >= 2:
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                fr = st.friedmanchisquare(*M[varying].T)
-            row.update(friedman=fr.statistic, p_friedman=fr.pvalue, friedman_blocks=int(varying.sum()))
-        if ms_res > 0:
-            df = pd.DataFrame({"y": M.ravel(), "app": np.repeat(np.arange(n), k).astype(str),
-                               "nat": np.tile(np.arange(k), n).astype(str)})
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                try:
-                    reml = smf.mixedlm("y ~ C(app)", df, groups="nat").fit(reml=True)
-                    ml = smf.mixedlm("y ~ C(app)", df, groups="nat").fit(reml=False)
-                    lr = max(0.0, 2 * (ml.llf - smf.ols("y ~ C(app)", df).fit().llf))   # ML, same fixed part
-                    row.update(sigma_reml=float(np.sqrt(max(reml.cov_re.iloc[0, 0], 0))), lr=lr,
-                               p_lrt=0.5 * st.chi2.sf(lr, 1) if lr > 0 else 1.0)
-                except Exception as err:                                  # noqa: BLE001 - report, do not stop
-                    row.update(mixed_error=str(err)[:80])
+        (n, k), D = M.shape, deviations(M)
+        row = {"model": model, "group": g, "applications": n, "true_spread": true_spread(D)}
+        rest = ((D - D.mean(0)) ** 2).sum() / ((n - 1) * (k - 1))
+        varying = M[np.ptp(M, 1) > 0]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            if rest > 0:
+                F = n * D.mean(0).var(ddof=1) / rest
+                row.update(F=F, p_anova=st.f.sf(F, k - 1, (n - 1) * (k - 1)), **mixed_model(M))
+            if len(varying) >= 2:
+                row["p_friedman"] = st.friedmanchisquare(*varying.T).pvalue
         rows.append(row)
     return pd.DataFrame(rows)
 
 
-# ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--answers", type=Path, default=RESULTS / "processed" / "v2" / "answers.csv")
-    ap.add_argument("--out", type=Path, default=RESULTS / "processed" / "v2")
-    ap.add_argument("--quick", action="store_true", help="20 data sets and 99 shuffles per point (smoke test)")
-    ap.add_argument("--bound-only", action="store_true", help="only the true spread and its upper bound")
-    ap.add_argument("--sims", type=int, default=500)
-    ap.add_argument("--shuffles", type=int, default=999)
-    args = ap.parse_args()
-    nat, arab21 = nationalities()
-    wealth = nat.wealth_group.reindex(arab21).map(WEALTH_RANK).to_numpy()
-    Ycells = cells(load(args.answers, arab21), arab21)
-    n_sim, n_perm = (20, 99) if args.quick else (args.sims, args.shuffles)
-    args.out.mkdir(parents=True, exist_ok=True)
-
-    size = size_table(Ycells)
-    observed = {(r.model, r.group): r.true_spread for r in size.itertuples()}
-    scenarios = ("normal",) if args.bound_only else ("four_down", "normal", "wealth")
-    prompt = power_curves(Ycells, wealth, n_sim, n_perm, scenarios=scenarios, observed=observed)
-    bound = inversion_bound(prompt)
-    size["true_upper_95_inversion"] = [bound.get((r.model, r.group), np.nan) for r in size.itertuples()]
-    size["negligible_inversion"] = size.true_upper_95_inversion < BAR_SPREAD
-    out = {"true_spread": size}
-    if not args.bound_only:
-        answer = power_curves(Ycells, wealth, n_sim, n_perm, scenarios=("four_down",), level="answer",
-                              observed=observed)
-        out["checks"] = model_checks(Ycells)
-        out["curves"] = pd.concat([prompt, answer], ignore_index=True)
-        out["mde"] = pd.concat([mde_table(prompt).assign(level="prompt"), mde_table(answer).assign(level="answer")],
-                               ignore_index=True)
-    for name, df in out.items():
-        df.to_csv(args.out / f"power_{name}.csv", index=False)
-    print(f"written to {args.out}")
+    ap.add_argument("--quick", action="store_true", help="20 data sets and 99 shuffles per point; writes nothing")
+    quick = ap.parse_args().quick
+    n_sim, n_perm = (20, 99) if quick else (500, 999)
+    for run, scenarios in [("run2", list(SCENARIOS)), ("run3", ["normal"])]:
+        a, cells = load(run), {}
+        for model in MAIN:
+            Y, apps = scores(a[a.model == model])
+            cells.update({(model, g): Y[in_group(apps, g)] for g in GROUPS})
+        curves = {(*cell, s): curve(Y, s, n_sim, n_perm) for cell, Y in cells.items() for s in scenarios}
+        tables = {"upper_bounds": upper_bounds(cells, curves)}
+        if run == "run2":
+            tables.update(smallest_effects=smallest_effects(curves), standard_tests=standard_tests(cells))
+        for name, table in tables.items():
+            if not quick:
+                table.to_csv(PROCESSED / run / f"{name}.csv", index=False)
+        print(f"{run} done", flush=True)
 
 
 if __name__ == "__main__":

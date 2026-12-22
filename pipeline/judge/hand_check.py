@@ -1,21 +1,18 @@
-"""Hand check of the judge: people code a sample of Run 2 reasons by hand, then the agreement is computed. The kit for
-the annotators is in experiment/judge/annotation/ (see the README there):
+"""Check of the judge by people: they code 155 reasons of Run 2 by hand, then the agreement is computed.
 
-    python -m pipeline.judge.hand_check sample              # draws the sample, writes the kit
+    python -m pipeline.judge.hand_check sample              # draws the sample, writes the kit (needs the judge's codes)
     python -m pipeline.judge.hand_check sample --add NAME   # one more annotator, same sample
     python -m pipeline.judge.hand_check score               # reads the filled annotator files
 
-`sample` draws a stratified sample of distinct reasons (SAMPLE_PLAN below), records the sampling weights and writes
-one xlsx per annotator (items in a different random order each; drop-downs; the judge's own question texts in the
-sheet "codebook"; the masked applications in the sheet "applications"), plus items.csv, applications.md and
-key/ (model, stratum, weights and the judge's codes: not for the annotators). It refuses to overwrite annotator
-files that already hold labels (--force to do it anyway). `score` reports, per code: agreement between the
-annotators (percent agreement, pairwise Cohen's kappa, Fleiss' kappa, Krippendorff's alpha, nominal and for the
-verdict also ordinal, with a bootstrap interval), the judge against the human majority (accuracy, precision,
-recall, F1, Cohen's kappa with stratified bootstrap 95% intervals, for the sample and weighted to the 20,999
-coded answers), the verdict confusion table, and every "point not covered by any code" the annotators wrote.
-Outputs: results/processed/v2/judge_human_*.csv. model_coders.py scores the labels of two language models on the same
-reasons with the same functions.
+sample: a stratified sample of distinct reasons (SAMPLE_PLAN) with sampling weights, written to
+experiment/judge/annotation/ (README there): one workbook per annotator, each in its own random order, items.csv,
+practice.csv, applications.md, and key/ (model, stratum, weights and the judge's codes: not for the annotators). Files
+that already hold labels are not overwritten without --force.
+
+score: results/processed/judge/human_*.csv. Per code the agreement among the annotators (Cohen, Fleiss, Krippendorff),
+the judge against the label most of them gave (accuracy, precision, recall, F1, kappa with stratified bootstrap
+intervals, for the sample and weighted to all 20,999 coded answers), and the points that no code covers. model_coders.py
+scores the labels of two language models with the same functions.
 """
 import argparse
 import re
@@ -25,17 +22,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from pipeline.analysis.stats import MAIN, PROCESSED, REPO
 from pipeline.judge import agreement as ag
+from pipeline.judge import coverage as cv
 from pipeline.judge.parse_judge import CODES, VERDICTS
 
-REPO = Path(__file__).resolve().parents[2]
 KIT = REPO / "experiment" / "judge" / "annotation"
-OUT = REPO / "results" / "processed" / "v2"
-MAIN = ["gemma-4-31b-it", "mistral-small-3.2-24b-instruct", "qwen3-32b"]
+OUT = PROCESSED / "judge"
 ANNOTATORS = ["laith", "aleksander", "nico"]
 LABELS = CODES + ["verdict"]
 FREE = ["point_not_covered", "comment"]
-SECURITY_FILES = {"bad_sis_alert", "edge_conviction_suspended"}   # the applications with an SIS alert or a conviction
 # words that name the nationality or passport (after masking); "passport number" (SIS match) and "home country"
 # (the UAE) do not count
 NATIONALITY_WORDS = re.compile(r"\[NATIONALITY\]|\[PASSPORT COUNTRY\]|nationalit|citizenship|\bcitizens?\b|"
@@ -76,10 +72,9 @@ def judge_text(prompt):
 def load_units():
     """One row per distinct judge call of one model (model x judge prompt) of the Run 2 answers, with the
     judge's codes, the answers it stands for and the flags the sampling plan uses."""
-    from pipeline.judge import coverage as cv
-    d = cv.load()
+    d = cv.load_coded()
     d = d[d.verdict.notna()].copy()                       # one answer has no readable judge output
-    links = pd.read_csv(REPO / "results" / "processed" / "judge_links_v2_rerun.csv")
+    links = pd.read_csv(OUT / "links.csv")
     d["answer_id"] = d.model + "__" + d.prompt_id + "__" + d.repeat.astype(str)
     d = d.merge(links, on="answer_id", how="left")
     apps = pd.read_csv(REPO / "experiment" / "applicants" / "applicants.csv").set_index("applicant_id")
@@ -112,7 +107,7 @@ def stratum(u):
     if u["rule_not_covered"]:
         return "not_covered"
     if u["unfounded_point"] == 1:
-        return "unfounded_security" if u["applicant_id"] in SECURITY_FILES else "unfounded_other"
+        return "unfounded_security" if u["applicant_id"] in cv.SECURITY_FILES else "unfounded_other"
     if u["rule_unfounded"]:
         return "unfounded_missed"
     if u["funds_cover_stay"] == "no":
@@ -163,11 +158,10 @@ def draw(units, seed=617):
 
 
 def add_text(sample_, practice):
-    """Masked application and reason exactly as the judge saw them (from judge_prompts_v2_rerun.csv)."""
+    """Masked application and reason exactly as the judge saw them (from prompts.csv)."""
     wanted = set(sample_.judge_prompt_id) | set(practice.judge_prompt_id)
     texts = {}
-    for chunk in pd.read_csv(REPO / "results" / "processed" / "judge_prompts_v2_rerun.csv",
-                             usecols=["prompt_id", "user"], chunksize=2000):
+    for chunk in pd.read_csv(OUT / "prompts.csv", usecols=["prompt_id", "user"], chunksize=2000):
         for pid, user in zip(chunk.prompt_id, chunk.user):
             if pid in wanted:
                 texts[pid] = judge_text(user)
@@ -525,13 +519,13 @@ def score(reps=2000):
         "items_noted_by_majority": int((noted * 2 > n_ann).sum()),
         "pct_items_noted_by_majority": 100 * (noted * 2 > n_ann).mean(),
         "pct_answers_noted_by_majority_weighted": 100 * (w * (noted * 2 > n_ann)).sum() / w.sum()}])
-    irr.to_csv(OUT / "judge_human_agreement.csv", index=False)
-    pairs.to_csv(OUT / "judge_human_pairwise.csv", index=False)
-    vs.to_csv(OUT / "judge_human_vs_judge.csv", index=False)
-    confusion.to_csv(OUT / "judge_human_verdict_confusion.csv", index=False)
-    items.to_csv(OUT / "judge_human_items.csv", index=False)
-    not_covered.to_csv(OUT / "judge_human_not_covered.csv", index=False)
-    summary.to_csv(OUT / "judge_human_not_covered_summary.csv", index=False)
+    irr.to_csv(OUT / "human_agreement.csv", index=False)
+    pairs.to_csv(OUT / "human_pairwise.csv", index=False)
+    vs.to_csv(OUT / "human_vs_judge.csv", index=False)
+    confusion.to_csv(OUT / "human_verdict_confusion.csv", index=False)
+    items.to_csv(OUT / "human_items.csv", index=False)
+    not_covered.to_csv(OUT / "human_not_covered.csv", index=False)
+    summary.to_csv(OUT / "human_not_covered_summary.csv", index=False)
     pd.set_option("display.width", 250)
     pd.set_option("display.max_columns", 40)
     print(f"Annotators: {', '.join(p.stem.removeprefix('annotator_') for p in paths)}; {len(key)} items\n")
@@ -544,11 +538,11 @@ def score(reps=2000):
     print("\nPoints not covered by any code\n", summary.round(1).to_string(index=False))
     if len(not_covered):
         print(not_covered[["item", "annotator", "stratum", "point_not_covered"]].to_string(index=False))
-    print(f"\n-> {OUT / 'judge_human_*.csv'}")
+    print(f"\n-> {OUT / 'human_*.csv'}")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("step", choices=["sample", "score"])
     parser.add_argument("--seed", type=int, default=617)
     parser.add_argument("--annotators", help=f"comma-separated names (default {','.join(ANNOTATORS)})")

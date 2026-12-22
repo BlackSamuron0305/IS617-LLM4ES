@@ -1,21 +1,14 @@
-"""The model answers behind the paper, kept in git as gzip files next to where the analysis reads them.
+"""Restore the model answers from the .csv.gz files in git; the analysis reads the .csv files next to them.
 
     python -m pipeline.answers.unpack          # writes every missing .csv from its .csv.gz
     python -m pipeline.answers.unpack --pack   # after new answers were parsed: writes the .csv.gz files again
 
-A .csv that is already there is compared with its .csv.gz. If the two differ, it is left as it is and the command ends
-with an error: move the file away to restore the packed version, or use --pack to store the new one. The gzip files
-carry no name and no date, so packing the same answers twice gives the same bytes.
+A .csv that differs from its .csv.gz is left as it is and the command ends with an error: move the file away to restore
+the packed version, or store the new one with --pack. The judge's codes and links (HELD_BACK) are not in git until the
+annotators have handed in their labels; while they are missing, the command says so and goes on.
 
-The first four files hold one row per answer (parse_answers.py): Run 2, Run 3, the yes/no run and the sentence check.
-The last two (HELD_BACK) hold the judge's codes for the Run 2 answers (parse_judge.py) and which judge call each answer
-used (build_judge_prompts.py). They stay out of git until the annotators have handed in their own labels
-(experiment/judge/annotation/README.md); while they are missing, the command says so and goes on.
-
-Run 1 is too big for git. Its table is in the release data-2026-11-23 with the base prompt in three wordings; the paper
-uses the first. If the released answers.csv lies in results/processed/legacy_3_wordings/ (README.md, "Getting the data")
-and results/processed/answers.csv is missing, the command writes the latter: the rows of wording 1.
-Only the Python standard library is needed.
+Run 1 is too big for git. Its released table (README.md, "Getting the data") holds the base prompt in three wordings;
+the command writes the rows of the first, the one of the paper, to run1/answers.csv if that file is missing.
 """
 import argparse
 import csv
@@ -24,9 +17,9 @@ import io
 from pathlib import Path
 
 PROCESSED = Path(__file__).resolve().parents[2] / "results" / "processed"
-HELD_BACK = ["judge_codes_v2_rerun.csv", "judge_links_v2_rerun.csv"]
-FILES = ["v2/answers.csv", "v3/answers.csv", "yn/answers.csv", "h3/answers.csv", *HELD_BACK]
-RUN1, RUN1_RELEASED = "answers.csv", "legacy_3_wordings/answers.csv"
+HELD_BACK = ["judge/codes.csv", "judge/links.csv"]
+FILES = ["run2/answers.csv", "run3/answers.csv", "yes_no/answers.csv", "sentence_check/answers.csv", *HELD_BACK]
+RUN1, RUN1_RELEASED = "run1/answers.csv", "run1/three_wordings/answers.csv"
 
 
 def packed(path):

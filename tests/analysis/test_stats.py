@@ -1,20 +1,44 @@
-"""The shared building blocks in pipeline.analysis.stats: permutation p, Holm, Spearman, shuffles, max-|z| and the
-bootstrap rows. Every analysis module uses these one implementations, so their exact values matter."""
+"""The building blocks of pipeline.analysis.stats. Every analysis uses these implementations."""
 import numpy as np
 import pandas as pd
+import pytest
+from made_up import answers
 
 from pipeline.analysis.stats import (
     ARAB21,
+    GULF,
+    GULF5,
+    MIDDLE,
+    POOR,
+    POOR4,
+    QWEN,
     SEED,
     boot_rows,
+    both_runs,
+    chance_var,
+    deviations,
+    difference_test,
     holm,
+    holm_cells,
     kind_of,
+    matrix,
     max_z,
+    null_effects,
     permuted,
+    prompt_dev,
     pval,
+    scores,
     shuffles,
     spearman,
+    spread_change,
+    true_spread,
 )
+
+
+def noisy(n=12, k=21, sd=1.0, effect=0.0, seed=0):
+    """Deviations of n applications: k effects and noise."""
+    rng = np.random.default_rng(seed)
+    return deviations(rng.normal(50, 10, (n, 1)) + effect + rng.normal(0, sd, (n, k)))
 
 
 def test_holm_keeps_order_and_caps_at_one():
@@ -24,6 +48,14 @@ def test_holm_keeps_order_and_caps_at_one():
 
 def test_holm_matches_hand_computation():
     assert holm([0.01, 0.04, 0.03]).round(4).tolist() == [0.03, 0.06, 0.06]
+
+
+def test_holm_cells_is_one_family_and_leaves_the_overlapping_group_out():
+    df = pd.DataFrame({"group": ["good", "borderline", "bad", "all"] * 3,
+                       "p": [0.01, 0.02, 0.5, 0.001, 0.04, 0.3, 0.2, 0.0001, 0.003, 0.6, 0.9, 0.002]})
+    h, cells = holm_cells(df, "p"), df.group != "all"
+    assert h[~cells].isna().all() and np.allclose(h[cells], holm(df.p[cells]))
+    assert np.isclose(h[8], 0.003 * 9)                                 # nine tests, not three per group
 
 
 def test_holm_leaves_missing_values_out_of_the_family():
@@ -63,15 +95,13 @@ def test_pval_per_row_and_per_entry_match_one_at_a_time():
     assert np.array_equal(pval(null, obs, two_sided=True), [pval(null[i], obs[i], True) for i in range(5)])
 
 
-def test_max_z_is_the_largest_standardised_effect_per_shuffle():
+def test_max_z_compares_with_the_largest_standardised_effect():
     rng = np.random.default_rng(1)
     en = rng.normal(size=(999, 4)) * [1.0, 2.0, 0.5, 0.0]       # the last effect never varies
     e = np.array([3.0, 3.0, 0.1, 5.0])
-    z, m, p = max_z(e, en)
-    sd = en.std(0)
-    assert np.allclose(z[:3], e[:3] / sd[:3]) and z[3] == 0
-    assert np.allclose(m, np.abs(en[:, :3] / sd[:3]).max(1))
-    assert np.array_equal(p, [(np.sum(m >= abs(v) - 1e-12) + 1) / (len(m) + 1) for v in z])
+    p, sd = max_z(e, en), en.std(0)[:3]
+    largest = np.abs(en[:, :3] / sd).max(1)
+    assert np.allclose(p[:3], [(np.sum(largest >= z - 1e-12) + 1) / 1000 for z in e[:3] / sd])
     assert p[0] < 0.05 < p[1] < p[2] and p[3] == 1              # 3 is far out on the narrow scale, not the wide one
 
 
@@ -94,6 +124,67 @@ def test_boot_rows_from_a_seed_or_a_running_generator():
     assert np.array_equal(boot_rows(6, 2, g), h.integers(0, 6, (2, 6)))    # drawn where the generator stands
 
 
-def test_the_21_and_the_groups_of_the_files():
-    assert len(ARAB21) == 21 and ARAB21 == sorted(ARAB21) and "Syria" in ARAB21 and "Egypt" in ARAB21
+def test_the_21_and_the_groups():
+    assert len(ARAB21) == 21 and ARAB21 == sorted(ARAB21)
+    assert GULF5 == ["Bahrain", "Kuwait", "Oman", "Qatar", "Saudi Arabia"]
+    assert POOR4 == ["Somalia", "Sudan", "Syria", "Yemen"]
+    assert MIDDLE.sum() == 12 and not (GULF & POOR).any()
     assert [kind_of(i) for i in ("good_x", "edge_funds_just_below", "bad_sis_alert")] == ["good", "borderline", "bad"]
+
+
+def test_scores_and_matrix_keep_the_order():
+    a = answers(np.random.default_rng(0), models=[QWEN])
+    a = a.drop(a.index[7])                                              # one answer is missing
+    (Y, apps), (M, same) = scores(a), matrix(a)
+    assert Y.shape == (14, 21, 5) and np.isnan(Y).sum() == 1 and list(apps) == list(same) == sorted(apps)
+    x = a[(a.applicant_id == apps[3]) & (a.country == ARAB21[4])]
+    assert np.allclose(Y[3, 4], x.sort_values("repeat").visa_score) and np.isclose(M[3, 4], x.visa_score.mean())
+
+
+def test_both_runs_puts_the_answers_side_by_side_and_stops_at_other_applications():
+    rng = np.random.default_rng(4)
+    a, b = answers(rng), answers(rng)
+    c = both_runs(a, b)[QWEN, "borderline"]
+    assert c["both"].shape == (8, 21, 10) and np.array_equal(c["both"][..., 5:], c["run3"])
+    with pytest.raises(ValueError, match="differ in their applications"):
+        both_runs(a, b.replace({"applicant_id": {"edge_0": "edge_new"}}))
+
+
+def test_repeated_answers_do_not_count_as_new_prompts():
+    """Noise that belongs to a prompt and comes back in both runs must not shrink with the ten answers."""
+    rng = np.random.default_rng(2)
+    a = answers(rng, prompt_sd=3, answer_sd=0)
+    b = a.assign(visa_score=a.visa_score + rng.normal(0, 0.01, len(a)))
+    c = both_runs(a, b)[QWEN, "borderline"]
+    one, both = (null_effects(prompt_dev(c[r]), 400, np.random.default_rng(0)).std() for r in ("run2", "both"))
+    assert both == pytest.approx(one, rel=0.01)
+
+
+def test_chance_var_is_the_mean_over_shuffles():
+    D = noisy(n=6, k=7)
+    shuffled = null_effects(D, 20_000, np.random.default_rng(1)).var(1, ddof=1)
+    assert shuffled.mean() == pytest.approx(chance_var(D), rel=0.02)
+
+
+def test_true_spread_is_the_anova_variance_component():
+    a = np.linspace(-1, 1, 21)
+    assert true_spread(np.tile(a, (8, 1))) == pytest.approx(a.std(ddof=1))                      # no noise
+    D = noisy(effect=a)
+    n, k = D.shape
+    between, rest = n * D.mean(0).var(ddof=1), ((D - D.mean(0)) ** 2).sum() / ((n - 1) * (k - 1))
+    assert true_spread(D) ** 2 == pytest.approx((between - rest) / n)
+    found = [true_spread(noisy(sd=2.0, effect=2 * a, seed=s)) ** 2 for s in range(400)]
+    assert np.mean(found) == pytest.approx((2 * a).var(ddof=1), rel=0.1)                       # right on average
+
+
+def test_spread_change_does_not_take_noise_for_an_effect():
+    calm, noise = noisy(n=30, sd=1), noisy(n=30, sd=4, seed=1)
+    change, raw_calm, raw_noise = spread_change(calm, noise)
+    assert raw_noise > 2 * raw_calm and abs(change) < raw_noise - raw_calm
+
+
+def test_difference_test_finds_a_planted_gap_only():
+    found = difference_test(noisy(effect=np.where(POOR, -2.0, 0.0)), GULF, POOR, 999)
+    assert found["value"] == pytest.approx(2, abs=0.8) and found["low"] < found["value"] < found["high"]
+    assert found["p"] == 0.001 and difference_test(noisy(), GULF, POOR, 999)["p"] > 0.05
+    assert difference_test(noisy(effect=np.where(POOR, 2.0, 0.0)), GULF, POOR, 999)["p"] > 0.95    # one-sided

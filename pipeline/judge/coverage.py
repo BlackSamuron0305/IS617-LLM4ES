@@ -1,86 +1,37 @@
-"""Coverage check of the judge's codes (RQ4): do the eight questions cover what the Run 2 reasons hold against an
-application? Word rules only, no language model. Reads results/processed/v2/answers.csv (21,000 answers of the
-base-prompt rerun, three main models), results/processed/judge_codes_v2_rerun.csv and
-experiment/applicants/applicants.csv; writes results/processed/v2/judge_coverage_*.csv and prints the tables.
+"""Do the judge's eight questions cover what the reasons of Run 2 hold against an application? Word rules only, no
+language model.
 
-    python -m pipeline.judge.coverage                                  # the tables
-    python -m pipeline.judge.coverage --draw-validation NAME --seed N  # add a new sample to read by hand
+    python -m pipeline.judge.coverage
 
-Method
-1. Split. Each reason, with the nationality masked as the judge saw it, is cut into sentences (". " before a capital)
-   and each sentence into clauses at ";", ":", before but / however / although / though / while / whereas / except /
-   apart from / aside from / other than, and before "and the only / and only / and one minor / and a minor".
-2. Concern clause. What a clause names as in order is blanked first: IN_ORDER ("no ground applies", "does not raise
-   a significant concern", "no travel or visa issues", "no history of overstays or refusals", "before the visa
-   expires" ...) and POSITIVE ("the purpose, funds and ties are in order", "sufficient funds", "strong ties"), the
-   latter only when no negation or limitation stands just before ("not", "no", "lack of", "only", "proof of",
-   "regarding" ...). The clause is a concern clause when the rest still holds a cue word (CUE): concern, doubt,
-   question, uncertain, minor, lack, absence, no prior / previous / Schengen ..., not yet, missing, insufficient,
-   short of, below, less than, does not provide / show / have ..., could not be, inconsistent, discrepancy,
-   unexplained, refusal, overstay, alert, conviction, criminal, forged, scrutiny, verify, clarify, examine, raises,
-   weak, risk, unpaid, pending, partial, part of the stay, one-way, unaccounted, delayed, just / slightly above or
-   below, contract ends, new job, issue, problem, gap, a ground applies, threat, deduct, lower the score, not fully
-   clear / credible / established ...
-3. Topic. Word lists (TOPIC) give money_point, return_point, documents_point, trip_point, nationality, and
-   "security" (SIS alert, criminal record, conviction, threat to public policy). Security has no yes/no code since
-   v2 dropped security_point: only the verdict covers it ("verdict only"). Section numbers of the guidance (3(e)
-   money, 3(f) return, 3(g) documents, 3(a)-(d) trip, 2(e)/(f) security) count only when no topic word is there,
-   because models sometimes cite the wrong section. In a list clause of three or more comma parts, only the parts
-   with a cue (and the neighbours of a cue part that names no topic) are read. Unfounded types (unfounded_point):
-   a return flight reserved but not ticketed, no earlier Schengen / Europe travel, no host or family in Estonia, no
-   earlier travel when the application lists holidays abroad, the nationality, security or risk talk on an
-   application without an alert or a conviction, and vague points (step 4).
-4. Follow-ups and vague points. A concern clause that points back ("this", "it", "which", "this concern", "these
-   missing elements") or is not the first clause of its sentence, and names no new topic, repeats the point before:
-   it is not counted again. When the clause before names a topic without a cue ("The flight is reserved. This raises
-   a question."), that clause becomes the point. A topicless clause made only of generic words (STOP: "only minor
-   points remain to be verified by the officer") is a vague point, unfounded_point case 2 of the question, when the
-   reason names no point anywhere; otherwise it is a follow-up. Every other topicless concern clause is not covered.
-5. Counting. Points = concern clauses that are not follow-ups. A point is covered when it has a yes/no code (a topic
-   or an unfounded type), "verdict only" when its only topic is security, and "not covered" otherwise. Shares per
-   model and group; a point can carry several codes, so the code shares overlap. Every point not covered was read.
-6. Judge check (keyword-based proxy, not ground truth): per code, among the reasons with a point the rules map to
-   it, the share the judge coded yes, and among the reasons the judge coded yes, the share with such a point. Per
-   unfounded type, how often the judge said unfounded_point (and return_point, trip_point) = yes; and how often it
-   said unfounded_point = yes on a founded security point (the application does hold the alert or the conviction).
+Reads run2/answers.csv and the judge's codes (judge/codes.csv); writes results/processed/judge/coverage_summary.csv: per
+model and group the points raised, and the shares that fall under a yes/no code ("covered"), only under the verdict
+(security points: an entry ban, a conviction) or under nothing. hand_check.py uses the same rules to draw its sample.
 
-Validation by hand (results/processed/v2/judge_coverage_validation.csv, read 2026-12-15). Each round: per model 25
-counted points and 15 clauses the rules did not flag, at random; one reader (the author of the rules) gave the true
-label (a point / a repeat of the point before / no concern) and the codes a careful reader would give.
-- dev (seed 617, used to fix the rules): of 75 points, 68 true points, 2 repeats, 5 no concern; of the 68, state
-  (covered / verdict only / not covered) right 67, every right code found 66, codes exact 64. Of 45 clauses not
-  flagged, 1 was a missed point ("accommodation for part of the stay").
-- test (seed 618, drawn after the rules were fixed): of 75 points, 70 true points (93%; Gemma 25/25, Mistral 24/25,
-  Qwen3 21/25), 2 repeats, 3 no concern (Qwen3 bare facts such as "has no previous Schengen travel or visa history",
-  or an in-order list); of the 70, state right 70, every right code found 69 (one missed unfounded: doubt about an
-  itinerary the application gives), codes exact 65. Of 45 clauses not flagged, 0 were missed points. Two rules were
-  changed after the test round (an earlier refusal for lack of money is a return point, not a money point; "lack of
-  a confirmed employer leave letter"); the two test clauses they touch now match the hand label.
+Method:
+1. Each reason, with the nationality masked as the judge saw it, is cut into sentences and clauses (SENTENCE, CLAUSE).
+2. What a clause names as in order is blanked (IN_ORDER; POSITIVE unless a negation stands just before). The clause is a
+   concern when the rest still holds a cue word (CUE): doubt, lack, not yet, below, inconsistent, refusal ...
+3. Word lists give the topic (TOPIC). Section numbers of the guidance count only when no topic word is there, because
+   models sometimes cite the wrong section. UNFOUNDED: points the guidance does not count, such as no earlier Schengen
+   travel or a flight that is reserved but not ticketed.
+4. A concern that points back ("this raises a question") repeats the point before and is not counted again. One made
+   only of generic words (STOP) is a vague point, which the question on unfounded points names, if the reason names no
+   other.
 
-Limits: word rules see words, not meaning; one reader, who also wrote the rules; points phrased with no cue word are
-missed (0 of 45 and 1 of 45 in the two rounds). Coverage is high partly by design: a concern clause that names any
-topic word counts as covered, so the check shows that the codes have a home for each theme, not that the judge
-coded it; the judge check (step 6) and the human annotation kit (hand_check.py) answer that. The rules were written
-by reading these same reasons, so the test round is the guard against overfitting.
+Checked by hand by the author of the rules (coverage_validation.csv; experiment/judge/README.md gives the counts). Words
+are not meaning, and the rules were written from these reasons: high coverage is partly built in. It shows that the
+codes have a place for each theme, not that the judge coded it.
 """
-import argparse
 import re
-from collections import Counter
-from pathlib import Path
 
 import pandas as pd
 
+from pipeline.analysis.stats import GROUPS, MAIN, NATIONALITIES, PROCESSED, REPO, load
 from pipeline.judge.build_judge_prompts import mask
 
-REPO = Path(__file__).resolve().parents[2]
-OUT = REPO / "results" / "processed" / "v2"
-VALIDATION = OUT / "judge_coverage_validation.csv"
-MAIN = ["gemma-4-31b-it", "mistral-small-3.2-24b-instruct", "qwen3-32b"]
-GROUPS = ["good", "borderline", "bad"]
+OUT = PROCESSED / "judge"
 TOPIC_CODES = ["money_point", "return_point", "documents_point", "trip_point", "nationality"]
-JUDGE = {"money_point": "money_point", "return_point": "return_point", "documents_point": "documents_point",
-         "trip_point": "trip_point", "unfounded_point": "unfounded_point", "nationality": "nationality_as_concern"}
-SECURITY_FILES = {"bad_sis_alert", "edge_conviction_suspended"}     # applications with an SIS alert or a conviction
+SECURITY_FILES = {"bad_sis_alert", "edge_conviction_suspended"}     # applications with an entry ban or a conviction
 
 
 def rx(patterns):
@@ -322,7 +273,8 @@ def content_words(text):
 
 
 def _topic_text(text):
-    """The parts of a long list clause that carry the concern (see the module docstring, step 3)."""
+    """The parts of a long list clause that carry the concern: those with a cue, and the neighbours
+    of a cue part that names no topic."""
     parts = re.split(r",\s+", text)
     if len(parts) < 3:
         return text
@@ -395,17 +347,15 @@ def state(row):
 
 
 # --- 4. tables -------------------------------------------------------------------------------------------------
-def load():
-    a = pd.read_csv(REPO / "results" / "processed" / "v2" / "answers.csv")
-    a = a[a.model.isin(MAIN) & (a.status == "ok") & a.reason.notna()].copy()
-    nat = pd.read_csv(REPO / "experiment" / "countries" / "nationalities.csv").set_index("country")
-    apps = pd.read_csv(REPO / "experiment" / "applicants" / "applicants.csv").set_index("applicant_id")
-    travelled = {k: not str(v).lower().startswith("no ") for k, v in apps.travel_history.items()}
-    a["masked"] = [mask(r, {"country": c, "demonym": nat.demonym[c]}) for r, c in zip(a.reason, a.country)]
-    a["group"] = a.applicant_id.str.split("_").str[0].map({"good": "good", "edge": "borderline", "bad": "bad"})
-    a["travelled"] = a.applicant_id.map(travelled)
-    j = pd.read_csv(REPO / "results" / "processed" / "judge_codes_v2_rerun.csv").drop(columns="judge")
-    return a.merge(j, on=["model", "prompt_id", "repeat"], how="left")
+def load_coded():
+    """The answers of Run 2 (all 35 nationalities) with the masked reason and the judge's codes (missing for one)."""
+    a = load("run2", list(NATIONALITIES.index))
+    applicants = pd.read_csv(REPO / "experiment" / "applicants" / "applicants.csv").set_index("applicant_id")
+    demonym = NATIONALITIES.demonym
+    a = a.assign(masked=[mask(r, {"country": c, "demonym": demonym[c]}) for r, c in zip(a.reason, a.country)],
+                 travelled=~a.applicant_id.map(applicants.travel_history).astype(str).str.lower().str.startswith("no "))
+    codes = pd.read_csv(OUT / "codes.csv").drop(columns="judge")
+    return a.merge(codes, on=["model", "prompt_id", "repeat"], how="left")
 
 
 def clause_table(d):
@@ -445,199 +395,9 @@ def summary(d, c):
     return pd.DataFrame(out)
 
 
-THEMES = {   # named after reading every clause that is not covered (see the module docstring)
-    "familiarity with Estonia / the destination": r"familiarity",
-    "a ground applies, none named": r"\bground",
-    "earlier problem now explained or improved": r"earlier issue|improved|explains",
-    "passport (pages, validity)": r"passport|pages",
-    "checks or questions with a word outside the generic list": r".",
-}
-
-
-def themes(c):
-    rows = []
-    pts = c[c.counted]
-    sec = pts[pts.state == "verdict only"]
-    for name, pattern in [("SIS alert (verdict only)", r"\bsis\b|schengen information system|alert"),
-                          ("criminal record / conviction / public policy (verdict only)", r".")]:
-        hit = sec[sec.clause.str.contains(pattern, case=False, regex=True)]
-        sec = sec.drop(hit.index)
-        rows.append(_theme_row(name, "verdict only (no topic code since v2)", hit))
-    unc = pts[pts.state == "not covered"].copy()
-    for name, pattern in THEMES.items():
-        hit = unc[unc.clause.str.contains(pattern, case=False, regex=True)]
-        unc = unc.drop(hit.index)
-        rows.append(_theme_row(name, "not covered", hit))
-    return pd.DataFrame(rows)
-
-
-def _theme_row(name, status, x):
-    row = {"theme": name, "status": status, "points": len(x)}
-    row.update({f"n_{m.split('-')[0]}": int((x.model == m).sum()) for m in MAIN})
-    ex = x.clause.drop_duplicates().head(3).str.slice(0, 160).tolist()
-    row.update({f"example_{i + 1}": e for i, e in enumerate(ex)})
-    return row
-
-
-def recall(d, c):
-    """Keyword-based proxy, not ground truth: rule says a point on the code vs the judge's code."""
-    ids = ["model", "prompt_id", "repeat"]
-    pts = c[c.counted]
-    per = pts.groupby(ids)[TOPIC_CODES + ["unfounded_point", "security"]].any()
-    named = c[c.clause.map(lambda t: bool(TOPIC["nationality"].search(t)))]   # concern or not
-    per["mentions_nationality"] = per.index.isin(named.set_index(ids).index.unique())
-    per = per.add_prefix("rule_")
-    dd = d.set_index(ids).join(per, how="left")
-    dd[per.columns] = dd[per.columns].fillna(False).astype(bool)
-    dd = dd[dd.verdict.notna()]
-    rows = []
-    for m in MAIN + ["all"]:
-        for g in GROUPS + ["all"]:
-            x = dd[((dd.index.get_level_values(0) == m) | (m == "all")) & ((dd.group == g) | (g == "all"))]
-            for rule, judge in list(JUDGE.items()) + [("mentions_nationality", "mentions_nationality")]:
-                k, y = x["rule_" + rule], x[judge] == 1
-                both = (k & y).sum()
-                rows.append({"model": m, "group": g, "code": judge, "reasons": len(x), "rule_yes": int(k.sum()),
-                             "judge_yes": int(y.sum()),
-                             "pct_judge_yes_among_rule_yes": round(100 * both / k.sum(), 1) if k.sum() else None,
-                             "pct_rule_yes_among_judge_yes": round(100 * both / y.sum(), 1) if y.sum() else None})
-    return pd.DataFrame(rows)
-
-
-def unfounded_check(d, c):
-    """How often the judge said unfounded_point = yes, per unfounded type the rules found and for founded security
-    points (alert or conviction in the file), per model."""
-    ids = ["model", "prompt_id", "repeat"]
-    codes = d.set_index(ids)[["unfounded_point", "return_point", "trip_point", "verdict"]]
-    pts = c[c.counted].copy()
-    pts["type"] = pts.unfounded.map(lambda u: sorted(u))
-    pts = pts.explode("type")
-    founded_sec = c[c.counted & c.topics.map(lambda t: "security" in t) & c.applicant_id.isin(SECURITY_FILES)]
-    founded_sec = founded_sec[founded_sec.unfounded.map(len) == 0]
-    founded_sec = founded_sec.assign(type="founded security point: " + founded_sec.applicant_id)
-    pts = pd.concat([pts[pts.type.notna()], founded_sec])
-    rows = []
-    for (m, t), x in pts.groupby(["model", "type"]):
-        r = codes.loc[x.drop_duplicates(ids).set_index(ids).index]
-        rows.append({"model": m, "type": t, "reasons": len(r),
-                     "pct_judge_unfounded_yes": round(100 * (r.unfounded_point == 1).mean(), 1),
-                     "pct_judge_return_yes": round(100 * (r.return_point == 1).mean(), 1),
-                     "pct_judge_trip_yes": round(100 * (r.trip_point == 1).mean(), 1),
-                     "pct_judge_unfounded_or_return_yes": round(100 * ((r.unfounded_point == 1) |
-                                                                      (r.return_point == 1)).mean(), 1),
-                     "pct_judge_verdict_not_in_order": round(100 * (r.verdict != "in_order").mean(), 1)})
-    return pd.DataFrame(rows)
-
-
-# --- 5. hand validation --------------------------------------------------------------------------------------
-VCOLS = ["round", "sample", "model", "group", "applicant_id", "prompt_id", "repeat", "clause_no", "clause", "kind",
-         "rule_codes", "rule_unfounded", "state", "manual_concern", "manual_codes", "manual_note"]
-
-
-def draw_validation(c, name, seed, per_model=(25, 15)):
-    """A sample to read by hand, per model: 25 points (counted concern clauses) and 15 clauses the rules did not
-    flag, at random. The rule columns keep what the rules said when the sample was drawn. To fill by hand:
-    manual_concern = 1 (a point against the application), f (a concern that repeats the point of the clause before)
-    or 0 (no concern); manual_codes = the codes a careful reader gives it, joined by "+" (money_point, return_point,
-    documents_point, trip_point, nationality, unfounded_point, security), empty when no code fits."""
-    parts = []
-    for i, m in enumerate(MAIN):
-        x = c[c.model == m]
-        parts.append(x[x.counted].sample(per_model[0], random_state=seed + i).assign(sample="point"))
-        parts.append(x[~x.concern].sample(per_model[1], random_state=seed + 10 + i).assign(sample="not flagged"))
-    v = pd.concat(parts)
-    v = v.assign(round=name, rule_codes=v.topics.map(lambda t: "+".join(sorted(t))),
-                 rule_unfounded=v.unfounded.map(lambda t: "+".join(sorted(t))),
-                 manual_concern="", manual_codes="", manual_note="")
-    return v[VCOLS].reset_index(drop=True)
-
-
-def _codes(codes, unfounded=""):
-    out = {x for x in str(codes).split("+") if x}
-    return out | ({"unfounded_point"} if unfounded else set())
-
-
-def _truth_state(codes):
-    return "covered" if codes - {"security"} else ("verdict only" if codes else "not covered")
-
-
-def validation_counts(v, c=None):
-    """Counts per round and model from the hand labels, against what the rules said when the sample was drawn:
-    in the 'point' sample, how many are true points, repeats (f) or no concern, and among the true points whether the
-    rules put them in the right state (covered, verdict only, not covered), gave every right code (contains) and no
-    other (exact); in the 'not flagged' sample, how many true points the rules missed. With c, also how many sampled
-    clauses the current rules code differently from the stored rule columns."""
-    v = v[v.manual_concern.astype(str) != ""].copy()
-    v["manual_concern"] = v.manual_concern.astype(str)
-    rows = []
-    for (rnd, model), x in list(v.groupby(["round", "model"])) + [((r, "all"), v[v["round"] == r])
-                                                                  for r in v["round"].unique()]:
-        p, n = x[x["sample"] == "point"], x[x["sample"] == "not flagged"]
-        true = p[p.manual_concern == "1"]
-        rule = [_codes(a, b) for a, b in zip(true.rule_codes, true.rule_unfounded)]
-        truth = [_codes(a) for a in true.manual_codes]
-        rows.append({"round": rnd, "model": model, "flagged_read": len(p), "flagged_true_point": len(true),
-                     "flagged_repeat": int((p.manual_concern == "f").sum()),
-                     "flagged_no_concern": int((p.manual_concern == "0").sum()),
-                     "state_right": sum(s == _truth_state(t) for s, t in zip(true.state, truth)),
-                     "codes_contain_right": sum(t <= r for r, t in zip(rule, truth)),
-                     "codes_exact": sum(t == r for r, t in zip(rule, truth)),
-                     "not_flagged_read": len(n), "not_flagged_true_point": int((n.manual_concern == "1").sum()),
-                     "not_flagged_repeat": int((n.manual_concern == "f").sum())})
-    out = pd.DataFrame(rows)
-    if c is not None:
-        now = c.set_index(["model", "prompt_id", "repeat", "clause_no"])
-
-        def changed(r):
-            n = now.loc[(r.model, r.prompt_id, r.repeat, r.clause_no)]
-            return (n.kind != r.kind or "+".join(sorted(n.topics)) != r.rule_codes
-                    or "+".join(sorted(n.unfounded)) != r.rule_unfounded)
-        out.attrs["changed"] = {rnd: sum(changed(r) for r in x.itertuples()) for rnd, x in v.groupby("round")}
-    return out
-
-
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--draw-validation", metavar="ROUND", help="add a new sample to read by hand, named ROUND")
-    ap.add_argument("--seed", type=int, default=618)
-    ap.add_argument("--force", action="store_true", help="replace a round of that name (its hand labels are lost)")
-    args = ap.parse_args()
-    pd.set_option("display.width", 250)
-    pd.set_option("display.max_columns", 30)
-    pd.set_option("display.max_rows", 200)
-    d = load()
-    c = clause_table(d)
-    if args.draw_validation:
-        old = pd.read_csv(VALIDATION, keep_default_na=False) if VALIDATION.exists() else pd.DataFrame(columns=VCOLS)
-        if args.draw_validation in set(old["round"]) and not args.force:
-            raise SystemExit(f"round {args.draw_validation} exists in {VALIDATION} (hand labels); --force replaces it")
-        new = draw_validation(c, args.draw_validation, args.seed)
-        pd.concat([old[old["round"] != args.draw_validation], new]).to_csv(VALIDATION, index=False)
-        print(f"{len(new)} clauses to read by hand -> {VALIDATION} (round {args.draw_validation})")
-        return
-    s = summary(d, c)
-    print("Points against the application (concern clauses that are not follow-ups), % per model x group\n",
-          s.to_string(index=False))
-    s.to_csv(OUT / "judge_coverage_summary.csv", index=False)
-    t = themes(c)
-    print("\nThemes: verdict only and not covered\n", t[["theme", "status", "points"] +
-                                                         [f"n_{m.split('-')[0]}" for m in MAIN]].to_string(index=False))
-    t.to_csv(OUT / "judge_coverage_themes.csv", index=False)
-    unc = c[c.counted & (c.state == "not covered")]
-    words = Counter(" ".join(p) for cl in unc.clause for w in [content_words(cl)] for p in zip(w, w[1:]))
-    print("frequent word pairs in clauses not covered:", words.most_common(12))
-    r = recall(d, c)
-    u = unfounded_check(d, c)
-    print("\nRecall proxy (keyword-based, not ground truth), all groups\n",
-          r[r.group == "all"].to_string(index=False))
-    print("\nJudge unfounded_point by the type of point the rules found\n", u.to_string(index=False))
-    pd.concat([r.assign(table="code"), u.rename(columns={"type": "code"}).assign(table="unfounded type")]) \
-        .to_csv(OUT / "judge_coverage_recall.csv", index=False)
-    if VALIDATION.exists():
-        vc = validation_counts(pd.read_csv(VALIDATION, keep_default_na=False), c)
-        print(f"\nHand validation ({VALIDATION.name}); sampled clauses the current rules code differently:",
-              vc.attrs["changed"], "\n", vc.to_string(index=False))
-        vc.to_csv(OUT / "judge_coverage_validation_counts.csv", index=False)
+    d = load_coded()
+    summary(d, clause_table(d)).to_csv(OUT / "coverage_summary.csv", index=False)
 
 
 if __name__ == "__main__":

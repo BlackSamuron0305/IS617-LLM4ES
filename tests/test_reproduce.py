@@ -2,7 +2,7 @@
 from importlib.util import find_spec
 
 from pipeline import reproduce
-from pipeline.reproduce import CODES, KEY, RUN1, STEPS
+from pipeline.reproduce import CODES, KEY, RUN1, SIMULATIONS, STEPS
 
 
 def test_steps_name_real_modules_and_earlier_steps():
@@ -20,18 +20,20 @@ def left_out(tmp_path, monkeypatch, capsys, there=(), argv=()):
         (tmp_path / name).touch()
     monkeypatch.setattr(reproduce, "REPO", tmp_path)
     started = []
-    monkeypatch.setattr(reproduce, "run", lambda name: started.append(name) or (name, 0, "x.csv is not there\ndone", 0))
+    monkeypatch.setattr(reproduce, "run", lambda name, options: started.append((name, options)) or (
+        name, 0, "x.csv is not there\ndone", 0))
     reproduce.main(list(argv))
-    missing = set(STEPS) - set(started)
+    missing = set(STEPS) - {name for name, _ in started}
+    assert {name for name, options in started if options} == (set(SIMULATIONS) if argv else set())
     lines = capsys.readouterr().out.splitlines()
     assert lines.count("  x.csv is not there") == len(started) and "done" not in lines
     last = lines[-1]
-    assert not missing or (last.startswith("Left out") and all(name in last for name in missing))
+    assert not missing or (last.startswith("Not written again") and all(name in last for name in missing))
     return missing
 
 
 def test_missing_inputs_leave_their_steps_out(tmp_path, monkeypatch, capsys):
-    run1, codes = {"run1_base", "rq3_groups", "input_tables"}, {"rerun_judge", "reasons_table", "coverage"}
-    assert left_out(tmp_path, monkeypatch, capsys, argv=["--quick"]) == run1 | codes | {"model_coders", "power"}
+    run1, codes = {"run1_base", "prompt_versions", "run1_checks"}, {"reasons", "coverage"}
+    assert left_out(tmp_path, monkeypatch, capsys, argv=["--quick"]) == run1 | codes | {"model_coders"}
     assert left_out(tmp_path, monkeypatch, capsys, there=[RUN1]) == codes | {"model_coders"}
     assert left_out(tmp_path, monkeypatch, capsys, there=[RUN1, CODES, KEY]) == set()

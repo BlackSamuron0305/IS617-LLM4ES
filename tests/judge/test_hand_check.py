@@ -153,15 +153,15 @@ def test_score_end_to_end_on_made_up_files(tmp_path, monkeypatch):
     monkeypatch.setattr(hc, "KIT", tmp_path)
     monkeypatch.setattr(hc, "OUT", tmp_path / "out")
     hc.score(reps=50)
-    vs = pd.read_csv(tmp_path / "out" / "judge_human_vs_judge.csv")
+    vs = pd.read_csv(tmp_path / "out" / "human_vs_judge.csv")
     row = vs[(vs.code == "money_point") & (vs.model == "all") & (vs.scope == "sample")].iloc[0]
     assert row["accuracy"] == 1 and row["kappa"] == 1          # the majority always equals the judge here
-    agree = pd.read_csv(tmp_path / "out" / "judge_human_agreement.csv").set_index("code")
+    agree = pd.read_csv(tmp_path / "out" / "human_agreement.csv").set_index("code")
     assert agree.loc["verdict", "alpha_nominal"] == 1
     assert agree.loc["money_point", "pct_all_agree"] == pytest.approx(6 / 8)
-    notes = pd.read_csv(tmp_path / "out" / "judge_human_not_covered_summary.csv").iloc[0]
+    notes = pd.read_csv(tmp_path / "out" / "human_not_covered_summary.csv").iloc[0]
     assert notes["items_noted_by_any"] == 1 and notes["items_noted_by_majority"] == 1
-    pairs = pd.read_csv(tmp_path / "out" / "judge_human_pairwise.csv")
+    pairs = pd.read_csv(tmp_path / "out" / "human_pairwise.csv")
     assert {"ann", "bea", "cem", "judge"} == set(pairs.rater_a) | set(pairs.rater_b)
 
 

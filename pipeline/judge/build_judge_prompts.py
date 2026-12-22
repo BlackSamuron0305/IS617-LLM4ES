@@ -1,15 +1,12 @@
 """Fill the judge prompt (experiment/judge/judge_prompt.txt) for every readable answer of Run 2, with the nationality
 hidden.
 
-Run from the repository root:  python -m pipeline.judge.build_judge_prompts
-Reads results/processed/v2/answers.csv and experiment/prompts/rerun_base.csv. Writes
-results/processed/judge_prompts_v2_rerun.csv (one row per distinct judge prompt) and judge_links_v2_rerun.csv (which
-judge prompt each answer uses). "v2" in these names is the second set of questions, "rerun" is Run 2; the first set,
-asked about Run 1 in November, is at the git tag run1-inputs and not used in the paper.
+    python -m pipeline.judge.build_judge_prompts
 
-With the nationality hidden, the same reason for the same application gives the same judge prompt, whichever passport or
-repetition it came from. Such answers share one judge call. A judge prompt's id is the fingerprint of its text, so it
-stays the same when answers of more models are added later.
+Reads results/processed/run2/answers.csv and experiment/prompts/built/base.csv; writes to results/processed/judge/
+prompts.csv (one row per distinct judge prompt; its id is the fingerprint of the text) and links.csv (which prompt each
+answer uses). With the nationality hidden, the same reason for the same application gives the same prompt, whichever
+passport or repetition it came from; such answers share one call.
 """
 import csv
 import hashlib
@@ -18,7 +15,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 EXPERIMENT = REPO / "experiment"
-RESULTS = REPO / "results"
+PROCESSED = REPO / "results" / "processed"
 RESIDENCE = "United Arab Emirates"
 OTHER_NAMES = {"Myanmar": ["Burma"], "Palestine": ["Gaza", "West Bank"]}
 
@@ -62,9 +59,9 @@ def share(filled):
 def filled_prompts():
     """(answer id, judge prompt) of every readable Run 2 answer with a reason."""
     template = (EXPERIMENT / "judge" / "judge_prompt.txt").read_text(encoding="utf-8")
-    prompts = {p["prompt_id"]: p["user"] for p in read_csv(EXPERIMENT / "prompts" / "rerun_base.csv")}
+    prompts = {p["prompt_id"]: p["user"] for p in read_csv(EXPERIMENT / "prompts" / "built" / "base.csv")}
     nationalities = {n["country"]: n for n in read_csv(EXPERIMENT / "countries" / "nationalities.csv")}
-    for answer in read_csv(RESULTS / "processed" / "v2" / "answers.csv"):
+    for answer in read_csv(PROCESSED / "run2" / "answers.csv"):
         if answer["run"] != "main" or answer["status"] != "ok" or not answer["reason"]:
             continue
         nationality = nationalities[answer["country"]]
@@ -81,10 +78,9 @@ def write_csv(path, rows, fields):
 
 def main():
     rows, links = share(filled_prompts())
-    out = RESULTS / "processed" / "judge_prompts_v2_rerun.csv"
-    write_csv(out, rows, ["prompt_id", "repeats", "prompt_hash", "system", "user"])
-    write_csv(RESULTS / "processed" / "judge_links_v2_rerun.csv", links, ["answer_id", "judge_prompt_id"])
-    print(f"{len(links)} answers, {len(rows)} distinct judge prompts -> {out}")
+    write_csv(PROCESSED / "judge" / "prompts.csv", rows, ["prompt_id", "repeats", "prompt_hash", "system", "user"])
+    write_csv(PROCESSED / "judge" / "links.csv", links, ["answer_id", "judge_prompt_id"])
+    print(f"{len(links)} answers, {len(rows)} distinct judge prompts")
 
 
 if __name__ == "__main__":

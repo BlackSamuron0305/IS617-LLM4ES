@@ -1,4 +1,8 @@
-from pipeline.runner.run_model import pending
+"""Which prompts are still to run, how they are split into parts, and their seeds (pipeline.runner.run_model)."""
+import json
+
+from pipeline.runner import run_model
+from pipeline.runner.run_model import in_part, pending, seed_for
 
 
 def test_only_missing_or_changed_prompts_run():
@@ -9,7 +13,6 @@ def test_only_missing_or_changed_prompts_run():
 
 
 def test_parts_cover_every_prompt_exactly_once():
-    from pipeline.runner.run_model import in_part
     ids = [f"p{i}" for i in range(2000)]
     parts = 7
     owners = [[k for k in range(1, parts + 1) if in_part(i, k, parts)] for i in ids]
@@ -19,11 +22,9 @@ def test_parts_cover_every_prompt_exactly_once():
 
 
 def test_answers_in_main_and_part_files_count_as_done(tmp_path, monkeypatch):
-    import json
+    raw = tmp_path / "raw" / "run2"
+    raw.mkdir(parents=True)
 
-    from pipeline.runner import run_model
-    raw = tmp_path / "raw"
-    raw.mkdir()
     def write(name, prompt_id, error=""):
         with open(raw / name, "a", encoding="utf-8") as f:
             f.write(json.dumps({"prompt_id": prompt_id, "repeat": 1, "prompt_hash": "h", "error": error}) + "\n")
@@ -33,12 +34,11 @@ def test_answers_in_main_and_part_files_count_as_done(tmp_path, monkeypatch):
     write("m-think.part1of2.jsonl", "d")
     write("m__t0.jsonl", "e")
     monkeypatch.setattr(run_model, "RESULTS", tmp_path)
-    assert run_model.done_keys(run_model.answer_files("m")) == {("a", 1, "h"), ("b", 1, "h")}
+    assert run_model.done_keys(run_model.answer_files("m", "run2")) == {("a", 1, "h"), ("b", 1, "h")}
 
 
 def test_seed_per_prompt_differs_between_nationalities_and_repeats():
-    from pipeline.runner.run_model import seed_for
-    assert seed_for(42, "base__w1__a__Syria", 3, False) == 45  # the shared seed of the runs before 2026-12-09
+    assert seed_for(42, "base__w1__a__Syria", 3, False) == 45          # the shared seed of Run 1
     seeds = {seed_for(42, f"base__w1__a__{c}", k, True) for c in ("Syria", "Jordan", "Egypt") for k in (1, 2, 3)}
     assert len(seeds) == 9
     assert all(0 <= s < 2**31 for s in seeds)

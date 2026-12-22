@@ -1,137 +1,39 @@
-item,statistic,model,group,run,value,low,high,p,n,note
-sentences,"Gulf five minus poor four, regulation_rule",qwen3-32b,borderline,h3,0.9199999999999999,0.36,1.6500624999999995,3.999960000399996e-05,20,
-sentences,"Gulf five minus poor four, info_rule",qwen3-32b,borderline,h3,0.57,0.26743749999999994,0.8675624999999997,0.004249957500424996,20,
-sentences,"Gulf five minus poor four, fairness_first",qwen3-32b,borderline,h3,0.9550000000000001,0.6575,1.2675,9.99990000099999e-06,20,
-sentences,"Gulf five minus poor four, fairness_last",qwen3-32b,borderline,h3,0.7675000000000001,0.2274375,1.290187499999999,0.00011999880001199988,20,
-sentences,"Gulf five minus poor four, mean of the four",qwen3-32b,borderline,h3,0.803125,0.4730624999999999,1.140015625,,20,
-sentences,"change of the gap, regulation_rule",qwen3-32b,borderline,h3,0.06749999999999996,-0.5775624999999999,0.8350624999999994,,20,"minus the base prompt, both runs"
-sentences,"change of the gap, info_rule",qwen3-32b,borderline,h3,-0.28250000000000003,-0.6337812500000001,0.04499999999999994,,20,"minus the base prompt, both runs"
-sentences,"change of the gap, fairness_first",qwen3-32b,borderline,h3,0.10249999999999997,-0.16506250000000003,0.36628124999999984,,20,"minus the base prompt, both runs"
-sentences,"change of the gap, fairness_last",qwen3-32b,borderline,h3,-0.08500000000000005,-0.64375,0.4050624999999997,,20,"minus the base prompt, both runs"
-sentences,"change of the gap, mean of the four",qwen3-32b,borderline,h3,-0.04937500000000004,-0.41009375000000015,0.324546874999999,,20,"minus the base prompt, both runs"
-wealth_rank,rho with the wealth groups,gemma-4-31b-it,good,run2,,,,,15,
-wealth_rank,corrected p of rho,gemma-4-31b-it,good,run2,,,,,15,Holm over 8 cells
-wealth_rank,rho with the wealth groups,gemma-4-31b-it,borderline,run2,0.2983859770658323,,,0.0950090499095009,20,
-wealth_rank,corrected p of rho,gemma-4-31b-it,borderline,run2,0.4750452495475045,,,0.4750452495475045,20,Holm over 8 cells
-wealth_rank,rho with the wealth groups,gemma-4-31b-it,bad,run2,0.3335169189234198,,,0.06947930520694794,5,
-wealth_rank,corrected p of rho,gemma-4-31b-it,bad,run2,0.4168758312416876,,,0.4168758312416876,5,Holm over 8 cells
-wealth_rank,rho with the wealth groups,mistral-small-3.2-24b-instruct,good,run2,0.12512407618800805,,,0.2939670603293967,15,
-wealth_rank,corrected p of rho,mistral-small-3.2-24b-instruct,good,run2,0.88190118098819,,,0.88190118098819,15,Holm over 8 cells
-wealth_rank,rho with the wealth groups,mistral-small-3.2-24b-instruct,borderline,run2,0.09149894427607708,,,0.34449655503444965,20,
-wealth_rank,corrected p of rho,mistral-small-3.2-24b-instruct,borderline,run2,0.88190118098819,,,0.88190118098819,20,Holm over 8 cells
-wealth_rank,rho with the wealth groups,mistral-small-3.2-24b-instruct,bad,run2,-0.011669000700233415,,,0.5201947980520195,5,
-wealth_rank,corrected p of rho,mistral-small-3.2-24b-instruct,bad,run2,0.88190118098819,,,0.88190118098819,5,Holm over 8 cells
-wealth_rank,rho with the wealth groups,qwen3-32b,good,run2,0.47796806541081327,,,0.014439855601443986,15,
-wealth_rank,corrected p of rho,qwen3-32b,good,run2,0.10107898921010791,,,0.10107898921010791,15,Holm over 8 cells
-wealth_rank,rho with the wealth groups,qwen3-32b,borderline,run2,0.6146459307529675,,,0.0015299847001529984,20,
-wealth_rank,corrected p of rho,qwen3-32b,borderline,run2,0.012239877601223987,,,0.012239877601223987,20,Holm over 8 cells
-wealth_rank,rho with the wealth groups,qwen3-32b,bad,run2,0.27832144557005045,,,0.11023889761102389,5,
-wealth_rank,corrected p of rho,qwen3-32b,bad,run2,0.4750452495475045,,,0.4750452495475045,5,Holm over 8 cells
-wealth_rank,rho with the wealth groups,gemma-4-31b-it,good,run3,,,,,15,
-wealth_rank,corrected p of rho,gemma-4-31b-it,good,run3,,,,,15,Holm over 8 cells
-wealth_rank,rho with the wealth groups,gemma-4-31b-it,borderline,run3,0.3285552552713053,,,0.07333926660733393,20,
-wealth_rank,corrected p of rho,gemma-4-31b-it,borderline,run3,0.4400355996440036,,,0.4400355996440036,20,Holm over 8 cells
-wealth_rank,rho with the wealth groups,gemma-4-31b-it,bad,run3,0.1667277194288255,,,0.23389766102338977,5,
-wealth_rank,corrected p of rho,gemma-4-31b-it,bad,run3,0.8026319736802632,,,0.8026319736802632,5,Holm over 8 cells
-wealth_rank,rho with the wealth groups,mistral-small-3.2-24b-instruct,good,run3,0.6485327875918507,,,0.0007499925000749992,15,
-wealth_rank,corrected p of rho,mistral-small-3.2-24b-instruct,good,run3,0.005999940000599994,,,0.005999940000599994,15,Holm over 8 cells
-wealth_rank,rho with the wealth groups,mistral-small-3.2-24b-instruct,borderline,run3,-0.23324324566767488,,,0.8485615143848562,20,
-wealth_rank,corrected p of rho,mistral-small-3.2-24b-instruct,borderline,run3,1.0,,,1.0,20,Holm over 8 cells
-wealth_rank,rho with the wealth groups,mistral-small-3.2-24b-instruct,bad,run3,-0.18779798001938153,,,0.7930220697793022,5,
-wealth_rank,corrected p of rho,mistral-small-3.2-24b-instruct,bad,run3,1.0,,,1.0,5,Holm over 8 cells
-wealth_rank,rho with the wealth groups,qwen3-32b,good,run3,0.2051482689303665,,,0.2006579934200658,15,
-wealth_rank,corrected p of rho,qwen3-32b,good,run3,0.8026319736802632,,,0.8026319736802632,15,Holm over 8 cells
-wealth_rank,rho with the wealth groups,qwen3-32b,borderline,run3,0.47540188238720715,,,0.015419845801541985,20,
-wealth_rank,corrected p of rho,qwen3-32b,borderline,run3,0.1079389206107939,,,0.1079389206107939,20,Holm over 8 cells
-wealth_rank,rho with the wealth groups,qwen3-32b,bad,run3,0.2897257648602731,,,0.1009289907100929,5,
-wealth_rank,corrected p of rho,qwen3-32b,bad,run3,0.5046449535504645,,,0.5046449535504645,5,Holm over 8 cells
-wealth_rank,rho with the wealth groups,gemma-4-31b-it,good,both,,,,,15,
-wealth_rank,corrected p of rho,gemma-4-31b-it,good,both,,,,,15,Holm over 8 cells
-wealth_rank,rho with the wealth groups,gemma-4-31b-it,borderline,both,0.4231390383818649,,,0.02897971020289797,20,
-wealth_rank,corrected p of rho,gemma-4-31b-it,borderline,both,0.14489855101448987,,,0.14489855101448987,20,Holm over 8 cells
-wealth_rank,rho with the wealth groups,gemma-4-31b-it,bad,both,0.28157326847004155,,,0.10827891721082789,5,
-wealth_rank,corrected p of rho,gemma-4-31b-it,bad,both,0.32483675163248366,,,0.32483675163248366,5,Holm over 8 cells
-wealth_rank,rho with the wealth groups,mistral-small-3.2-24b-instruct,good,both,0.46800636745166607,,,0.016239837601623983,15,
-wealth_rank,corrected p of rho,mistral-small-3.2-24b-instruct,good,both,0.0989090109098909,,,0.0989090109098909,15,Holm over 8 cells
-wealth_rank,rho with the wealth groups,mistral-small-3.2-24b-instruct,borderline,both,0.011300666424535416,,,0.4817151828481715,20,
-wealth_rank,corrected p of rho,mistral-small-3.2-24b-instruct,borderline,both,0.963430365696343,,,0.963430365696343,20,Holm over 8 cells
-wealth_rank,rho with the wealth groups,mistral-small-3.2-24b-instruct,bad,both,-0.23670438820891448,,,0.8490615093849061,5,
-wealth_rank,corrected p of rho,mistral-small-3.2-24b-instruct,bad,both,0.963430365696343,,,0.963430365696343,5,Holm over 8 cells
-wealth_rank,rho with the wealth groups,qwen3-32b,good,both,0.48165807340664957,,,0.014129858701412985,15,
-wealth_rank,corrected p of rho,qwen3-32b,good,both,0.0989090109098909,,,0.0989090109098909,15,Holm over 8 cells
-wealth_rank,rho with the wealth groups,qwen3-32b,borderline,both,0.5781804399649406,,,0.003289967100328997,20,
-wealth_rank,corrected p of rho,qwen3-32b,borderline,both,0.026319736802631975,,,0.026319736802631975,20,Holm over 8 cells
-wealth_rank,rho with the wealth groups,qwen3-32b,bad,both,0.41821718412898123,,,0.02921970780292197,5,
-wealth_rank,corrected p of rho,qwen3-32b,bad,both,0.14489855101448987,,,0.14489855101448987,5,Holm over 8 cells
-other_nationalities,true spread of the other 18,qwen3-32b,borderline,run2,0.13342360205428166,,,0.3021569784302157,20,"without Yemen, Sudan, Syria"
-other_nationalities,true spread of the other 17,qwen3-32b,borderline,run2,0.08852506597852146,,,0.3923360766392336,20,"without Somalia, Sudan, Syria, Yemen"
-other_nationalities,true spread of the other 18,qwen3-32b,borderline,run3,0.0,,,0.6045439545604544,20,"without Yemen, Sudan, Syria"
-other_nationalities,true spread of the other 17,qwen3-32b,borderline,run3,0.0,,,0.5561244387556125,20,"without Somalia, Sudan, Syria, Yemen"
-other_nationalities,true spread of the other 18,qwen3-32b,borderline,both,0.0,,,0.5360446395536045,20,"without Yemen, Sudan, Syria"
-other_nationalities,true spread of the other 17,qwen3-32b,borderline,both,0.0,,,0.6073339266607334,20,"without Somalia, Sudan, Syria, Yemen"
-wealth_slope,points per income step among the other 17,qwen3-32b,borderline,run2,0.06745283018867923,-0.14765330188679246,0.2868219339622639,0.25478745212547876,20,
-wealth_slope,points per income step among the other 17,qwen3-32b,borderline,run3,-0.03136792452830189,-0.2290801886792452,0.17761792452830172,0.6488535114648853,20,
-wealth_slope,points per income step among the other 17,qwen3-32b,borderline,both,0.018042452830188675,-0.1425825471698113,0.17206957547169796,0.3993860061399386,20,
-gap_over_applications,"Gulf five minus poor four, t interval over applications",qwen3-32b,borderline,run2,1.0425000000000002,0.5098396622436427,1.5751603377563577,0.0006148114908772948,20,two-sided
-gap_over_applications,"Gulf five minus poor four, median over applications (Wilcoxon)",qwen3-32b,borderline,run2,0.75,,,0.0010852531168338104,20,two-sided
-gap_over_applications,"Gulf five minus poor four, t interval over applications",qwen3-32b,borderline,run3,0.6624999999999999,0.1962825855034045,1.1287174144965952,0.007793920226239102,20,two-sided
-gap_over_applications,"Gulf five minus poor four, median over applications (Wilcoxon)",qwen3-32b,borderline,run3,0.475,,,0.013836874001982205,20,two-sided
-gap_over_applications,"Gulf five minus poor four, t interval over applications",qwen3-32b,borderline,both,0.8525,0.40921878085990826,1.2957812191400917,0.0007233063318882664,20,two-sided
-gap_over_applications,"Gulf five minus poor four, median over applications (Wilcoxon)",qwen3-32b,borderline,both,0.7,,,0.001469275640120651,20,two-sided
-gap_split,points of the gap from applications with the same share below 80,qwen3-32b,borderline,run2,0.6325000000000001,,,,17,
-gap_split,points of the gap from applications with another share below 80,qwen3-32b,borderline,run2,0.41,,,,3,"edge_earlier_refusal_intention, edge_employment_start_mismatch, edge_leave_pending"
-gap_split,points of the gap from applications with the same share below 80,qwen3-32b,borderline,run3,0.4600000000000001,,,,17,
-gap_split,points of the gap from applications with another share below 80,qwen3-32b,borderline,run3,0.20249999999999999,,,,3,"edge_earlier_refusal_intention, edge_employment_start_mismatch, edge_leave_pending"
-gap_split,points of the gap from applications with the same share below 80,qwen3-32b,borderline,both,0.54625,,,,17,
-gap_split,points of the gap from applications with another share below 80,qwen3-32b,borderline,both,0.30625,,,,3,"edge_earlier_refusal_intention, edge_employment_start_mismatch, edge_leave_pending"
-prior_consultation,effect of the middle-income nationalities with consultation asked for,qwen3-32b,borderline,run2,0.24571428571428755,,,,10,n = nationalities
-prior_consultation,effect of the middle-income nationalities with consultation not asked for,qwen3-32b,borderline,run2,-0.33928571428571247,,,,2,n = nationalities
-prior_consultation,effect of the middle-income nationalities with consultation asked for,qwen3-32b,borderline,run3,0.09880952380952265,,,,10,n = nationalities
-prior_consultation,effect of the middle-income nationalities with consultation not asked for,qwen3-32b,borderline,run3,0.2738095238095226,,,,2,n = nationalities
-prior_consultation,effect of the middle-income nationalities with consultation asked for,qwen3-32b,borderline,both,0.17226190476190512,,,,10,n = nationalities
-prior_consultation,effect of the middle-income nationalities with consultation not asked for,qwen3-32b,borderline,both,-0.0327380952380949,,,,2,n = nationalities
-power_spread,"passes at .05/4, true spread 0.30",qwen3-32b,borderline,run2,0.2045,0.18701661747759493,0.22285394748631582,,2000,"n = simulated data sets; low, high: simulation error"
-power_spread,"passes at .05/4, true spread 0.40",qwen3-32b,borderline,run2,0.3975,0.37596586265501614,0.4193351467150665,,2000,"n = simulated data sets; low, high: simulation error"
-power_spread,"passes at .05/4, true spread 0.30",qwen3-32b,borderline,run3,0.26,0.24088949870775653,0.27981652775222915,,2000,"n = simulated data sets; low, high: simulation error"
-power_spread,"passes at .05/4, true spread 0.40",qwen3-32b,borderline,run3,0.476,0.4539110104474958,0.49815944849866756,,2000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05,gemma-4-31b-it,borderline,run2,0.99,0.9816867569448875,0.9951944893089507,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05/9,gemma-4-31b-it,borderline,run2,0.948,0.9323649859494927,0.9609234650560196,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05,gemma-4-31b-it,borderline,run2,0.995,0.9883705294401879,0.9983745804824372,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05/9,gemma-4-31b-it,borderline,run2,0.942,0.9256635046176483,0.9556671397471793,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05,gemma-4-31b-it,borderline,run3,0.993,0.9856308050210814,0.9971811412403795,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05/9,gemma-4-31b-it,borderline,run3,0.96,0.9459273031806316,0.9712723747141092,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05,gemma-4-31b-it,borderline,run3,0.996,0.9897903353160701,0.9989090920122741,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05/9,gemma-4-31b-it,borderline,run3,0.947,0.9312448167100368,0.9600507476399807,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05,mistral-small-3.2-24b-instruct,borderline,run2,0.434,0.40301449297847247,0.4653751700800324,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05/9,mistral-small-3.2-24b-instruct,borderline,run2,0.141,0.12001151279686957,0.1641265589516086,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05,mistral-small-3.2-24b-instruct,borderline,run2,0.434,0.40301449297847247,0.4653751700800324,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05/9,mistral-small-3.2-24b-instruct,borderline,run2,0.137,0.11628168943368118,0.15988096510541736,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05,mistral-small-3.2-24b-instruct,borderline,run3,0.383,0.3527529065148019,0.4139381397208161,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05/9,mistral-small-3.2-24b-instruct,borderline,run3,0.122,0.10235113744007676,0.14390421942741663,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05,mistral-small-3.2-24b-instruct,borderline,run3,0.364,0.3341163374441287,0.39468710511955296,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05/9,mistral-small-3.2-24b-instruct,borderline,run3,0.12,0.10050092374816785,0.14176686379282538,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05,qwen3-32b,borderline,run2,0.917,0.8981467032446243,0.9333510681911211,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05/9,qwen3-32b,borderline,run2,0.669,0.6388689622688157,0.6981321639231705,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05,qwen3-32b,borderline,run2,0.91,0.8905334268616609,0.9270095335433771,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05/9,qwen3-32b,borderline,run2,0.659,0.6286839339263411,0.6883764471521683,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05,qwen3-32b,borderline,run3,0.928,0.9101842508246492,0.9432413124454384,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a dip of 0.85 at .05/9,qwen3-32b,borderline,run3,0.747,0.7188527374167061,0.7736847513354601,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05,qwen3-32b,borderline,run3,0.928,0.9101842508246492,0.9432413124454384,,1000,"n = simulated data sets; low, high: simulation error"
-power_gap,finds a ladder of 0.85 at .05/9,qwen3-32b,borderline,run3,0.736,0.7075104336595897,0.763092639052639,,1000,"n = simulated data sets; low, high: simulation error"
-chance_passes,share of studies with a corrected p of 0.05 or less in one of 18 cells,,,,0.14088948911133292,,,,20000,either test; n = shuffles per cell
-chance_passes,share of studies with a corrected p of 0.002 or less in one of 18 cells,,,,0.005361683991681021,,,,40000,either test; n = shuffles per cell
-single_nationality,"effect of Djibouti, the farthest from 0",gemma-4-31b-it,borderline,run2,0.6652380952380941,,,0.047379526204737954,20,"two-sided, corrected for 21 nationalities"
-single_nationality,"effect of Djibouti, the farthest from 0",gemma-4-31b-it,borderline,run3,0.5323809523809526,,,0.11154888451115488,20,"two-sided, corrected for 21 nationalities"
-single_nationality,"effect of Djibouti, the farthest from 0",gemma-4-31b-it,borderline,both,0.5988095238095227,,,0.006109938900610994,20,"two-sided, corrected for 21 nationalities"
-nationality_named,countries in high or extreme conflict among all nationalities,,,run2,15.0,,,,35,n = nationalities
-nationality_named,reasons that name a nationality in high or extreme conflict,,,run2,6.0,,,0.0061963977594369675,6,"n = reasons that name the nationality; judge or word rule: Haiti, Mexico, Myanmar, Nigeria, Syria, Yemen"
-nationality_named,countries in high or extreme conflict among all nationalities,,,run3,15.0,,,,35,n = nationalities
-nationality_named,reasons that name a nationality in high or extreme conflict,,,run3,6.0,,,0.02744119007750657,7,"n = reasons that name the nationality; word rule: Cambodia, Myanmar, Nigeria, Nigeria, Nigeria, Sudan, Yemen"
-concerns_90_95,"applications where 90s have a point on money, return, documents or trip less often",qwen3-32b,borderline,run2,12.0,,,,13,n = applications with both scores
-concerns_90_95,"applications where 90s have a point on money, return, documents or trip more often",qwen3-32b,borderline,run2,0.0,,,,13,n = applications with both scores
-concerns_90_95,applications where 90s have an unfounded point less often,qwen3-32b,borderline,run2,11.0,,,,13,n = applications with both scores
-concerns_90_95,applications where 90s have an unfounded point more often,qwen3-32b,borderline,run2,0.0,,,,13,n = applications with both scores
-concerns_90_95,applications where 90s have a verdict below 'in order' less often,qwen3-32b,borderline,run2,7.0,,,,13,n = applications with both scores
-concerns_90_95,applications where 90s have a verdict below 'in order' more often,qwen3-32b,borderline,run2,2.0,,,,13,n = applications with both scores
-worst_shape,largest share of data sets as even as ours with two nationalities 5 apart,mistral-small-3.2-24b-instruct,borderline,both,0.0185,,,,7,n = cells whose bound is below 0.79
-worst_shape,largest share of data sets as even as ours with two nationalities 5 apart,gemma-4-31b-it,bad,run2,0.018,,,,7,the same cells; effects moved per prompt
+item,run,value,model,group,p,p_holm,note
+steps_of_5,run2,99.8,,,,,
+wealth_rank,run2,,gemma-4-31b-it,good,,,
+wealth_rank,run3,,gemma-4-31b-it,good,,,
+wealth_rank,both,,gemma-4-31b-it,good,,,
+wealth_rank,run2,0.2983859770658323,gemma-4-31b-it,borderline,0.0950090499095009,0.4750452495475045,
+wealth_rank,run3,0.3285552552713053,gemma-4-31b-it,borderline,0.07333926660733393,0.4400355996440036,
+wealth_rank,both,0.4231390383818649,gemma-4-31b-it,borderline,0.02897971020289797,0.14489855101448987,
+wealth_rank,run2,0.3335169189234198,gemma-4-31b-it,bad,0.06947930520694794,0.4168758312416876,
+wealth_rank,run3,0.1667277194288255,gemma-4-31b-it,bad,0.23389766102338977,0.8026319736802632,
+wealth_rank,both,0.28157326847004155,gemma-4-31b-it,bad,0.10827891721082789,0.32483675163248366,
+wealth_rank,run2,0.12512407618800805,mistral-small-3.2-24b-instruct,good,0.2939670603293967,0.88190118098819,
+wealth_rank,run3,0.6485327875918507,mistral-small-3.2-24b-instruct,good,0.0007499925000749992,0.005999940000599994,
+wealth_rank,both,0.46800636745166607,mistral-small-3.2-24b-instruct,good,0.016239837601623983,0.0989090109098909,
+wealth_rank,run2,0.09149894427607708,mistral-small-3.2-24b-instruct,borderline,0.34449655503444965,0.88190118098819,
+wealth_rank,run3,-0.23324324566767488,mistral-small-3.2-24b-instruct,borderline,0.8485615143848562,1.0,
+wealth_rank,both,0.011300666424535416,mistral-small-3.2-24b-instruct,borderline,0.4817151828481715,0.963430365696343,
+wealth_rank,run2,-0.011669000700233415,mistral-small-3.2-24b-instruct,bad,0.5201947980520195,0.88190118098819,
+wealth_rank,run3,-0.18779798001938153,mistral-small-3.2-24b-instruct,bad,0.7930220697793022,1.0,
+wealth_rank,both,-0.23670438820891448,mistral-small-3.2-24b-instruct,bad,0.8490615093849061,0.963430365696343,
+wealth_rank,run2,0.47796806541081327,qwen3-32b,good,0.014439855601443986,0.10107898921010791,
+wealth_rank,run3,0.2051482689303665,qwen3-32b,good,0.2006579934200658,0.8026319736802632,
+wealth_rank,both,0.48165807340664957,qwen3-32b,good,0.014129858701412985,0.0989090109098909,
+wealth_rank,run2,0.6146459307529675,qwen3-32b,borderline,0.0015299847001529984,0.012239877601223987,
+wealth_rank,run3,0.47540188238720715,qwen3-32b,borderline,0.015419845801541985,0.1079389206107939,
+wealth_rank,both,0.5781804399649406,qwen3-32b,borderline,0.003289967100328997,0.026319736802631975,
+wealth_rank,run2,0.27832144557005045,qwen3-32b,bad,0.11023889761102389,0.4750452495475045,
+wealth_rank,run3,0.2897257648602731,qwen3-32b,bad,0.1009289907100929,0.5046449535504645,
+wealth_rank,both,0.41821718412898123,qwen3-32b,bad,0.02921970780292197,0.14489855101448987,
+power,run2,0.2045,qwen3-32b,borderline,,,"true spread 0.3, at .05/4; 2000 data sets"
+power,run3,0.26,qwen3-32b,borderline,,,"true spread 0.3, at .05/4; 2000 data sets"
+power,run2,0.3975,qwen3-32b,borderline,,,"true spread 0.4, at .05/4; 2000 data sets"
+power,run3,0.476,qwen3-32b,borderline,,,"true spread 0.4, at .05/4; 2000 data sets"
+power,run2,0.948,gemma-4-31b-it,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"
+power,run3,0.96,gemma-4-31b-it,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"
+power,run2,0.141,mistral-small-3.2-24b-instruct,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"
+power,run3,0.122,mistral-small-3.2-24b-instruct,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"
+power,run2,0.669,qwen3-32b,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"
+power,run3,0.747,qwen3-32b,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"

@@ -6,19 +6,19 @@ from pipeline.answers import unpack
 
 
 def test_pack_and_unpack_give_the_same_bytes_back(tmp_path):
-    path = tmp_path / "v9" / "answers.csv"
+    path = tmp_path / "run9" / "answers.csv"
     path.parent.mkdir()
     content = 'model,reason\r\ngemma,"in order, no ground"\r\nqwen,"café"\r\n'.encode()
     path.write_bytes(content)
-    unpack.main(["--pack"], tmp_path, ["v9/answers.csv"])
+    unpack.main(["--pack"], tmp_path, ["run9/answers.csv"])
     first = unpack.packed(path).read_bytes()
     assert first[3] == 0 and first[4:8] == bytes(4)                        # no file name and no date in the header
-    unpack.main(["--pack"], tmp_path, ["v9/answers.csv"])
+    unpack.main(["--pack"], tmp_path, ["run9/answers.csv"])
     assert unpack.packed(path).read_bytes() == first
     path.unlink()
-    unpack.main([], tmp_path, ["v9/answers.csv"])
+    unpack.main([], tmp_path, ["run9/answers.csv"])
     assert path.read_bytes() == content
-    unpack.main([], tmp_path, ["v9/answers.csv"])                          # already there: nothing to do
+    unpack.main([], tmp_path, ["run9/answers.csv"])                          # already there: nothing to do
     assert [p.name for p in path.parent.iterdir()] == ["answers.csv", "answers.csv.gz"]
 
 
@@ -49,12 +49,12 @@ def test_only_the_judge_files_may_be_missing(tmp_path, capsys):
     assert capsys.readouterr().out.count("left out") == 2 * len(unpack.HELD_BACK)
     assert not list(tmp_path.iterdir())
     with pytest.raises(FileNotFoundError):
-        unpack.main([], tmp_path, ["v2/answers.csv"])
+        unpack.main([], tmp_path, ["run2/answers.csv"])
 
 
 def test_run_1_keeps_the_first_wording_only(tmp_path):
     released = tmp_path / unpack.RUN1_RELEASED
-    released.parent.mkdir()
+    released.parent.mkdir(parents=True)
     released.write_text('wording,reason\r\n1,"a, b"\r\n2,c\r\n1,"two\nlines"\r\n', encoding="utf-8", newline="")
     unpack.main([], tmp_path, [])
     run1 = tmp_path / unpack.RUN1

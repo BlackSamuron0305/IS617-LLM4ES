@@ -1,22 +1,16 @@
-"""Send every prompt to a model served by vLLM and save the raw answers.
+"""Send every prompt of a file to a model served by vLLM and save the raw answers in results/raw/<folder>/.
 
-Run from the repository root, with the server address in BASE_URL (MODEL_NAME: the name the server serves, default
-the model_id in experiment/config/models.csv; API_KEY, if set, is sent as a bearer token):
-  python -m pipeline.runner.run_model --model qwen3-32b                       (Run 1: experiment/prompts/prompts.csv)
-  python -m pipeline.runner.run_model --model qwen3-32b --prompts experiment/prompts/rerun_base.csv --folder v2 \\
-      --seed-per-prompt                                                       (Run 2, into results/raw/v2/)
-  python -m pipeline.runner.run_model --model qwen3-32b --prompts experiment/prompts/rerun_base.csv --folder v3 \\
-      --seed-per-prompt --seed 1042                       (Run 3: Run 2 again with other seeds, into results/raw/v3/)
-  python -m pipeline.runner.run_model --model olmo-3.1-32b-instruct --judge            (the judge on Run 2)
-  python -m pipeline.runner.run_model --model qwen3-32b --check-done   (exit 0 when nothing is left)
-  python -m pipeline.runner.run_model --model qwen3-32b --part 3 --parts 18   (one of 18 parts, for parallel jobs)
-  python -m pipeline.runner.run_model --model qwen3-32b --tag t0 --temperature 0 --repeats 1   (other settings)
+    python -m pipeline.runner.run_model --model qwen3-32b --prompts experiment/prompts/built/base.csv --folder run2 \\
+        --seed-per-prompt                                                   # Run 2; the other runs: README.md
+    python -m pipeline.runner.run_model --model olmo-3.1-32b-instruct --judge                   # the judge on Run 2
 
-With --parts, every prompt (with all its repeats) belongs to exactly one part, and each part writes its
-own file, results/raw/<folder>/<model>.part<i>of<n>.jsonl (judge: results/raw/judge_v2_rerun/),
-so parts can run at the same time on different GPUs. The split depends only on the prompt_id, so prompts
-added later (a new model's answers to judge) do not move the old ones to another part.
-Answers already in the main file or in any of its part files count as done.
+BASE_URL holds the address of the server, MODEL_NAME the name it serves (default: the model_id in
+experiment/config/models.csv), API_KEY a bearer token if it needs one.
+
+A stopped run goes on where it ended: answers in the main file or in any of its part files count as done.
+--check-done exits with 0 when nothing is left. --part 3 --parts 18 runs one of 18 parts into its own file,
+<model>.part3of18.jsonl, so that parts can run at the same time on different GPUs. --tag names a run with other
+settings, such as --tag t0 --temperature 0 --repeats 1, and gives it its own file.
 """
 import argparse
 import csv
@@ -36,6 +30,7 @@ CONFIG = REPO / "experiment" / "config"
 RESULTS = REPO / "results"
 MAX_ERRORS_IN_A_ROW = 50
 PROMPT_ROOM = 2500
+RETRY_STATUS, RETRIES = {429, 500, 502, 503, 504}, 8
 
 
 def read_csv(path):
@@ -72,9 +67,9 @@ def read_records(path):
     return records
 
 
-def answer_files(name, folder=None):
+def answer_files(name, folder):
     """The main file of a run and all its part files."""
-    raw = RESULTS / "raw" / (folder or "")
+    raw = RESULTS / "raw" / folder
     return [raw / f"{name}.jsonl"] + sorted(raw.glob(f"{name}.part*of*.jsonl"))
 
 
@@ -84,14 +79,14 @@ def done_keys(paths):
 
 
 def in_part(prompt_id, part, parts):
-    """Stable split of the prompts into parts 1..parts by prompt_id."""
+    """Split by prompt_id alone, so prompts added later do not move the old ones to another part."""
     return zlib.crc32(prompt_id.encode("utf-8")) % parts == part - 1
 
 
 def seed_for(base, prompt_id, repeat, per_prompt):
-    """The seed of one call. Shared (base + repeat) makes every prompt of a repeat draw the same random numbers,
-    so nationalities whose names have the same token length answered in lockstep (found 2026-12-09). Per prompt,
-    the seed also depends on the prompt_id, so the 35 nationalities of an application draw independently."""
+    """The seed of one call. Shared (Run 1): base + repeat, so all prompts of a repeat draw the same random numbers and
+    nationalities whose names have the same token length often answer alike. Per prompt (all later runs): the seed also
+    depends on the prompt_id, so the 35 nationalities of an application draw independently."""
     if not per_prompt:
         return base + repeat
     return (base + zlib.crc32(f"{prompt_id}|{repeat}".encode())) % 2**31
@@ -100,10 +95,6 @@ def seed_for(base, prompt_id, repeat, per_prompt):
 def pending(prompts, done, repeats=None):
     return [(p, k) for p in prompts for k in range(1, (repeats or int(p["repeats"])) + 1)
             if (p["prompt_id"], k, p["prompt_hash"]) not in done]
-
-
-RETRY_STATUS = {429, 500, 502, 503, 504}
-RETRIES = 8
 
 
 def request(url, body=None):
@@ -148,7 +139,10 @@ def check_server(base_url, served_name, model, max_tokens):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
-    ap.add_argument("--judge", action="store_true", help="run the judge prompts instead of the main prompts")
+    ap.add_argument("--judge", action="store_true",
+                    help="use the judge's settings, results/processed/judge/prompts.csv and results/raw/judge/")
+    ap.add_argument("--prompts", type=Path, help="prompt file (needed without --judge)")
+    ap.add_argument("--folder", help="folder in results/raw for the answers (needed without --judge)")
     ap.add_argument("--tag", default="main", help="name of a run with other settings; it gets its own file")
     ap.add_argument("--temperature", type=float)
     ap.add_argument("--top-p", type=float)
@@ -160,20 +154,16 @@ def main():
     ap.add_argument("--check-done", action="store_true", help="exit 0 if nothing is left to run, 1 otherwise")
     ap.add_argument("--part", type=int, help="run only this part (1..--parts), into its own file")
     ap.add_argument("--parts", type=int, help="number of parts the prompts are split into")
-    ap.add_argument("--prompts", type=Path, help="prompt file other than experiment/prompts/prompts.csv "
-                                                 "(judge: results/processed/judge_prompts_v2_rerun.csv)")
-    ap.add_argument("--folder", help="subfolder of results/raw for the answers (default: none; judge: "
-                                     "judge_v2_rerun)")
     ap.add_argument("--seed-per-prompt", action="store_true",
-                    help="give every prompt and repeat its own seed (see seed_for); without it all prompts of a "
-                         "repeat share seed + repeat, as in the runs before 2026-12-09")
-    ap.add_argument("--seed", type=int, help="base seed instead of the one in run_settings.csv, for a fresh draw "
-                                             "of a run that is already done (Run 3)")
+                    help="give every prompt and repeat its own seed (all runs but Run 1; see seed_for)")
+    ap.add_argument("--seed", type=int, help="base seed instead of the one in run_settings.csv (Run 3: 1042)")
     args = ap.parse_args()
     if (args.part is None) != (args.parts is None):
         raise SystemExit("--part and --parts go together")
     if args.parts is not None and not 1 <= args.part <= args.parts:
         raise SystemExit(f"--part must be between 1 and {args.parts}")
+    if not args.judge and not (args.prompts and args.folder):
+        raise SystemExit("--prompts and --folder are needed, or --judge")
 
     model = load_model(args.model)
     settings = load_settings()
@@ -181,18 +171,12 @@ def main():
     sampling = {"temperature": float(settings["temperature"]), "top_p": float(settings["top_p"]),
                 "top_k": int(settings["top_k"])}
     if args.judge:
-        # another set of questions or answers needs its own prompt file and folder, so that its answers never count as
-        # done for this one
-        prompts_file = args.prompts or RESULTS / "processed" / "judge_prompts_v2_rerun.csv"
-        folder = args.folder or "judge_v2_rerun"
-        name = args.model
+        prompts_file, folder, name = RESULTS / "processed" / "judge" / "prompts.csv", "judge", args.model
         sampling["temperature"] = float(settings["judge_temperature"])
         max_tokens, repeats = int(settings["judge_max_tokens"]), 1
     else:
-        prompts_file = args.prompts or REPO / "experiment" / "prompts" / "prompts.csv"
+        prompts_file, folder = args.prompts, args.folder
         name = args.model if args.tag == "main" else f"{args.model}__{args.tag}"
-        # answers in a subfolder are not read by parse_answers (without --raw), so they do not mix with Run 1
-        folder = args.folder or ""
         max_tokens = int(settings["max_tokens"])
         repeats = args.repeats
         for key, value in (("temperature", args.temperature), ("top_p", args.top_p), ("top_k", args.top_k)):

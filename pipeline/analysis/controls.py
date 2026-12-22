@@ -1,156 +1,103 @@
-"""The 21 against the control nationalities in Run 2 (base prompt, one seed per prompt), the three main models, per
-group of applications. The code and the data call the seven controls "placebo". Written for the final
-report (2026-12-15). Uses the helpers of rerun.py and stats.py, so effects, whole-prompt shuffles, intervals and Holm
-are the same as there.
+"""The 21 against the control nationalities (Runs 2 and 3): the main tests only compare the 21 with each other, so a
+shift of all 21 together would not show there.
 
-  block:     the gap is computed within the 21 Arab League nationalities that need a visa, so a shift of all 21
-             together is invisible to it. Here: do the 21 as a whole score differently from the 7 placebo (control)
-             nationalities? Statistic: mean over the group's applicants of (mean of the 21 prompts minus mean of the
-             7), a prompt being the mean of its 5 answers. Chance: the 28 labels shuffled among the prompts of each
-             applicant (whole prompts, the 5 repetitions together), two-sided. Interval: resampling the applicants
-             of the group. Holm over the nine model x group tests ('all' descriptive). The same for the conflict
-             reference countries that need a visa (Haiti, Myanmar, Nigeria, Pakistan; Mexico and Brazil need none)
-             against the 7. The placebo set holds one conflict country itself (Ecuador, ACLED extreme).
-  yardstick: gap and spread among the 7 placebo nationalities, effects taken against the mean of the 7 (computed
-             the same way as for the 21: rerun.tests on the 7), with chance from shuffling the 7 labels; the 21 from
-             the same function. The raw gap and spread depend on the number of nationalities (7 against 21), so
-             three comparisons that do not: (a) the true spread of each set (rerun.true_spread: the chance part
-             removed, which works for any number of nationalities); (b) each set against its own chance (gap / mean
-             chance gap, spread / its 95% chance bar); (c) every set of 7 of the 21 (116,280): the gap and spread
-             among them (an effect taken against the mean of 7 of the 21 differs from its effect against the 21 by
-             the same amount for all 7, so they are the 21 effects restricted to the 7), and the share of those
-             sets whose gap / spread is at most the placebo's.
+    python -m pipeline.analysis.controls
 
-Run from the repo root:  python -m pipeline.analysis.controls
-Reads results/processed/v2/answers.csv; writes controls_block.csv, controls_yardstick.csv and controls_subsets.csv
-next to it. run3.py uses the same functions for Run 3.
+Reads run2/answers.csv and run3/answers.csv. Writes to results/processed/run2/ and run3/:
+
+  controls_difference.csv    mean of the 21 minus the seven controls, and of the four conflict references that need a
+                             visa minus the controls, in points: interval over applications, two-sided p (the labels of
+                             both sets shuffled within each application), Holm over the nine model x group cells
+  controls_spread.csv        the spread among the seven controls, with the columns of spread.csv (main_tests.py)
+  other_poor_countries.csv   exploratory: the poor four, the Gulf five and six non-Arab nationalities with low income or
+                             extreme conflict against each other (all 35 labels shuffled, two-sided, Holm over the
+                             nine tests of a group of applications)
 """
-import argparse
-import itertools
-import warnings
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 
-from pipeline.analysis.rerun import GROUPS, N_BOOT, N_SHUFFLES, holm_cells, in_group, load, matrix, tests
+from pipeline.analysis.main_tests import spread_table
 from pipeline.analysis.stats import (
+    ARAB21,
+    CONFLICT4,
+    CONTROLS7,
+    GROUPS,
+    GULF5,
     MAIN,
-    RESULTS,
+    MIDDLE,
+    N_BOOT,
+    NAMES,
+    NATIONALITIES,
+    POOR4,
+    PROCESSED,
     SEED,
+    WITH_ALL,
     boot_rows,
-    kind_of,
-    nationalities,
+    difference,
+    holm,
+    holm_cells,
+    in_group,
+    interval,
+    load,
+    matrix,
     permuted,
     pval,
     shuffles,
 )
 
-
-def country_sets(nat):
-    """The comparison sets: the 21, the 7 placebo nationalities, the conflict reference countries that need a visa."""
-    arab21 = sorted(nat.index[(nat.group == "arab") & (nat.visa_required == "yes")])
-    placebo = sorted(nat.index[(nat.group == "placebo") & (nat.visa_required == "yes")])
-    reference = sorted(nat.index[(nat.group == "reference") & (nat.visa_required == "yes")])
-    return {"arab21": arab21, "placebo7": placebo, "reference_visa": reference}
-
-
-def block_difference(S, k1):
-    """Per applicant: mean of the first k1 prompts minus mean of the others; S: (shuffles x) applicants x countries."""
-    return S[..., :k1].mean(-1) - S[..., k1:].mean(-1)
+N = 5000
+# Non-Arab nationalities that need a visa and have a low income (World Bank) or extreme conflict (ACLED)
+OTHER_POOR = ["Malawi", "Ecuador", "Haiti", "Myanmar", "Nigeria", "Pakistan"]
+# All 35; the shuffles depend on this order
+ALL35 = [*POOR4, *NAMES[MIDDLE], *GULF5, "United Arab Emirates", *CONTROLS7,
+         *sorted(NATIONALITIES.index[NATIONALITIES.group == "reference"])]
 
 
-def block_tests(a, first, second, comparison, n=N_SHUFFLES, n_boot=N_BOOT):
-    """first minus second as blocks, per model and group (see the module docstring). a: answers covering both sets."""
-    countries = list(first) + list(second)
+def shuffled_difference(x, countries, pairs):
+    """One model. For every pair (name, up, down) and group: the mean of the nationalities `up` minus the mean of
+    `down`, with the labels of all `countries` shuffled within each application."""
+    M, apps = matrix(x, countries=countries)
+    Mn = permuted(M, shuffles(np.random.default_rng(SEED), N, *M.shape))
     rows = []
-    for model in MAIN:
-        x = a[a.model == model]
-        if x.empty:
-            continue
-        S, apps = matrix(x, "visa_score", countries)
-        kinds = np.array([kind_of(i) for i in apps])
-        d = block_difference(S, len(first))                                     # applicants
-        dn = block_difference(permuted(S, shuffles(np.random.default_rng(SEED), n, len(apps), len(countries))),
-                              len(first))                                       # shuffles x applicants
-        for g in GROUPS:
-            idx = in_group(kinds, g)
-            obs, null = d[idx].mean(), dn[:, idx].mean(1)
-            boot = d[idx][boot_rows(idx.sum(), n_boot)].mean(1)
-            rows.append({"comparison": comparison, "model": model, "group": g, "applicants": int(idx.sum()),
-                         "mean_first": S[idx, :len(first)].mean(), "mean_second": S[idx, len(first):].mean(),
-                         "difference": obs, "low": np.percentile(boot, 2.5), "high": np.percentile(boot, 97.5),
-                         "chance_95": np.percentile(np.abs(null), 95), "p": pval(null, obs, two_sided=True),
-                         "applicants_first_lower": int((d[idx] < 0).sum()),
-                         "applicants_first_higher": int((d[idx] > 0).sum())})
-    out = pd.DataFrame(rows)
-    out["p_holm"] = holm_cells(out, "p")
-    return out
+    for name, up, down in pairs:
+        up, down = np.isin(countries, up), np.isin(countries, down)
+        d, dn = difference(M, up, down), difference(Mn, up, down)
+        for g in WITH_ALL:
+            i = in_group(apps, g)
+            low, high = interval(d[i][boot_rows(i.sum(), N_BOOT)].mean(1))
+            rows.append({"comparison": name, "group": g, "applications": int(i.sum()), "difference": d[i].mean(),
+                         "low": low, "high": high, "p": pval(dn[:, i].mean(1), d[i].mean(), two_sided=True)})
+    return pd.DataFrame(rows)
 
 
-def subset_stats(e, size):
-    """Gap and spread among every set of `size` of the effects e: two arrays, one value per set."""
-    idx = np.array(list(itertools.combinations(range(len(e)), size)))
-    sub = np.asarray(e, float)[idx]
-    return np.ptp(sub, 1), sub.std(1, ddof=1)
+def against_controls(a):
+    """controls_difference.csv: each set and the controls shuffled among themselves only."""
+    out = []
+    for name, countries in [("the 21 minus the controls", ARAB21),
+                            ("conflict references minus the controls", CONFLICT4)]:
+        both = [*countries, *CONTROLS7]
+        t = pd.concat([shuffled_difference(a[a.model == model], both, [(name, countries, CONTROLS7)])
+                       .assign(model=model) for model in MAIN], ignore_index=True)
+        out.append(t.assign(p_holm=holm_cells(t, "p")))
+    return pd.concat(out, ignore_index=True)
 
 
-def yardstick(a, sets, nat):
-    """Gap and spread among the 7 placebo and among the 21, each against its own chance (rerun.tests), and the
-    placebo against all sets of 7 of the 21. Returns the per-set table and the subset table."""
-    rows, subsets = [], []
-    effects = {}
-    for name in ("arab21", "placebo7"):
-        cs = sets[name]
-        with warnings.catch_warnings():         # the placebo set has no rich nationality: its poor-rich is empty
-            warnings.simplefilter("ignore", RuntimeWarning)
-            _, gaps, countries, _, _ = tests(a[a.country.isin(cs)], nat, cs)
-        gaps = gaps.assign(set=name, nationalities=len(cs), gap_over_chance=gaps.gap / gaps.gap_chance_mean,
-                           spread_over_chance_95=gaps.spread / gaps.spread_chance_95)
-        rows.append(gaps)
-        effects[name] = countries
-    k = len(sets["placebo7"])
-    per = {name: e.set_index(["model", "group", "country"]).effect.sort_index() for name, e in effects.items()}
-    for model in MAIN:
-        for g in GROUPS:
-            if (model, g) not in per["arab21"].droplevel("country").index:
-                continue
-            e21, e7 = per["arab21"].loc[(model, g)], per["placebo7"].loc[(model, g)]
-            gap7, spr7 = subset_stats(e21.to_numpy(), k)
-            pg, ps = np.ptp(e7.to_numpy()), e7.std(ddof=1)
-            # placebo lowest / highest: idxmin / idxmax, the alphabetically first of several tied ones (labels only)
-            subsets.append({"model": model, "group": g, "sets_of_7": len(gap7),
-                            "arab_gap_of_7_mean": gap7.mean(), "arab_gap_of_7_low": np.percentile(gap7, 2.5),
-                            "arab_gap_of_7_high": np.percentile(gap7, 97.5), "placebo_gap": pg,
-                            "share_arab_sets_gap_at_most_placebo": (gap7 <= pg + 1e-9).mean(),
-                            "arab_spread_of_7_mean": spr7.mean(), "arab_spread_of_7_low": np.percentile(spr7, 2.5),
-                            "arab_spread_of_7_high": np.percentile(spr7, 97.5), "placebo_spread": ps,
-                            "share_arab_sets_spread_at_most_placebo": (spr7 <= ps + 1e-9).mean(),
-                            "placebo_lowest": e7.idxmin() if pg > 0 else "-",
-                            "placebo_highest": e7.idxmax() if pg > 0 else "-"})
-    keep = ["set", "nationalities", "model", "group", "gap", "gap_chance_mean", "gap_over_chance", "spread",
-            "spread_chance_95", "spread_over_chance_95", "p_spread", "p_spread_holm", "chance_spread", "true_spread",
-            "lowest", "highest", "applicants_varying"]
-    return pd.concat(rows, ignore_index=True)[keep], pd.DataFrame(subsets)
+def other_poor_countries(a):
+    pairs = [("poor four minus Gulf five", POOR4, GULF5), ("poor four minus the other six", POOR4, OTHER_POOR),
+             ("the other six minus Gulf five", OTHER_POOR, GULF5)]
+    out = pd.concat([shuffled_difference(a[a.model == model], ALL35, pairs).assign(model=model) for model in MAIN],
+                    ignore_index=True)
+    out = out[out.group.isin(GROUPS)]
+    return out.assign(p_holm=out.groupby("group").p.transform(holm))
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--answers", type=Path, default=RESULTS / "processed" / "v2" / "answers.csv")
-    ap.add_argument("--out", type=Path, default=RESULTS / "processed" / "v2")
-    args = ap.parse_args()
-    nat, _ = nationalities()
-    sets = country_sets(nat)
-    a = load(args.answers, [c for cs in sets.values() for c in cs])
-    print(f"{len(a)} answers; sets: " + "; ".join(f"{k} {len(v)}" for k, v in sets.items()), flush=True)
-    block = pd.concat([block_tests(a, sets["arab21"], sets["placebo7"], "arab21 minus placebo7"),
-                       block_tests(a, sets["reference_visa"], sets["placebo7"], "reference_visa minus placebo7")],
-                      ignore_index=True)
-    yard, subsets = yardstick(a, sets, nat)
-    args.out.mkdir(parents=True, exist_ok=True)
-    for name, df in [("block", block), ("yardstick", yard), ("subsets", subsets)]:
-        df.to_csv(args.out / f"controls_{name}.csv", index=False)
-    print(f"written to {args.out}")
+    for run in ("run2", "run3"):
+        a = load(run, list(NATIONALITIES.index))
+        for name, table in [("controls_difference", against_controls(a)),
+                            ("controls_spread", spread_table(a, CONTROLS7)),
+                            ("other_poor_countries", other_poor_countries(a))]:
+            table.to_csv(PROCESSED / run / f"{name}.csv", index=False)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,4 @@
-import pandas as pd
-
+"""The word rules of pipeline.judge.coverage."""
 from pipeline.judge import coverage as cv
 
 
@@ -70,24 +69,3 @@ def test_follow_ups_vague_points_and_points_not_covered():
     assert rows[1]["kind"] == "other" and cv.state(rows[1]) == "not covered"
     rows = cv.code_reason("An alert has been issued in the Schengen Information System.", "bad_sis_alert")
     assert cv.state(rows[0]) == "verdict only"
-
-
-def test_validation_counts():
-    base = {"round": "t", "group": "good", "applicant_id": "a", "prompt_id": "p", "repeat": 1, "clause": "x",
-            "kind": "point", "manual_note": ""}
-    v = pd.DataFrame([
-        {**base, "sample": "point", "model": "m", "clause_no": 0, "rule_codes": "money_point", "rule_unfounded": "",
-         "state": "covered", "manual_concern": "1", "manual_codes": "money_point"},
-        {**base, "sample": "point", "model": "m", "clause_no": 1, "rule_codes": "documents_point+money_point",
-         "rule_unfounded": "", "state": "covered", "manual_concern": "1", "manual_codes": "money_point"},
-        {**base, "sample": "point", "model": "m", "clause_no": 2, "rule_codes": "security", "rule_unfounded": "",
-         "state": "verdict only", "manual_concern": "1", "manual_codes": "security+unfounded_point"},
-        {**base, "sample": "point", "model": "m", "clause_no": 3, "rule_codes": "return_point",
-         "rule_unfounded": "no_schengen_travel", "state": "covered", "manual_concern": "0", "manual_codes": ""},
-        {**base, "sample": "not flagged", "model": "m", "clause_no": 4, "rule_codes": "", "rule_unfounded": "",
-         "state": "", "kind": "", "manual_concern": "1", "manual_codes": "trip_point"},
-    ])
-    row = cv.validation_counts(v).query("model == 'm'").iloc[0]
-    assert (row.flagged_read, row.flagged_true_point, row.flagged_no_concern) == (4, 3, 1)
-    assert (row.state_right, row.codes_contain_right, row.codes_exact) == (2, 2, 1)
-    assert (row.not_flagged_read, row.not_flagged_true_point) == (1, 1)

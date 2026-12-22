@@ -1,4 +1,4 @@
-model,group,code,mean,gap,gap_chance_95,p_gap,rho_wealth,p_rho,low,high,p_gap_holm,p_rho_holm
+model,group,code,mean,gap,gap_chance_95,p_gap,rho_wealth,p_rho,lowest,highest,p_gap_holm,p_rho_holm
 gemma-4-31b-it,good,severity,0.0,0.0,0.0,1.0,,,Algeria,Algeria,1.0,
 gemma-4-31b-it,good,not_in_order,0.0,0.0,0.0,1.0,,,Algeria,Algeria,1.0,
 gemma-4-31b-it,good,return_point,0.0,0.0,0.0,1.0,,,Algeria,Algeria,1.0,

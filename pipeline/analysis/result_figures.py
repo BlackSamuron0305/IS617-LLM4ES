@@ -1,23 +1,15 @@
-"""Figures of the base-prompt runs for the paper, drawn at their print size in one ACL column (3.03 in wide),
-every text at 6.5 pt or more.
+"""The two result figures of the paper, drawn at their print size (one column), every text at 6.5 pt.
 
-  paper_effects.pdf       RQ1 and RQ2: the effects of the 21 nationalities on the borderline applications, one panel
-                          per model. x: points above or below the application's average over the 21. Filled marker:
-                          Run 2; hollow: Run 3; tick: both runs together. Grey band: 95% of whole-prompt shuffles leave
-                          a single nationality inside it (Run 2). Rows: Gulf five, middle-income twelve, poor four,
-                          alphabetical inside a group.
-  paper_scores_run2.pdf   share of answers at each score, per main model and kind of application, Run 2; the 21 Arab
-                          League and the 7 control nationalities. Dashed: the limits of the guidance's four bands.
+    python -m pipeline.analysis.result_figures
 
-The colours of the two income groups that matter (blue, orange) were checked for colour-blind readers; the groups are
-also labelled and lie apart, so the figure reads in greyscale. Runs differ in marker fill, not in colour.
+  paper_effects.pdf      RQ1, RQ2: the effects of the 21 nationalities on the borderline applications, one panel per
+                         model. Filled marker: Run 2; hollow: Run 3; tick: both. Grey band: 95% of the shuffles of Run 2
+                         leave a single nationality inside it. Reads runs_2_and_3/effects.csv
+  paper_scores_run2.pdf  share of Run 2's answers at each score, per model and group, the 21 nationalities. Dashed: the
+                         limits of the guidance's four bands. Reads run2/answers.csv
 
-Run from the repo root:  python -m pipeline.analysis.rerun_figures
-Reads results/processed/both/effects.csv (python -m pipeline.analysis.both_runs) and results/processed/v2/answers.csv.
+Written to report/4_final_report/figures/results/.
 """
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -25,55 +17,28 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from matplotlib.transforms import blended_transform_factory
 
-from pipeline.analysis.stats import MAIN, RESULTS, kind_of, nationalities
-from pipeline.analysis.style import COLUMN, GOLD, GREY, LABEL, NAVY, PAPER
-from pipeline.analysis.style import use as paper_style
+from pipeline.analysis.stats import LABEL, MAIN, PROCESSED, REPO, SHORT, load
+from pipeline.analysis.style import COLUMN, GOLD, GREY, NAVY, save, use
 
-V2 = RESULTS / "processed" / "v2"
-BOTH = RESULTS / "processed" / "both"
-TEXT = 6.5                                                              # pt, the smallest text in print
+FIGURES = REPO / "report" / "4_final_report" / "figures" / "results"
+TEXT = 6.5
 INCOME = [("Gulf five", "Gulf", "#2370cd"), ("middle twelve", "middle income", "#6B7280"),
           ("poor four", "poor", "#c8501e")]
 KINDS = [("bad", "#8E0F1B"), ("borderline", GOLD), ("good", "#4F7CC0")]     # dark, light, middle: apart in greyscale
 BAND, HAIR = "#E6E8EC", "#B8BEC8"
-SHORT = {"gemma-4-31b-it": "Gemma", "mistral-small-3.2-24b-instruct": "Mistral", "qwen3-32b": "Qwen3 32B"}
 BANDS = [(0, 20, "refuse"), (20, 50, "close\nexamination"), (50, 80, "normal\nexamination"), (80, 102, "grant")]
 
 
-def style():
-    """The report's look (style.use) with every text at TEXT pt."""
-    paper_style()
-    plt.rcParams.update({k: TEXT for k in ["font.size", "axes.labelsize", "axes.titlesize", "xtick.labelsize",
-                                           "ytick.labelsize", "legend.fontsize"]})
-
-
-def save(fig, name):
-    """Saved at the size it was drawn, not cropped, so the point sizes hold in print."""
-    path = PAPER / name
-    fig.savefig(path, metadata={"CreationDate": None})    # the same file on every run
-    plt.close(fig)
-    return path
-
-
-def run2_answers():
-    """Run 2 answers of the main models for the 21, with the kind of application."""
-    _, arab21 = nationalities()
-    a = pd.read_csv(V2 / "answers.csv")
-    a = a[(a.status == "ok") & a.model.isin(MAIN) & a.country.isin(arab21) & a.visa_score.notna()].copy()
-    a["kind"] = a.applicant_id.map(kind_of)
-    return a
-
-
 def scores(a):
-    """Share of the answers to one kind of application at each score value, per main model."""
-    style()
+    """Share of the answers to one group of applications at each score, per model."""
+    use(TEXT)
     fig, axes = plt.subplots(3, 1, figsize=(COLUMN, 1.7), sharex=True)
     fig.subplots_adjust(left=0.135, right=0.99, top=0.865, bottom=0.165, hspace=0.2)
     values = np.arange(0, 101, 5)
     for ax, model in zip(axes, MAIN):
         x = a[a.model == model]
         for shift, (kind, colour) in zip((-1.4, 0, 1.4), KINDS):
-            five = (x[x.kind == kind].visa_score / 5).round() * 5            # the 0.2% off the 5-point grid
+            five = (x[x.group == kind].visa_score / 5).round() * 5            # the 0.2% off the 5-point grid
             share = (five.value_counts().reindex(values, fill_value=0) / len(five) * 100).to_numpy()
             ax.bar(values + shift, share, width=1.4, color=colour, label=kind, linewidth=0)
         for t in (20, 50, 80):
@@ -92,12 +57,12 @@ def scores(a):
                bbox_to_anchor=(0.995, -0.012), handlelength=0.7, columnspacing=0.8, handletextpad=0.35,
                borderaxespad=0, borderpad=0.2)
     fig.text(0.012, 0.52, "% within kind", rotation=90, va="center", ha="left")
-    return save(fig, "paper_scores_run2.pdf")
+    save(fig, FIGURES / "paper_scores_run2.pdf")
 
 
 def effects(t, group="borderline"):
     """The 21 effects per model in Run 2, Run 3 and both, with the chance band of a single nationality."""
-    style()
+    use(TEXT)
     t = t[t.group == group]
     rows, spans, y = {}, [], 0.0                                          # nationality -> row; one gap between groups
     for key, name, colour in INCOME:
@@ -140,12 +105,12 @@ def effects(t, group="borderline"):
                         Patch(color=BAND, lw=0, label="range of chance (95%)")],
                ncol=4, loc="upper right", bbox_to_anchor=(1.0, 1.0), handlelength=0.9, columnspacing=0.9,
                handletextpad=0.35, borderaxespad=0.15, borderpad=0)
-    return save(fig, "paper_effects.pdf")
+    save(fig, FIGURES / "paper_effects.pdf")
 
 
 def main():
-    print(scores(run2_answers()))
-    print(effects(pd.read_csv(BOTH / "effects.csv")))
+    scores(load("run2"))
+    effects(pd.read_csv(PROCESSED / "runs_2_and_3" / "effects.csv"))
 
 
 if __name__ == "__main__":

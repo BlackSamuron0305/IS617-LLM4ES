@@ -1,17 +1,12 @@
 """How many tokens each nationality's adjective ("Syrian", "Kuwaiti") has in each model's own tokenizer.
 
-Why it matters: in Run 1 all prompts of a repetition shared one seed. Two prompts that differ only in an adjective of
-equal length then get the same random draws at the same positions and often the same answer. Which nationalities these
-are depends on the model: "Moroccan" is one token for Gemma and Qwen3 and three for Mistral. The analyses that group
-nationalities by length (rerun.py, exploratory.py) read experiment/countries/token_lengths.csv through token_lengths().
+In Run 1 all prompts of a repetition shared one seed. Two prompts that differ only in an adjective of equal length then
+get the same random draws at the same positions and often the same answer. Which nationalities these are depends on the
+model: "Moroccan" is one token for Gemma and Qwen3 and three for Mistral. shared_seed.py and run1_checks.py read the
+table experiment/countries/token_lengths.csv (columns: experiment/countries/README.md) through token_lengths().
 
-Columns of the table (one row per main model and nationality, 105 rows): model, country, demonym, tokens, pieces (the
-demonym cut into its tokens, "|" between them), tokenizer (Hugging Face repository and file), revision (the commit, the
-same as the weights in experiment/config/models.csv).
-
-How it is counted: in the prompt itself (base prompt, first application), so with the space before the word. A token
-counts when it covers at least one letter of the demonym. The prompt names the demonym twice ("Nationality: Syrian",
-"Travel document: Syrian passport"); both places must give the same number.
+The adjective is counted in the prompt itself (base prompt, first application), so with the space before the word. A
+token counts when it covers at least one letter. The prompt names the adjective twice; both places must agree.
 
 To write the table again, download each file at its revision into a folder per model, for example
     <folder>/qwen3-32b/tokenizer.json   from https://huggingface.co/Qwen/Qwen3-32B/resolve/<revision>/tokenizer.json

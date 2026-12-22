@@ -1,4 +1,4 @@
-model,group,applications,applications_varying,refused_per_1000,prompts,prompts_flipped,upper_95_share_flipped,p_answer_level,smallest_p_one_application,varying
+model,group,applications,applications_varying,refused_per_1000,prompts,prompts_flipped,upper_95_share_flipped,p,smallest_p_one_application,varying
 gemma-4-31b-it,good,15,0,0.0,315,0,0.009465181671144483,,,
 gemma-4-31b-it,borderline,20,0,500.0,420,0,0.007107318586130681,,,
 gemma-4-31b-it,bad,5,0,1000.0,105,0,0.028127624003676396,,,

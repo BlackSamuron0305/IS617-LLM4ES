@@ -7,16 +7,16 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pipeline.analysis.stats import ARAB21, GEMMA, GULF5, MAIN, MISTRAL, POOR4, QWEN, REPO, nationalities
+from pipeline.analysis.stats import ARAB21, GEMMA, GULF5, MAIN, MISTRAL, NATIONALITIES, POOR4, QWEN, REPO
 from pipeline.analysis.token_lengths import TABLE, matched, merge_bytes, mistral_spans, pieces, token_lengths
 
 
 def test_table_has_every_nationality_once_per_model_and_the_weights_revision():
-    t, nat = pd.read_csv(TABLE), nationalities()[0]
+    t = pd.read_csv(TABLE)
     models = pd.read_csv(REPO / "experiment" / "config" / "models.csv").set_index("alias")
     assert set(t.model) == set(MAIN) and not t.duplicated(["model", "country"]).any()
     for model, x in t.groupby("model"):
-        assert x.set_index("country").demonym.to_dict() == nat.demonym.to_dict()
+        assert x.set_index("country").demonym.to_dict() == NATIONALITIES.demonym.to_dict()
         assert set(x.revision) == {models.revision[model]}
         assert x.tokenizer.str.startswith(models.model_id[model] + "/").all()
     assert (t.pieces.str.replace("|", "") == t.demonym).all() and (t.pieces.str.count(r"\|") + 1 == t.tokens).all()
