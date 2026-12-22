@@ -43,7 +43,7 @@ The judge's codes, the model coders' labels and the key of the hand check are he
 | 20. The judge against two other models | `judge.model_coders` | `experiment/judge/model_coders/`, the key of the hand check | `v2/judge_models_*.csv`, `tables/judge_check.tex` |
 | 21. The judge against people (no labels yet) | `judge.hand_check score` | the filled workbooks, the key | `v2/judge_human_*.csv` |
 | 22. Tables on nationalities, prompts, applications | `analysis.input_tables` | `experiment/`, Run 1, `v2` and `v3/answers.csv`, `thresholds/rq3_groups.csv` | `tables/{nationality_groups,countries_full,prompts,applications}.tex`, `figures/inputs/`, `thresholds/prompt_versions.csv`, `v3/application_means.csv` |
-| 23. Result tables | `analysis.paper_tables` | the CSVs of steps 7 to 14, `rerun_base.csv` | `tables/{main,controls,runs,run3,rq3,power,small_qwen,example}.tex` |
+| 23. Result tables | `analysis.paper_tables` | the CSVs of steps 7 to 14, `rerun_base.csv` | `tables/{main,controls,runs,run3,rq3,power,small_qwen,example,fixed_tests}.tex` |
 | 24. Result figures | `analysis.rerun_figures` | `v2/answers.csv`, `both/effects.csv` | `figures/results/*.pdf` |
 | 25. The PDF (PowerShell, TeX Live) | `.\build.ps1` in `report/4_final_report/` | `paper.tex`, `custom.bib`, tables, figures | `paper.pdf` |
 
