@@ -78,7 +78,7 @@ Every table here is written by the script named in [pipeline/README.md](../../pi
 | File | Question |
 |---|---|
 | `shares.csv`, `verdict_vs_score.csv` | how often the judge gave each code (%); does the band of the reason match that of the score? |
-| `nationality_tests.csv`, `poor_gulf.csv` | does a code differ between the nationalities? |
+| `nationality_tests.csv` | does a code differ between the 21? How often it is given for the poor four and the Gulf five; `_holm_models` is corrected over the three models, `_holm_all` over all tests whose code varies |
 | `nationality_named.csv` | the reasons that the judge marked for naming the nationality |
 | `checks.csv` | known errors of the judge and single counts of the paper |
 | `coverage_summary.csv`, `coverage_validation.csv` | do the eight questions cover the reasons? The hand check of the word rules behind this |

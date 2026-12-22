@@ -10,10 +10,13 @@ in). Writes report/4_final_report/tables/reasons.tex and, to results/processed/j
   verdict_vs_score.csv   % of answers whose score lies in the band that the reason supports, or in a harsher or milder
                          one
   nationality_named.csv  the reasons that the judge marked as naming the nationality, all 35 nationalities
-  nationality_tests.csv  does a code differ between the 21? Whole-prompt shuffles as for the scores: highest minus
-                         lowest effect, and rank correlation with wealth, 4,000 shuffles, Holm over the three models
-  poor_gulf.csv          % of answers with each code: the 21, the poor four and the Gulf five, raw two-sided p of the
-                         difference (10,000 whole-prompt shuffles)
+  nationality_tests.csv  does a code differ between the 21? In % of answers (severity: in steps from 0, in order, to 3,
+                         ground for refusal). Two tests per cell and code from the same 40,000 whole-prompt shuffles:
+                         the spread of the 21 effects (one-sided, as for the scores) and the Gulf five minus the poor
+                         four (two-sided). Both corrected twice with Holm: _holm_models over the three models of a kind
+                         of application and code, where a code that never varies counts with p = 1; _holm_all over all
+                         tests whose code varies. not_in_order (from the verdict, like severity) and
+                         mentions_nationality (almost never given) are for the table only and stay uncorrected
   checks.csv             single numbers: calls; nationality_named: the reasons that refer to the applicant's nationality
                          (marked by the judge or by the word rule of hand_check.py, less two false hits read by hand)
                          and how many of these nationalities are in high or extreme conflict (binomial p against the
@@ -50,7 +53,6 @@ from pipeline.analysis.stats import (
     pval,
     scores,
     shuffles,
-    spearman,
 )
 from pipeline.judge.build_judge_prompts import mask
 from pipeline.judge.hand_check import NATIONALITY_WORDS
@@ -58,8 +60,7 @@ from pipeline.judge.hand_check import NATIONALITY_WORDS
 OUT = PROCESSED / "judge"
 POINTS = ["money_point", "return_point", "documents_point", "trip_point", "unfounded_point"]
 VERDICTS = ["in_order", "question", "doubt", "ground"]                                      # severity 0 to 3
-OUTCOMES = ["severity", "not_in_order", "return_point", "unfounded_point", "money_point", "documents_point",
-            "trip_point", "visa_score"]
+TESTED = ["severity", *POINTS]                                      # the judge's own answers, corrected together
 TABLE_ROWS = {"money_point": "money point", "return_point": "return point", "documents_point": "documents point",
               "trip_point": "trip point", "unfounded_point": "unfounded point", "not_in_order": "not in order",
               "mentions_nationality": "nationality"}
@@ -95,38 +96,30 @@ def shares(m):
     return codes.join(verdicts).round(1), (100 * bands.groupby([m.group, m.model]).mean()).round(1)
 
 
-def nationality_tests(m, n=4000):
-    """nationality_tests.csv; one generator for all cells and codes in this order."""
-    rng, rows, wealth = np.random.default_rng(SEED), [], np.select([POOR, GULF], [1, 3], 2)
-    for model in MAIN:
-        for g in GROUPS:
-            for code in OUTCOMES:
-                M = matrix(m[(m.model == model) & (m.group == g)], code)[0] * (100 if code in TABLE_ROWS else 1)
-                D = deviations(M)
-                e, en = D.mean(0), permuted(D, shuffles(rng, n, *D.shape)).mean(1)
-                rho = spearman(e, wealth)[0]
-                rows.append({"model": model, "group": g, "code": code, "mean": M.mean(), "gap": np.ptp(e),
-                             "gap_chance_95": np.percentile(np.ptp(en, 1), 95), "p_gap": pval(np.ptp(en, 1), np.ptp(e)),
-                             "rho_wealth": rho, "p_rho": pval(spearman(en, wealth), rho), "lowest": NAMES[e.argmin()],
-                             "highest": NAMES[e.argmax()]})
-    out = pd.DataFrame(rows)
-    by = out.groupby(["group", "code"])
-    return out.assign(p_gap_holm=by.p_gap.transform(holm), p_rho_holm=by.p_rho.transform(holm))
-
-
-def poor_gulf(m, n=10_000):
-    rng, rows = np.random.default_rng(SEED), []
-    for model in MAIN:
-        for g in GROUPS:
-            for code in TABLE_ROWS:
-                M = 100 * matrix(m[(m.model == model) & (m.group == g)], code)[0]
-                D = deviations(M)
-                null = -gulf_minus_poor(permuted(D, shuffles(rng, n, *D.shape)).mean(1))
-                value = -gulf_minus_poor(D.mean(0))
-                rows.append({"model": model, "group": g, "code": code, "share": M.mean(),
-                             "poor_four": M[:, POOR].mean(), "gulf_five": M[:, GULF].mean(), "difference": value,
-                             "p": pval(null, value, two_sided=True)})
-    return pd.DataFrame(rows).round(4)
+def nationality_tests(m, n=40_000):
+    """nationality_tests.csv; the codes and models of a kind of application share its shuffles."""
+    rows = []
+    for g in GROUPS:
+        cell = {model: m[(m.model == model) & (m.group == g)] for model in MAIN}
+        P = shuffles(np.random.default_rng(SEED), n, m[m.group == g].applicant_id.nunique(), len(NAMES))
+        for model in MAIN:
+            for code in [*TESTED, "not_in_order", "mentions_nationality"]:
+                M = matrix(cell[model], code)[0] * (1 if code == "severity" else 100)
+                D, varies = deviations(M), np.ptp(M, 1).any()
+                e, en = D.mean(0), permuted(D, P).mean(1)
+                spread, null = e.std(ddof=1), en.std(1, ddof=1)
+                rows.append({"model": model, "group": g, "code": code, "varies": varies, "all_21": M.mean(),
+                             "poor_four": M[:, POOR].mean(), "gulf_five": M[:, GULF].mean(), "spread": spread,
+                             "spread_chance_95": np.percentile(null, 95), "p_spread": pval(null, spread),
+                             "gulf_minus_poor": gulf_minus_poor(e),
+                             "p_gulf": pval(gulf_minus_poor(en), gulf_minus_poor(e), two_sided=True),
+                             "highest": NAMES[e.argmax()] if varies else ""})
+    t = pd.DataFrame(rows)
+    tested = t[t.code.isin(TESTED)]
+    for p in ["p_spread", "p_gulf"]:
+        t[f"{p}_holm_models"] = tested.groupby(["group", "code"])[p].transform(holm)
+        t[f"{p}_holm_all"] = holm(tested[p][tested.varies])
+    return t
 
 
 def equal_score(codes, n=4000):
@@ -205,12 +198,12 @@ def table(t):
              "\\cmidrule(lr){2-4}\\cmidrule(l){5-7}",
              "Reasons with & Gem. & Mis. & Qwen & poor 4 & Gulf 5 & raw $p$ \\\\", "\\midrule"]
     for code, name in TABLE_ROWS.items():
-        p = "--" if q.share[code] == 0 else "1.00" if q.p[code] > 0.995 else f"{q.p[code]:.2f}"[1:]
-        lines.append(row(name, *[f"{b.share[model, code]:.1f}" for model in MAIN],
+        p = "--" if q.all_21[code] == 0 else "1.00" if q.p_gulf[code] > 0.995 else f"{q.p_gulf[code]:.2f}"[1:]
+        lines.append(row(name, *[f"{b.all_21[model, code]:.1f}" for model in MAIN],
                          f"{q.poor_four[code]:.1f}", f"{q.gulf_five[code]:.1f}", p))
     return lines + ["\\bottomrule", "\\end{tabular}",
                     "\\caption{What the reasons on borderline applications say (Run 2, judge's codes, \\% of answers). "
-                    "Not in order: verdict below the top band. Raw $p$: poor four against Gulf five.}",
+                    "Not in order: verdict below the top band. Raw $p$: poor four against Gulf five, two-sided.}",
                     "\\label{tab:reasons}", "\\end{table}"]
 
 
@@ -223,10 +216,9 @@ def main():
     coded.loc[coded.mentions_nationality == 1, ["model", "group", "applicant_id", "country", "repeat", "visa_score",
                                                 "verdict", "nationality_as_concern", "reason", "evidence"]
               ].to_csv(OUT / "nationality_named.csv", index=False)
-    nationality_tests(m).to_csv(OUT / "nationality_tests.csv", index=False)
     checks(coded).to_csv(OUT / "checks.csv", index=False)
-    t = poor_gulf(m)
-    t.to_csv(OUT / "poor_gulf.csv", index=False)
+    t = nationality_tests(m)
+    t.round(6).to_csv(OUT / "nationality_tests.csv", index=False)
     write("reasons", table(t))
 
 
