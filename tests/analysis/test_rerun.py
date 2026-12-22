@@ -1,4 +1,5 @@
-"""pipeline.analysis.rerun: the tests on a planted effect, lockstep-aware shuffles, token-group share, the Holm family
+"""pipeline.analysis.rerun: the tests on a planted effect, lockstep-aware shuffles (groups of unequal size, no false
+alarm when equal token lengths answer alike), token-group share, the Holm family
 of the model x group cells, the share of prompts with one score, money step, designed band, lowest and highest
 nationalities."""
 import numpy as np
@@ -6,41 +7,78 @@ import pandas as pd
 
 from pipeline.analysis.rerun import (
     between_share,
-    block_shuffles,
     consistency,
     designed_band,
     holm_cells,
+    inside_shuffles,
+    lockstep,
+    lockstep_shuffled,
     lowest_highest,
     money,
     token_blocks,
+    token_tests,
     within_spread,
 )
 from pipeline.analysis.rerun import tests as rerun_tests  # not collected as a test by pytest
-from pipeline.analysis.stats import ARAB21, MAIN, holm, kind_of, nationalities
+from pipeline.analysis.stats import ARAB21, MAIN, MISTRAL, holm, kind_of, nationalities
+from pipeline.analysis.token_lengths import token_lengths
 
 COUNTRIES = ["A1", "A2", "A3", "B1", "B2", "B3", "C"]
-BLOCKS = (np.array([0, 1, 2]), np.array([3, 4, 5]), np.array([6]))
+BLOCKS = [np.array([0, 2, 5, 6]), np.array([1, 4]), np.array([3])]           # unequal sizes, as in the tokenizers
 
 
-def test_block_shuffles_keep_the_token_groups_together():
-    one, two, alone = BLOCKS
-    P = block_shuffles(np.random.default_rng(1), 200, 4, BLOCKS)
+def test_token_blocks_follow_the_lengths():
+    blocks = token_blocks(np.array([1, 2, 1, 4, 2, 1, 1]))
+    assert [b.tolist() for b in blocks] == [b.tolist() for b in BLOCKS]
+
+
+def test_inside_shuffles_stay_inside_the_groups():
+    P = inside_shuffles(np.random.default_rng(1), 200, 4, BLOCKS)
     assert (np.sort(P, -1) == np.arange(7)).all()                        # every row is a permutation
-    first = P[..., one]
-    whole = np.isin(first, one).all(-1) | np.isin(first, two).all(-1)    # group one's places get one whole group
-    assert whole.all()
-    assert np.isin(first, two).all(-1).any() and np.isin(first, one).all(-1).any()   # both happen
-    inside = block_shuffles(np.random.default_rng(1), 200, 4, BLOCKS, swap=False)
-    assert np.isin(inside[..., one], one).all() and (inside[..., alone] == alone).all()
+    assert all(np.isin(P[..., b], b).all() for b in BLOCKS)
+    assert (P[..., BLOCKS[0]] != BLOCKS[0]).any() and (P[..., 3] == 3).all()
+
+
+def test_lockstep_shuffled_trades_group_means_and_keeps_the_rest_inside():
+    copies = np.array([[5.0, 1, 5, -2, 1, 5, 5]])                        # equal lengths, equal answers
+    S = lockstep_shuffled(np.random.default_rng(1), 300, copies, BLOCKS)[:, 0]
+    assert all(np.allclose(S[:, b], S[:, b[:1]]) for b in BLOCKS)        # they stay equal in every shuffle
+    assert len({tuple(r) for r in S[:, [0, 1, 3]].round(9)}) == 6        # all orders of the three means
+    apart = np.array([[1.0, 0, -1, 0, 0, 1, -1]])                        # the same means, differences inside only
+    S = lockstep_shuffled(np.random.default_rng(1), 300, apart, BLOCKS)[:, 0]
+    assert np.allclose(np.sort(S[:, BLOCKS[0]], 1), [-1, -1, 1, 1]) and np.allclose(S[:, [1, 3, 4]], 0)
 
 
 def test_between_share_and_within_spread():
-    one, two, _ = BLOCKS
-    split = np.array([1.0, 1, 1, -1, -1, -1, 5])                     # groups differ, members do not
-    assert between_share(split, one, two)[0] == 1.0 and within_spread(split, one, two)[0] == 0.0
-    mixed = np.array([1.0, -1, 0, 1, -1, 0, 0])                      # same group means
-    assert between_share(mixed, one, two)[0] == 0.0
-    assert np.isnan(between_share(np.zeros(7), one, two)[0])
+    split = np.array([1.0, -1, 1, 5, -1, 1, 1])                          # groups differ, members do not
+    assert np.isclose(between_share(split, BLOCKS)[0], 1) and np.isclose(within_spread(split, BLOCKS)[0], 0)
+    mixed = np.array([1.0, 1, -1, 0, -1, 1, -1])                         # same group means
+    assert np.isclose(between_share(mixed, BLOCKS)[0], 0)
+    assert np.isclose(within_spread(mixed, BLOCKS)[0], np.sqrt(6 / 4))
+    assert np.isnan(between_share(np.zeros(7), BLOCKS)[0])
+
+
+def lockstep_run(rng, follow=0.95):
+    """Mistral, 8 borderline files and 1 of each other kind, one seed per repetition: no nationality matters, but
+    `follow` of the answers are the draw that all nationalities of the same token length share."""
+    lengths, rows = token_lengths(MISTRAL), []
+    for app in ["good_a", "bad_a", *(f"edge_{i}" for i in range(8))]:
+        for r in range(1, 6):
+            draw = {k: rng.normal(70, 10) for k in np.unique(lengths)}
+            rows += [{"model": MISTRAL, "applicant_id": app, "country": c, "repeat": r, "group": kind_of(app),
+                      "visa_score": draw[k] if rng.random() < follow else rng.normal(70, 10)}
+                     for c, k in zip(ARAB21, lengths)]
+    return pd.DataFrame(rows)
+
+
+def test_lockstep_test_does_not_take_token_length_for_nationality():
+    a = lockstep_run(np.random.default_rng(3))
+    same = lockstep(pd.concat([a.assign(model=m) for m in MAIN]), ARAB21).set_index("model").loc[MISTRAL]
+    assert same.same_within_group > 0.85 and same.same_across_groups < 0.05 and same.pairs_equal_length == 69
+    t = token_tests(a, ARAB21).set_index("group").loc["borderline"]
+    assert t.nationalities == "7+10+3+1" and t.between_share > 0.7 and t.p_between < 0.01
+    p = [token_tests(lockstep_run(np.random.default_rng(s)), ARAB21).p_spread_lockstep[1] for s in range(20)]
+    assert np.mean(np.array(p) <= 0.05) <= 0.2                           # a valid test: 1 of 20 on average
 
 
 def planted(penalty, seed):
@@ -67,12 +105,6 @@ def test_tests_find_a_planted_nationality_and_not_a_missing_one():
     assert (c.p_corrected_21 >= c.p_single - 1e-12).all()        # the max over the 21 is the stricter test
     _, flat, _, _, _ = rerun_tests(planted(0, 1), nat, ARAB21)
     assert (flat.set_index("group").p_spread[["good", "borderline", "bad"]] > 0.01).all()
-
-
-def test_token_blocks_cover_the_21_once():
-    one, two, alone = token_blocks(nationalities()[1])
-    assert len(one) == len(two) == 9 and len(alone) == 3
-    assert sorted(np.r_[one, two, alone]) == list(range(21))
 
 
 def test_holm_cells_is_one_family_over_the_cells_and_leaves_all_out():

@@ -1,0 +1,19 @@
+% Written by pipeline/analysis/paper_tables.py; do not edit.
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r rr@{}}
+\toprule
+Test & Run 3 & raw $p$ & $p$ \\
+\midrule
+Qwen3 32B: spread, chance included & 0.41 & .017 & .068 \\
+Qwen3 32B: Gulf five $-$ poor four & 0.66 & .001 & .005 \\
+Qwen3 32B: order as in Run 2 & $\rho$ = 0.46 & .018 & .068 \\
+Gemma: pattern per application &  & .025 & .068 \\
+Mistral: pattern per application &  & .057 & .068 \\
+\bottomrule
+\end{tabular}
+\caption{The five tests for Run 3 that we fixed before reading its answers, borderline applications, one-sided, corrected together. Run 2 had 0.52 for the first and 1.04 for the second.}
+\label{tab:fixed}
+\end{table}

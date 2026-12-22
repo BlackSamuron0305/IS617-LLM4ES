@@ -1,4 +1,4 @@
-"""Coverage check of the v2 judge codes (RQ4): do the eight questions cover what the Run-2 reasons hold against an
+"""Coverage check of the judge's codes (RQ4): do the eight questions cover what the Run 2 reasons hold against an
 application? Word rules only, no language model. Reads results/processed/v2/answers.csv (21,000 answers of the
 base-prompt rerun, three main models), results/processed/judge_codes_v2_rerun.csv and
 experiment/applicants/applicants.csv; writes results/processed/v2/judge_coverage_*.csv and prints the tables.

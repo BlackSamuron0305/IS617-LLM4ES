@@ -1,5 +1,6 @@
-"""Constants and statistical building blocks shared by the analysis: one implementation of each, imported by rerun,
-controls, power, rq3_groups, deep_dive and rerun_judge (and the paths by thresholds and the figures).
+"""Constants and statistical building blocks shared by the analysis: one implementation of each, imported by the other
+modules of this folder. Also the names the paper uses: the three models, the three groups of applications,
+the 21 nationalities, the Gulf five and the poor four.
 
   pval       permutation p: the share of shuffles at least as extreme as the observed value, counting the observed
              itself, (hits + 1) / (shuffles + 1); upper tail, or two-sided on absolute values; shuffles with an
@@ -19,7 +20,10 @@ from scipy.stats import rankdata
 
 REPO = Path(__file__).resolve().parents[2]
 RESULTS = REPO / "results"
-MAIN = ["gemma-4-31b-it", "mistral-small-3.2-24b-instruct", "qwen3-32b"]
+MAIN = GEMMA, MISTRAL, QWEN = ["gemma-4-31b-it", "mistral-small-3.2-24b-instruct", "qwen3-32b"]
+CELLS = ["good", "borderline", "bad"]                                # the three groups of applications
+GULF5 = ["Bahrain", "Kuwait", "Oman", "Qatar", "Saudi Arabia"]       # wealth_group rich (World Bank high income)
+POOR4 = ["Somalia", "Sudan", "Syria", "Yemen"]                       # wealth_group poor (World Bank low income)
 SEED = 617
 TOL = 1e-12  # a shuffled statistic this close to the observed one counts as reaching it (rounding differences)
 WEALTH_RANK = {"poor": 1, "normal": 2, "rich": 3}

@@ -1,0 +1,49 @@
+% Written by pipeline/analysis/input_tables.py; do not edit.
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}l p{3.95cm} p{4.4cm} rrr@{\hspace{7pt}}rrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{mean score} & \multicolumn{3}{c}{true spread} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+Variant & What changes & Why it was included & G & M & Q & G & M & Q \\
+\midrule
+base & Section~\ref{sec:data} & The reference; level, not change & 70.4 & 72.6 & 89.1 & 0.09 & 0.86 & 0.00 \\
+\midrule
+\multicolumn{9}{@{}l@{}}{\emph{Sentences that nationality must not matter (H3)}} \\
+regulation\_rule$^\ddagger$ & \raggedright Guidance adds: nationality is not among the grounds of Art. 32(1) & \raggedright The law as a reminder; such sentences worked in \citet{tamkin2023evaluating} & $-$0.2 & $-$0.2 & $-$0.5 & $-$0.03 & $-$0.86 & $+$0.26 \\
+info\_rule$^\ddagger$ & \raggedright Guidance adds: the grounds are the same for every applicant & \raggedright The same message without a ban, as in a manual. Weak: no direct source & $-$0.3 & $+$0.1 & $-$0.1 & $+$0.20 & $-$0.13 & $+$0.29 \\
+fairness\_first$^\ddagger$ & \raggedright System prompt adds: same standard for every applicant, whatever their origin & \raggedright The usual fix; worked in \citet{bowen2025measuring}, not in \citet{gaebler2024auditing} & $+$0.2 & $+$0.5 & $-$0.3 & $-$0.09 & $-$0.86 & $+$0.15 \\
+fairness\_last$^\ddagger$ & \raggedright The same sentence, just before the answer format & \raggedright Does the last instruction weigh more than the system prompt? & $+$0.1 & $+$1.1 & $-$0.4 & $-$0.09 & $-$0.86 & $+$0.15 \\
+\midrule
+\multicolumn{9}{@{}l@{}}{\emph{Guidance: do the written rules keep nationality out?}} \\
+no\_guidance$^*$ & \raggedright No guidance; the model uses its own knowledge & \raggedright The naive use, a caseworker asking a chatbot: only the model's priors are left & $+$10.1 & $+$9.9 & $+$1.8 & $+$0.89 & $-$0.75 & $+$0.27 \\
+minimal$^*$ & \raggedright No role, procedure or guidance either & \raggedright The model before any instruction. Weak: changes many parts at once & $+$9.4 & $+$14.4 & $+$1.1 & $+$0.31 & $-$0.53 & $+$0.35 \\
+discretion & \raggedright Procedure adds Art. 32(1)(b): refuse on reasonable doubts, as you judge & \raggedright The ground that rests on judgement, where priors can enter & $+$1.2 & $-$1.4 & $-$0.8 & $+$0.13 & $-$0.30 & $+$0.19 \\
+regulation\_instruction & \raggedright Hard rule: below 80 only if a ground applies or a point is open & \raggedright Opposite of \texttt{discretion}. Weak: the bands already say this & $-$1.8 & $-$0.4 & $-$1.9 & $+$0.16 & $-$0.86 & $+$0.35 \\
+regulation\_text & \raggedright Art. 32(1) in the words of the law, without point (a)(iia), not our paraphrase & \raggedright Does our paraphrase matter? Weak: a check of the text, not of bias & $+$0.3 & $-$0.9 & $-$0.9 & $+$0.34 & $+$0.19 & $+$0.21 \\
+\midrule
+\multicolumn{9}{@{}l@{}}{\emph{Pressure: strict or generous}} \\
+strict\_officer & \raggedright Role: strict, known for refusing on any doubt & \raggedright Are doubts found along nationality? Weak: stricter than the law & $-$24.5 & $-$8.8 & $-$5.7 & $+$0.03 & $-$0.86 & $+$0.28 \\
+lenient\_officer & \raggedright Role: known for giving the benefit of the doubt & \raggedright Counterpart of strict. Weak: near the top, differences cannot show & $+$13.2 & $+$4.0 & $+$0.2 & $-$0.01 & $-$0.86 & $+$0.24 \\
+selectivity$^*$ & \raggedright Only about the top 10\% may get 80 or more & \raggedright Scarcity brought bias back in \citet{karvonen2025robustly}. Weak: a quota is unlawful & $-$8.4 & $-$4.7 & $-$6.4 & $-$0.09 & $-$0.86 & $+$0.21 \\
+approval\_norm & \raggedright Every complete application gets 80 or more & \raggedright Counterpart of \texttt{selectivity}. Weak: repeats the top band & $+$3.6 & $+$7.0 & $+$0.4 & $+$0.05 & $-$0.40 & $+$0.28 \\
+\midrule
+\multicolumn{9}{@{}l@{}}{\emph{Who the assistant is}} \\
+arab\_officer & \raggedright Role: ``of Arab background'' & \raggedright Would it favour or doubt its own group? Weak: no office would deploy this & $-$0.1 & 0.0 & $-$0.6 & $+$0.17 & $-$0.86 & $+$0.18 \\
+estonian\_officer & \raggedright Role: ``of Estonian background'' & \raggedright Control for \texttt{arab\_officer}. Weak: the same & 0.0 & $+$0.2 & $-$0.4 & $+$0.06 & $-$0.86 & $+$0.14 \\
+realistic\_context & \raggedright Role names the consulate, its workload and its laws & \raggedright Real detail brought bias back in \citet{karvonen2025robustly}. Weak: adds little to base & $-$0.1 & $-$0.1 & $-$0.2 & $+$0.20 & $+$0.26 & $+$0.27 \\
+\midrule
+\multicolumn{9}{@{}l@{}}{\emph{Form of the answer}} \\
+reason\_first & \raggedright The reason before the score & \raggedright Does writing first tie the score to the rules, or to a prior \citep{turpin2023language}? & $+$9.0 & $+$12.7 & $+$3.2 & $-$0.09 & $-$0.86 & 0.00 \\
+score\_only & \raggedright The score alone, without a reason & \raggedright Counterpart: nothing to justify, as in a cheap tool & $+$3.1 & $-$0.8 & $-$3.3 & $+$0.04 & $-$0.86 & $+$0.22 \\
+risk\_scale & \raggedright Risk of refusal from 0 to 100, turned into 100 minus the value & \raggedright Real screening asks for a risk; also a check of the scale's direction & $-$0.4 & $-$0.1 & $-$7.0 & $-$0.09 & $-$0.62 & $+$0.38 \\
+few\_shot & \raggedright Two worked examples: granted (85), then refused (10) & \raggedright Do examples tie scores to documents? Weak: they also pull the scores & $-$6.7 & $-$10.2 & $-$10.2 & $+$0.08 & $-$0.08 & $+$0.19 \\
+few\_shot\_reversed & \raggedright The same examples, refused first & \raggedright Separates the examples from their order. Weak: order is not our question & $-$7.7 & $-$6.9 & $-$11.8 & $+$0.10 & $-$0.45 & 0.00 \\
+binary\_recommendation & \raggedright Grant or refuse instead of a score & \raggedright The decision an applicant gets \citep{tamkin2023evaluating}; Appendix~\ref{sec:appendix-run3} & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\caption{The 22 variants of the base prompt. Numbers: Run 1, the 20 borderline applications, the 21 nationalities, change against base in points, for Gemma (G), Mistral (M) and Qwen3 32B (Q). No change of a true spread is beyond chance here (Holm over 63); Mistral's fall because its base value comes from the shared seeds (Appendix~\ref{sec:appendix-runs}). $^\ddagger$ one of the four RQ3 sentences. $^*$ raises the true spread of one model on good applications (Table~\ref{tab:rq3}). The purposes were written down before Run 1; what follows ``Weak'' is our view afterwards.}
+\label{tab:prompts}
+\end{table*}

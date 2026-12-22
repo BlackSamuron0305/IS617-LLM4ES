@@ -56,7 +56,7 @@ def test_cohen_kappa_known_values_and_weights():
     assert ag.cohen_kappa([1, 0, 1], [1, 0, 0], [2, 1, 1]) == pytest.approx(ag.cohen_kappa([1, 1, 0, 1], [1, 1, 0, 0]))
     assert ag.cohen_kappa([1, None, 0], [1, 1, 0]) == 1                  # missing pairs dropped
     assert ag.cohen_kappa([0, 0], [0, 0]) is None
-    assert hc.kappa([1, 1, 0, 0], [1, 0, 1, 0]) == 0                    # the old helper still works
+    assert ag.cohen_kappa([1, 1, 0, 0], [1, 0, 1, 0]) == 0
 
 
 def test_percent_agreement_and_majority():
@@ -131,7 +131,7 @@ def test_strata_follow_the_sampling_plan():
 
 def test_score_end_to_end_on_made_up_files(tmp_path, monkeypatch):
     items = [f"R{i:03d}" for i in range(1, 9)]
-    judge = {c: [1, 0, 1, 0, 0, 1, 0, 0] for c in hc.CODES_V2}
+    judge = {c: [1, 0, 1, 0, 0, 1, 0, 0] for c in hc.CODES}
     judge["verdict"] = ["in_order", "question", "doubt", "ground", "in_order", "question", "doubt", "in_order"]
     key = pd.DataFrame({"item": items, "model": hc.MAIN * 2 + hc.MAIN[:2], "group": "borderline",
                         "applicant_id": "edge_x", "stratum": "s", "cell": ["a"] * 4 + ["b"] * 4,
@@ -141,7 +141,7 @@ def test_score_end_to_end_on_made_up_files(tmp_path, monkeypatch):
     yes = {1: "yes", 0: "no"}
     for name, flip in (("ann", None), ("bea", 0), ("cem", 1)):
         df = pd.DataFrame({"item": items, "application": "APP-1", "reason": "r"})
-        for c in hc.CODES_V2:
+        for c in hc.CODES:
             values = list(judge[c])
             if flip is not None:
                 values[flip] = 1 - values[flip]

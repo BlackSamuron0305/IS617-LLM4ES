@@ -2,10 +2,10 @@
 \begin{table}[ht]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{1.8pt}
 \begin{tabular}{@{}ll rrr rr rr@{}}
 \toprule
- & & \multicolumn{3}{c}{true spread} & \multicolumn{2}{c}{rich $-$ poor} & \multicolumn{2}{c}{order} \\
+ & & \multicolumn{3}{c}{true spread} & \multicolumn{2}{c}{Gulf $-$ poor} & \multicolumn{2}{c}{order} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
 Model & Apps & Run 3 & bound & $p$ & Run 3 & $p$ & $\rho$ & $p$ \\
 \midrule
@@ -20,6 +20,6 @@ Qwen3 32B & good & 0.00 & \textbf{0.24} & 1.00 & $+$0.03 & 1.00 & 0.29 & .55 \\
  & bad & 0.68 & 2.10 & 1.00 & $+$1.55 & .40 & 0.37 & .33 \\
 \bottomrule
 \end{tabular}
-\caption{Run 3 (Run 2 again with new seeds), base prompt, the 21 nationalities, computed as in Table~\ref{tab:main}: true spread with its one-sided 95\% upper bound (bold: below 0.79), the Gulf five minus the poor four, and the Spearman correlation of the 21 effects with Run 2's (one-sided, Run 3 shuffled). All $p$ Holm-corrected over the nine cells (order: the eight where the effects vary). \texttt{results/processed/v3/run3\_table.csv}.}
+\caption{Run 3 alone, the 21 nationalities, in points. Bound: one-sided 95\% upper bound of the true spread (bold: below 0.79). Order: rank correlation of the 21 effects with Run 2's. All $p$ one-sided, corrected over the nine cells (order: eight). The five tests fixed in advance (Table~\ref{tab:fixed}) are corrected among themselves.}
 \label{tab:run3}
 \end{table}

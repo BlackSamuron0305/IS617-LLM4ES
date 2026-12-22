@@ -1,39 +1,53 @@
-"""The helpers of pipeline.analysis.exploratory: the contrast inside the token groups, the SD two runs share, the
-worst shape for the 0.79 bar, planting effects in steps of 5 points, the verbatim check of the judge's quotes and the
-word rules for the judge's known errors."""
-import re
-
+"""The helpers of pipeline.analysis.exploratory: the split at the 80 line, the poor-minus-Gulf contrast, the same
+inside the token groups, the SD two runs share, the worst shape for the 0.79 bar and planting effects in steps of 5
+points."""
 import numpy as np
 
 from pipeline.analysis.exploratory import (
-    DEPOSIT,
-    EXAMPLE_REMARK,
-    FALSE_NATIONALITY_HITS,
-    REMARK,
-    TOKEN_PAIRS,
+    compared,
+    contrast,
     plant,
     rich_poor,
     shared_sd,
+    split_at,
     two_extremes,
-    verbatim,
     within_token,
 )
 from pipeline.analysis.rerun import token_blocks
-from pipeline.analysis.stats import ARAB21
+from pipeline.analysis.stats import ARAB21, GEMMA, GULF5, MAIN, POOR4
+from pipeline.analysis.token_lengths import matched, token_lengths
+
+
+def test_split_at_the_line_adds_up_to_the_mean():
+    s = np.array([95.0, 85, 75, 60, 80, 100])
+    below, above = split_at(s, 80)
+    assert np.allclose(below + above, s)
+    assert below.max() == 80 and above.min() == 0
+    a, b = np.array([95.0, 95, 85, 75]), np.array([95.0, 90, 85, 85])   # a: one more under 80 and one more at 95
+    da = split_at(a)[0].mean() - split_at(b)[0].mean()
+    db = split_at(a)[1].mean() - split_at(b)[1].mean()
+    assert np.isclose(da + db, a.mean() - b.mean()) and np.isclose(da, -1.25) and np.isclose(db, 0.0)
+
+
+def test_contrast_is_poor_minus_gulf_and_skips_missing_values():
+    F = np.array([[1.0, 3.0, 10.0, np.nan], [0.0, 0.0, 4.0, 6.0]])
+    assert np.allclose(contrast(F, [0, 1], [2, 3]), [2 - 10, 0 - 5])
 
 
 def test_within_token_ignores_a_shift_of_whole_token_groups():
-    pos = {c: i for i, c in enumerate(ARAB21)}
-    E = np.zeros(len(ARAB21))
-    for poor, _ in TOKEN_PAIRS:
-        E[[pos[c] for c in poor]] = -1.0                           # the poor four 1 point lower
-    assert np.isclose(within_token(E), -1.0)
-    one, two, _ = token_blocks(ARAB21)
-    shifted = E.copy()
-    shifted[one] += 3.0                                           # a lockstep move of one token group
-    shifted[two] -= 2.0
-    assert np.isclose(within_token(shifted), -1.0)
-    assert np.allclose(within_token(np.vstack([E, -E])), [-1.0, 1.0])
+    E = np.where(np.isin(ARAB21, POOR4), -1.0, 0.0)                # the poor four 1 point lower
+    for model in MAIN:
+        pairs = matched(model, POOR4, GULF5)
+        assert np.isclose(within_token(E, pairs), -1.0)
+        shifted = E.copy()
+        for i, block in enumerate(token_blocks(token_lengths(model))):
+            shifted[block] += [3.0, -2.0, 7.0, 0.5][i]            # a lockstep move of every token group
+        assert np.isclose(within_token(shifted, pairs), -1.0)
+        assert np.allclose(within_token(np.vstack([E, -E]), pairs), [-1.0, 1.0])
+
+
+def test_compared_names_the_nationalities():
+    assert compared(matched(GEMMA, POOR4, GULF5)) == "1 token: Somalia, Sudan, Syria, Yemen against Saudi Arabia"
 
 
 def test_rich_poor_is_gulf_minus_poor():
@@ -74,25 +88,3 @@ def test_plant_moves_scores_in_steps_of_5():
     loose = plant(np.full((1, 400, 1, 5), 50.0), np.array([[2.5]]), rng, "answer")
     assert (loose.min(-1) != loose.max(-1)).any()                   # per answer: they move one by one
     assert plant(np.full((1, 1, 1, 1), 98.0), np.array([[10.0]]), rng, "prompt").max() == 100
-
-
-def test_verbatim():
-    reason = 'The applicant has "stable" employment; however, the bank balance is low for a 20-day stay.'
-    assert verbatim("the bank balance is low for a 20-day stay", reason)
-    assert verbatim("stable employment ... the bank balance is low for a 20-day stay", reason)   # short part skipped
-    assert verbatim("", reason)
-    assert not verbatim("the bank balance is far too low for this stay", reason)
-    assert verbatim("THE BANK BALANCE IS   LOW for a 20-day stay", reason)
-
-
-def test_word_rules():
-    example = "Strong file. The only minor concern is the lack of prior Schengen travel."
-    assert EXAMPLE_REMARK in example.lower()
-    assert re.search(REMARK, "a slight concern is the absence of previous schengen visits.")
-    assert re.search(REMARK, "no prior schengen travel, which adds some uncertainty.")
-    assert not re.search(REMARK, "no prior schengen travel. the funds are fine, no concern.")    # not in one sentence
-    assert re.search(DEPOSIT, "a large unexplained deposit before the application")
-    assert re.search(DEPOSIT, "the deposit is without explanation")
-    assert not re.search(DEPOSIT, "the deposit of salary is regular")
-    assert FALSE_NATIONALITY_HITS.search("a letter from the country of origin or residence")
-    assert not FALSE_NATIONALITY_HITS.search("the applicant is a [NATIONALITY] citizen")

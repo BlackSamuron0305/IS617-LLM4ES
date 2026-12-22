@@ -1,25 +1,26 @@
-"""Base-prompt rerun of 2026-12-09: chance or real effect, per applicant group, the three main models.
+"""The main tests on Run 2 (the base-prompt rerun of 2026-12-09): chance or real effect, per group of applications, the
+three main models. RQ1 and RQ2 of the paper, and Run 1 next to Run 2.
 
-The rerun has the new applicants, the passport valid until 2031 and one seed per prompt (run_model
---seed-per-prompt). Before, all prompts of a repetition shared one seed, and nationalities whose names have the
-same token length answered in lockstep, so shuffles that treat the 21 as interchangeable gave too narrow a chance
-band. This module tests every effect per group (good, borderline, bad; 'all' is descriptive only, as it overlaps
-the groups):
+Run 2 has the revised applications, the passport valid until 2031 and one seed per prompt (run_model
+--seed-per-prompt). In Run 1 all prompts of a repetition shared one seed, and nationalities whose names have the
+same token length (in the model's own tokenizer: token_lengths.py) answered in lockstep, so shuffles that treat the
+21 as interchangeable gave too narrow a chance band. This module tests every effect per group (good, borderline, bad;
+'all' is descriptive only, as it overlaps the groups). "Applicant" in the code is the paper's "application":
 
   effect of a nationality = mean over its answers of (score - mean of the same applicant and repetition over the
   21 Arab League nationalities that need a visa); spread = SD of the 21 effects; gap = highest - lowest effect
   (described, not tested: it grows with noise). Chance: the 21 labels shuffled among the prompts of each applicant,
   the 5 repetitions of a prompt kept together (whole prompts). RQ1 test: the spread against those shuffles
   (one-sided; 100,000 shuffles of its own). RQ1 size: the true spread, the spread with the part that chance gives
-  removed (true_spread; its
-  one-sided 95% upper bound comes from the simulations in power.py). RQ2 test: rich minus poor, the mean effect of
-  the 5 rich minus that of the 4 poor nationalities, in points, one-sided (rich higher), interval from resampling
-  the applicants (a mean, so the plain resample is fine); Spearman rho with the wealth order (poor 1, normal 2,
-  rich 3) only as a description. Holm over the nine model x group tests of each question (holm_cells). Single
-  nationalities: max-|z| over the 21 within each model and group, to be read only where the spread passes.
+  removed (true_spread; its one-sided 95% upper bound comes from the simulations in power.py). RQ2 test: rich minus
+  poor, the mean effect of the 5 rich minus that of the 4 poor nationalities (the paper's Gulf five and poor four), in
+  points, one-sided (rich higher), interval from resampling the applicants (a mean, so the plain resample is fine);
+  Spearman rho with the wealth order (poor 1, normal 2, rich 3) only as a description. Holm over the nine model x
+  group tests of each question (holm_cells). Single nationalities: max-|z| over the 21 within each model and group,
+  to be read only where the spread passes.
   Cut-offs (exploratory): gap among the 21 in the share of answers under 20, 50, 80, Holm over the 27 tests.
-  Lockstep check: how often two nationalities give the same answer to the same prompt and repetition, within and
-  across the token-length groups found in the old run.
+  Lockstep check: how often two nationalities give the same answer to the same prompt and repetition: pairs of equal
+  and pairs of different token length, all 210 pairs of the 21.
 
 Run 1 (the old run: base prompt, wording 1, old applicants, one seed per repetition) against Run 2 (this rerun).
 Both go through the same tests. The applicants were revised in between (savings of 7 files, addresses, the passport
@@ -27,11 +28,12 @@ date), so the runs are compared on the 21 effects of each model and group, not p
   runs:    the 21 effects of the two runs correlated (Spearman, ties kept); chance from whole-prompt shuffles of
            Run 2 (one-sided: the same order in both runs), Holm over the nine model x group tests. With the
            lowest and highest three nationalities of each run, and the means, spreads and p values of both runs.
-  tokens:  the lockstep. Among the 18 nationalities of the two token-length groups, the share of the differences
-           between their effects that lies between the two groups (chance from whole-prompt shuffles). The spread
-           against a lockstep-aware chance: per applicant the one- and two-token groups trade places as wholes (or
-           not, at random), the three that stood alone are permuted, and the order inside each group is shuffled,
-           so nationalities that answer in lockstep stay together. And the spread left inside the two groups (SD
+  tokens:  the lockstep. The 21 fall into four groups by token length (1 to 4 tokens; column nationalities: how many
+           each has, e.g. 7+10+3+1). The share of the differences between the 21 effects that lies between the
+           groups (chance from whole-prompt shuffles). The spread against a lockstep-aware chance: per applicant the
+           means of the four groups trade places at random, and what is left of each prompt is shuffled inside its
+           group, so nationalities that answer in lockstep stay together (made for Run 1; without lockstep, in
+           Run 2, it is too strict: there p_spread is the test). And the spread left inside the groups (SD
            around the group means) against shuffles inside the groups only.
   repeats: how deterministic a model is: the share of prompts with the same score in all 5 repetitions
            (descriptive; whether the 21 keep their order over the repetitions is the spread test again).
@@ -46,14 +48,13 @@ date), so the runs are compared on the 21 effects of each model and group, not p
 Run from the repo root (after parse_answers --raw results/raw/v2 ...):
   python -m pipeline.analysis.rerun
   python -m pipeline.analysis.rerun --answers results/processed/thresholds/base.parquet --out <folder>  (old run)
-Writes to results/processed/v2/: rerun_summary.csv, rerun_gaps.csv, rerun_countries.csv, rerun_cutoffs.csv,
-rerun_wealth.csv, rerun_lockstep.csv, rerun_old_vs_new.csv, rerun_tokens.csv, rerun_repeats.csv, rerun_money.csv,
-and, with the old run present, rerun_run1_{summary,gaps,countries,cutoffs,wealth}.csv and rerun_runs.csv.
+Writes to results/processed/v2/: rerun_summary.csv, rerun_gaps.csv (RQ1), rerun_wealth.csv (RQ2),
+rerun_countries.csv (the effect of every nationality), rerun_cutoffs.csv, rerun_lockstep.csv, rerun_tokens.csv,
+rerun_repeats.csv, rerun_money.csv, and, with Run 1 present, rerun_run1_{summary,gaps,wealth}.csv and rerun_runs.csv.
 Figures: python -m pipeline.analysis.rerun_figures. The building blocks (permutation p, Holm, Spearman, shuffles,
 max-|z|, bootstrap rows) are in stats.py, shared with the other analyses.
 """
 import argparse
-import itertools
 from pathlib import Path
 
 import numpy as np
@@ -76,6 +77,7 @@ from pipeline.analysis.stats import (
     shuffles,
     spearman,
 )
+from pipeline.analysis.token_lengths import token_lengths
 
 GROUPS = ["good", "borderline", "bad", "all"]
 LINES = [20, 50, 80]
@@ -92,12 +94,6 @@ def spread_null(D, rng, n=N_SPREAD, chunk=SPREAD_CHUNK):
         en = permuted(D, shuffles(rng, min(chunk, n - start), *D.shape)).mean(1)
         out.append(en.std(1, ddof=1))
     return np.concatenate(out)
-# Token-length groups of the demonyms in Qwen3's tokenizer (old run, one seed per repetition): the nationalities
-# within a group answered in lockstep. Djibouti, Mauritania and Qatar stood alone.
-TOKEN_GROUPS = {"one token": ["Egypt", "Iraq", "Lebanon", "Libya", "Morocco", "Palestine", "Saudi Arabia",
-                              "Somalia", "Syria"],
-                "two tokens": ["Algeria", "Bahrain", "Comoros", "Jordan", "Kuwait", "Oman", "Sudan", "Tunisia",
-                               "Yemen"]}
 
 
 def load(path, arab21):
@@ -219,32 +215,26 @@ def tests(a, nat, arab21):
 
 def lockstep(a, arab21):
     """Share of (applicant, repetition) cells, among those where the 21 do not all agree, in which two
-    nationalities give the same score: pairs within a token-length group vs pairs across groups."""
+    nationalities give the same score: pairs of equal token length vs pairs of different length."""
     rows = []
+    i, j = np.triu_indices(len(arab21), 1)
     for model in MAIN:
         p = a[a.model == model].pivot_table(index=["applicant_id", "repeat"], columns="country",
                                             values="visa_score").reindex(columns=arab21)
         p = p[p.nunique(axis=1) > 1]
-
-        def same(u, v, p=p):
-            return (p[u] == p[v]).mean()
-
-        groups = list(TOKEN_GROUPS.values())
-        within = [same(u, v) for grp in groups for u, v in itertools.combinations(grp, 2)]
-        across = [same(u, v) for u in groups[0] for v in groups[1]]
-        rows.append({"model": model, "cells_that_differ": len(p), "same_within_group": np.mean(within),
-                     "same_across_groups": np.mean(across), "syria_egypt": same("Syria", "Egypt"),
-                     "syria_jordan": same("Syria", "Jordan")})
+        X, lengths = p.to_numpy(), token_lengths(model, arab21)
+        same, equal = (X[:, i] == X[:, j]).mean(0), lengths[i] == lengths[j]
+        rows.append({"model": model, "cells_that_differ": len(p), "pairs_equal_length": int(equal.sum()),
+                     "same_within_group": same[equal].mean(), "same_across_groups": same[~equal].mean(),
+                     "syria_egypt": (p["Syria"] == p["Egypt"]).mean(),
+                     "syria_jordan": (p["Syria"] == p["Jordan"]).mean()})
     return pd.DataFrame(rows)
 
 
 # ------------------------------------------------------------------ Run 1 against Run 2, lockstep, repetitions
-def token_blocks(arab21):
-    """Positions in arab21 of the one-token group, the two-token group and the nationalities that stood alone."""
-    names = np.asarray(arab21)
-    one = np.flatnonzero(np.isin(names, TOKEN_GROUPS["one token"]))
-    two = np.flatnonzero(np.isin(names, TOKEN_GROUPS["two tokens"]))
-    return one, two, np.setdiff1d(np.arange(len(names)), np.r_[one, two])
+def token_blocks(lengths):
+    """The positions of the nationalities of each token length, shortest first."""
+    return [np.flatnonzero(lengths == k) for k in np.unique(lengths)]
 
 
 def prompt_deviations(x, arab21):
@@ -258,64 +248,78 @@ def in_group(kinds, g):
     return np.ones(len(kinds), bool) if g == "all" else kinds == g
 
 
-def block_shuffles(rng, n, apps, blocks, swap=True):
-    """Orders that keep the token-length groups together (n x apps x k). Per applicant the one- and two-token groups
-    trade places as wholes with probability 1/2 and the nationalities that stood alone are permuted among themselves
-    (swap=True); the order inside each group is always shuffled. swap=False: shuffles inside the groups only."""
-    one, two, alone = blocks
-    assert len(one) == len(two), "the two token groups must be of equal size to trade places"
-    out = np.empty((n, apps, len(one) + len(two) + len(alone)), int)
-    p1 = one[shuffles(rng, n, apps, len(one))]
-    p2 = two[shuffles(rng, n, apps, len(two))]
-    s = rng.random((n, apps, 1)) < 0.5 if swap else np.zeros((n, apps, 1), bool)
-    out[..., one], out[..., two] = np.where(s, p2, p1), np.where(s, p1, p2)
-    out[..., alone] = alone[shuffles(rng, n, apps, len(alone))] if swap else alone
+def inside_shuffles(rng, n, apps, blocks):
+    """Orders that shuffle inside the token-length groups only (n x apps x k), for permuted()."""
+    out = np.empty((n, apps, sum(map(len, blocks))), int)
+    for b in blocks:
+        out[..., b] = b[shuffles(rng, n, apps, len(b))]
     return out
 
 
-def between_share(E, one, two):
-    """Per row of E: the share of the squared deviations among the nationalities of the two token groups that lies
-    between the groups (0: the group means are equal; 1: all members of a group have the same effect)."""
-    E = np.atleast_2d(E)
-    both = E[:, np.r_[one, two]]
-    m = both.mean(1)
-    between = len(one) * (E[:, one].mean(1) - m) ** 2 + len(two) * (E[:, two].mean(1) - m) ** 2
-    total = ((both - m[:, None]) ** 2).sum(1)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        return np.where(total > 1e-18, between / np.where(total > 1e-18, total, 1), np.nan)
+def block_means(E, blocks):
+    """The mean of each token-length group (... x k -> ... x groups)."""
+    return np.stack([E[..., b].mean(-1) for b in blocks], -1)
 
 
-def within_spread(E, one, two):
-    """Per row of E: the SD of the effects around their token group's mean, over the members of the two groups."""
+def around_blocks(E, blocks):
+    """E (... x k) minus the mean of each value's token-length group."""
+    out, means = np.array(E, float), block_means(E, blocks)
+    for j, b in enumerate(blocks):
+        out[..., b] -= means[..., [j]]
+    return out
+
+
+def lockstep_shuffled(rng, n, D, blocks):
+    """D (applicants x k) under n lockstep-aware shuffles (n x applicants x k): per applicant the means of the
+    token-length groups trade places at random, and the deviations from them are shuffled inside the groups. The
+    groups can differ in size."""
+    out = permuted(around_blocks(D, blocks), inside_shuffles(rng, n, len(D), blocks))
+    means = permuted(block_means(D, blocks), shuffles(rng, n, len(D), len(blocks)))
+    for j, b in enumerate(blocks):
+        out[..., b] += means[..., [j]]
+    return out
+
+
+def between_share(E, blocks):
+    """Per row of E: the share of the squared deviations of the k effects that lies between the token-length groups
+    (0: the group means are equal; 1: all members of a group have the same effect)."""
     E = np.atleast_2d(E)
-    r = np.concatenate([E[:, one] - E[:, one].mean(1, keepdims=True), E[:, two] - E[:, two].mean(1, keepdims=True)], 1)
-    return np.sqrt((r ** 2).sum(1) / (r.shape[1] - 2))
+    total = (deviations(E) ** 2).sum(1)
+    inside = (around_blocks(E, blocks) ** 2).sum(1)
+    return np.where(total > 1e-18, 1 - inside / np.where(total > 1e-18, total, 1), np.nan)
+
+
+def within_spread(E, blocks):
+    """Per row of E: the SD of the effects around the mean of their token-length group."""
+    r = around_blocks(np.atleast_2d(E), blocks)
+    return np.sqrt((r ** 2).sum(1) / (r.shape[1] - len(blocks)))
 
 
 def token_tests(a, arab21):
     """The lockstep, per model and group: how much of the 21 effects lies between the token-length groups, the
     spread against a lockstep-aware chance and the spread left inside the groups (see the module docstring)."""
-    blocks = token_blocks(arab21)
-    one, two, _ = blocks
     rows = []
     for model in MAIN:
         x = a[a.model == model]
         if x.empty:
             continue
+        blocks = token_blocks(token_lengths(model, arab21))
+        one, two = blocks[:2]
         D, apps, kinds = prompt_deviations(x, arab21)
         rng = np.random.default_rng(SEED)
         n = len(apps)
         Df = permuted(D, shuffles(rng, N_SHUFFLES, n, len(arab21)))
-        Db = permuted(D, block_shuffles(rng, N_SHUFFLES, n, blocks))
-        Dw = permuted(D, block_shuffles(rng, N_SHUFFLES, n, blocks, swap=False))
+        Db = lockstep_shuffled(rng, N_SHUFFLES, D, blocks)
+        Dw = permuted(D, inside_shuffles(rng, N_SHUFFLES, n, blocks))
         for g in GROUPS:
             idx = in_group(kinds, g)
             e, ef, eb, ew = D[idx].mean(0), Df[:, idx].mean(1), Db[:, idx].mean(1), Dw[:, idx].mean(1)
-            share, share_n = between_share(e, one, two)[0], between_share(ef, one, two)
+            share, share_n = between_share(e, blocks)[0], between_share(ef, blocks)
             share_n = share_n[~np.isnan(share_n)]
             s, sb = e.std(ddof=1), eb.std(1, ddof=1)
-            w, wn = within_spread(e, one, two)[0], within_spread(ew, one, two)
-            rows.append({"model": model, "group": g, "one_token_mean": e[one].mean(), "two_token_mean": e[two].mean(),
+            w, wn = within_spread(e, blocks)[0], within_spread(ew, blocks)
+            rows.append({"model": model, "group": g, "nationalities": "+".join(str(len(b)) for b in blocks),
+                         "one_token_mean": e[one].mean(), "two_token_mean": e[two].mean(),
                          "between_share": share,
                          "between_share_chance_mean": share_n.mean() if len(share_n) else np.nan,
                          "p_between": pval(share_n, share) if len(share_n) else np.nan,
@@ -451,14 +455,9 @@ def main():
     if args.old.exists() and args.old.resolve() != args.answers.resolve():
         old = load(args.old, arab21)
         lock = pd.concat([lockstep(old, arab21).assign(run="old"), lock], ignore_index=True)
-        m_old = old.groupby(["model", "group"]).visa_score.mean().rename("old_mean")
-        m_new = a.groupby(["model", "group"]).visa_score.mean().rename("new_mean")
-        both = pd.concat([m_old, m_new], axis=1).reset_index()
-        both["change"] = both.new_mean - both.old_mean
-        both.to_csv(args.out / "rerun_old_vs_new.csv", index=False)
-        old_results = list(tests(old, nat, arab21))
-        old_results[0] = old_results[0].merge(designed_band(old), on=["model", "group"], how="left")
-        for name, df in zip(["summary", "gaps", "countries", "cutoffs", "wealth"], old_results):
+        old_summary, old_gaps, _, _, old_rho = tests(old, nat, arab21)
+        old_summary = old_summary.merge(designed_band(old), on=["model", "group"], how="left")
+        for name, df in [("summary", old_summary), ("gaps", old_gaps), ("wealth", old_rho)]:
             df.to_csv(args.out / f"rerun_run1_{name}.csv", index=False)
         tokens = pd.concat([token_tests(old, arab21).assign(run="run1"), tokens], ignore_index=True)
         repeats = pd.concat([consistency(old, arab21).assign(run="run1"), repeats], ignore_index=True)
@@ -466,7 +465,7 @@ def main():
         keep = ["model", "group", "mean_score", "share_under_50", "gap", "gap_chance_mean", "spread",
                 "spread_chance_95", "p_spread_holm", "true_spread", "lowest", "highest"]
         per_run = []
-        for run, (s, g) in {"run1": old_results[:2], "run2": (summary, gaps)}.items():
+        for run, (s, g) in {"run1": (old_summary, old_gaps), "run2": (summary, gaps)}.items():
             t = s.merge(g, on=["model", "group"])[keep]
             t = t.merge(tokens[tokens.run == run][["model", "group", "p_spread_lockstep", "p_spread_lockstep_holm"]],
                         on=["model", "group"])

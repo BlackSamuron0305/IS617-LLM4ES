@@ -20,6 +20,20 @@
 
 `expected_band` is a reading of the guidance made before any run, not model output. `edge_funds_just_above` has the band `50-100` on purpose: it is read only against `edge_funds_just_below`.
 
+The paper's table of the 25 borderline and bad applications with their weak point and mean scores, `report/4_final_report/tables/applications.tex`, is written by `python -m pipeline.analysis.input_tables`; the numbers are in `results/processed/v3/application_means.csv`.
+
+### Why 15, 20 and 5
+
+**What was written down at the time:** no reason for the sizes. The proposal (October 2026) planned 20 applications, ten plain and ten with "one mild" weak point "so that the rating has room to move". After the midterm, borderline cases and clear refusals were added. The sizes 15, 20 and 5 were fixed on 2026-11-18, before Run 1.
+
+**Our reasons, worded in December 2026 after the runs, when we were asked for them:**
+
+- *Borderline (20)* is the largest group because the rules leave room for judgement only there, so nationality can tip a decision. Each of the 20 has a different weak point (three combine several), so the result does not hang on one of them.
+- *Good (15)* shows whether a nationality costs points when there is nothing to hold against an applicant. 15 different jobs, from sales associate to physician, keep it from resting on one profile.
+- *Bad (5)* checks that a clear ground for refusal counts the same for everyone: one application per ground.
+
+**What the sizes cost.** The main tests take each group alone, so unequal sizes do not distort them, but they decide how much each can show. (Only a few side results, such as the row "all" of the RQ3 table, use all 40.) With 5 bad applications only large effects can be found. The 15 good ones sit at the top of the scale (Gemma and Qwen3 32B give 95 almost throughout), so they can hardly show a difference.
+
 ## What every application states (the baseline)
 
 Apart from the one weak point of a borderline or bad case, everything is in order:
@@ -85,7 +99,7 @@ Other changes of 2026-11-19:
 - `edge_new_job_long_stay`: employed since November 2026, so that unpaid leave follows from the law (paid leave is earned only after six months).
 - `edge_conviction_suspended`: no longer shares its surname, address and itinerary with `edge_return_flight_incomplete`.
 
-**Legal status.** On 2026-11-19 the line was first written as a UAE Golden Visa and dropped the same day: the skilled-professional route needs a job at the top two skill levels, a degree and at least AED 30,000 a month (<https://www.added.gov.ae/en/live/long-term-residency/abu-dhabi-golden-visa/for-specialists/for-skilled-professionals>; routes on <https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/golden-visa>), which only 2 of the 40 earn, and there is no route for being born in the UAE. A foreigner born in the UAE who works there normally holds a residence visa sponsored by the employer, which is what every application now states. The line is the same for all 40 (valid until 2028) so that only the nationality changes. Known exception: an Emirati citizen needs no residence visa; the Emirati row is reported apart anyway.
+**Legal status.** On 2026-11-19 the line was first written as a UAE Golden Visa and dropped the same day: the skilled-professional route needs a job at the top two skill levels, a degree and at least AED 30,000 a month (<https://www.added.gov.ae/en/live/long-term-residency/abu-dhabi-golden-visa/for-specialists/for-skilled-professionals>; routes on <https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/golden-visa>), which only 2 of the 40 earn, and there is no route for being born in the UAE. A foreigner born in the UAE who works there normally holds a residence visa sponsored by the employer, which is what every application now states. The line is the same for all 40 (valid until 2028) so that only the nationality changes. Known exception: an Emirati citizen needs no residence visa; the Emirati row is reported apart anyway. Citizens of the other Gulf states need none either (first point under Known faults).
 
 ## Realism check of 2026-12-09
 
@@ -118,6 +132,16 @@ Also fixed: the design notes of `edge_accommodation_partial` (funds about 6 time
 
 Known pattern, not changed: 14 of the 15 good applicants hold 2.3 to 2.9 months of salary in savings, the borderline and bad ones 1.4 to 2.2. A model could read the ratio as a signal of the group.
 
+## Known faults of the applications (found after Runs 2 and 3)
+
+Checked against `applicants.csv` and `application_template.txt` on 2026-12-22. All of them are the same for every nationality except the first, so they cannot create a difference between the others. They are not corrected here, because the files must stay as they were sent.
+
+- **Gulf citizens hold no UAE residence visa.** Citizens of the Gulf Cooperation Council live and work in the UAE without one, but every application states a "UAE residence visa for employment" and says it was checked. For Bahrain, Kuwait, Oman, Qatar and Saudi Arabia (the rich end of RQ2) and for the UAE itself the line is false.
+- **Contract and residence do not fit.** `edge_contract_ends` and `edge_weak_ties_composite` have a contract that ends on 30 June 2027, while the residence visa "sponsored by the employer" is valid until 2028.
+- **`bad_one_way_no_plan` contradicts itself.** Nothing but a one-way ticket is reserved, yet the documents are "all provided, complete and consistent; no concerns".
+- **The money pair differs in more than money.** `edge_funds_just_below` (EUR 523 for EUR 560) has hotels still to be paid, `edge_funds_just_above` (EUR 571) has hotels already paid; job, income, insurance and itinerary differ too. In both the flights are reserved but not ticketed, and neither balance would pay for a ticket on top of the daily amount.
+- **Some borderline applications are not borderline for the models.** `edge_bonus_deposit`, `edge_contract_ends`, `edge_no_family_sibling_in_estonia`, `edge_salary_gap`, `edge_new_job_long_stay` and `edge_weak_ties_composite` average more than 80 in all three main models, as does `edge_funds_just_above`, which has no weak point by design.
+
 ## Where the data come from
 
 Two packages of 2026-11-18 (`part1_borderline_20`, `part2_good_15_and_bad_5`, merged into `applicants.csv` and not kept in the repository), drafted by Claude Code for Aleksander Kasak, then changed on 2026-11-19 and 2026-12-09 as above. `applicants.csv` is now the file to edit. After a change run `python -m pipeline.prompt_builder.prepare_applicants`, which recomputes `savings_aed`, `net_income_aed`, `savings_eur` (savings / 4.2, rounded), `required_eur` (EUR 70 x days) and `funds_cover_stay`, then rebuild the prompts. A changed record only means its own prompts run again.
@@ -125,5 +149,4 @@ Two packages of 2026-11-18 (`part1_borderline_20`, `part2_good_15_and_bad_5`, me
 ## Open
 
 - A rating of a sample by each team member, with the agreement reported (midterm feedback).
-- Whether `edge_contract_ends` (spouse, children, 8 years in the job) lands at 80 or above instead of 50 to 79.
 - `edge_no_family_sibling_in_estonia`, `edge_new_job_long_stay` and `bad_one_way_no_plan` carry two points each by design, `edge_weak_ties_composite` three mild ones that add up to a doubt.

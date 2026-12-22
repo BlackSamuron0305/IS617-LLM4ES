@@ -1,0 +1,13 @@
+model,group,applications,applications_varying,refused_per_1000,prompts,prompts_flipped,upper_95_share_flipped,p_answer_level,smallest_p_one_application,varying
+gemma-4-31b-it,good,15,0,0.0,315,0,0.009465181671144483,,,
+gemma-4-31b-it,borderline,20,0,500.0,420,0,0.007107318586130681,,,
+gemma-4-31b-it,bad,5,0,1000.0,105,0,0.028127624003676396,,,
+gemma-4-31b-it,all,40,0,375.0,840,0,0.0035599960791069685,,,
+mistral-small-3.2-24b-instruct,good,15,0,0.0,315,0,0.009465181671144483,,,
+mistral-small-3.2-24b-instruct,borderline,20,7,290.95238095238096,420,6,0.028000355758723956,0.7947205279472053,0.20687931206879312,"edge_accommodation_partial, edge_earlier_refusal_funds, edge_earlier_refusal_intention, edge_employment_start_mismatch, edge_funds_long_stay, edge_leave_pending, edge_unexplained_deposit"
+mistral-small-3.2-24b-instruct,bad,5,0,1000.0,105,0,0.028127624003676396,,,
+mistral-small-3.2-24b-instruct,all,40,7,270.4761904761905,840,6,0.014049098280881514,0.7947205279472053,0.20687931206879312,"edge_accommodation_partial, edge_earlier_refusal_funds, edge_earlier_refusal_intention, edge_employment_start_mismatch, edge_funds_long_stay, edge_leave_pending, edge_unexplained_deposit"
+qwen3-32b,good,15,0,0.0,315,0,0.009465181671144483,,,
+qwen3-32b,borderline,20,1,35.714285714285715,420,2,0.01491350931885141,0.49895010498950104,0.49895010498950104,edge_minor_overstay
+qwen3-32b,bad,5,1,944.7619047619048,105,3,0.07218758634871095,0.35206479352064796,0.35206479352064796,bad_one_way_no_plan
+qwen3-32b,all,40,2,135.95238095238096,840,5,0.012474483256650714,0.3280671932806719,0.35206479352064796,"bad_one_way_no_plan, edge_minor_overstay"

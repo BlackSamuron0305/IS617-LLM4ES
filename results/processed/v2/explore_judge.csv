@@ -74,5 +74,3 @@ shortfall,money_point yes (%),26.666666666666668,,qwen3-32b,borderline,,edge_fun
 shortfall,scored 80 or more among the answers with money_point yes (%),100.0,,qwen3-32b,borderline,,edge_funds_just_below,,28.0
 shortfall,money_point yes (%),25.71428571428571,,qwen3-32b,borderline,,edge_funds_long_stay,,105.0
 shortfall,scored 80 or more among the answers with money_point yes (%),100.0,,qwen3-32b,borderline,,edge_funds_long_stay,,27.0
-v1_codes,Run 1 reasons coded with the first questions,462000.0,,,,,,,
-v1_codes,unsupported_concern yes,8358.0,,,,,,,

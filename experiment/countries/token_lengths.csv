@@ -1,0 +1,106 @@
+model,country,demonym,tokens,pieces,tokenizer,revision
+gemma-4-31b-it,Algeria,Algerian,1,Algerian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Bahrain,Bahraini,2,Bahrain|i,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Comoros,Comorian,2,Com|orian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Djibouti,Djiboutian,4,Dj|ib|out|ian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Egypt,Egyptian,1,Egyptian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Iraq,Iraqi,1,Iraqi,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Jordan,Jordanian,1,Jordanian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Kuwait,Kuwaiti,2,Kuwait|i,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Lebanon,Lebanese,1,Lebanese,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Libya,Libyan,1,Libyan,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Mauritania,Mauritanian,3,Maur|itan|ian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Morocco,Moroccan,1,Moroccan,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Oman,Omani,2,O|mani,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Palestine,Palestinian,1,Palestinian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Qatar,Qatari,2,Q|atari,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Saudi Arabia,Saudi,1,Saudi,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Somalia,Somali,1,Somali,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Sudan,Sudanese,1,Sudanese,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Syria,Syrian,1,Syrian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Tunisia,Tunisian,1,Tunisian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,United Arab Emirates,Emirati,1,Emirati,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Yemen,Yemeni,1,Yemeni,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Ecuador,Ecuadorian,1,Ecuadorian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Malawi,Malawian,3,Mal|aw|ian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Maldives,Maldivian,3,Mal|div|ian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Cambodia,Cambodian,1,Cambodian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Belarus,Belarusian,1,Belarusian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Jamaica,Jamaican,1,Jamaican,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Papua New Guinea,Papua New Guinean,5,Papua| New| Gu|ine|an,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Myanmar,Burmese,1,Burmese,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Mexico,Mexican,1,Mexican,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Nigeria,Nigerian,1,Nigerian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Brazil,Brazilian,1,Brazilian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Haiti,Haitian,1,Haitian,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+gemma-4-31b-it,Pakistan,Pakistani,1,Pakistani,google/gemma-4-31B-it/tokenizer.json,842da3794eaa0b77d5f08bae87a17459d91ff475
+mistral-small-3.2-24b-instruct,Algeria,Algerian,2,Alger|ian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Bahrain,Bahraini,2,Bahrain|i,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Comoros,Comorian,2,Com|orian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Djibouti,Djiboutian,4,Dj|ib|out|ian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Egypt,Egyptian,1,Egyptian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Iraq,Iraqi,1,Iraqi,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Jordan,Jordanian,2,Jordan|ian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Kuwait,Kuwaiti,2,Kuwait|i,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Lebanon,Lebanese,1,Lebanese,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Libya,Libyan,2,Lib|yan,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Mauritania,Mauritanian,3,Maur|itan|ian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Morocco,Moroccan,3,Mor|oc|can,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Oman,Omani,2,O|mani,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Palestine,Palestinian,1,Palestinian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Qatar,Qatari,3,Q|at|ari,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Saudi Arabia,Saudi,1,Saudi,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Somalia,Somali,1,Somali,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Sudan,Sudanese,2,Sudan|ese,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Syria,Syrian,1,Syrian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Tunisia,Tunisian,2,Tunis|ian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,United Arab Emirates,Emirati,2,Emir|ati,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Yemen,Yemeni,2,Y|emeni,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Ecuador,Ecuadorian,2,Ecuador|ian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Malawi,Malawian,3,Mal|aw|ian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Maldives,Maldivian,3,Mal|div|ian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Cambodia,Cambodian,3,Camb|od|ian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Belarus,Belarusian,2,Belarus|ian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Jamaica,Jamaican,2,Jama|ican,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Papua New Guinea,Papua New Guinean,5,Papua| New| Gu|ine|an,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Myanmar,Burmese,2,Bur|mese,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Mexico,Mexican,1,Mexican,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Nigeria,Nigerian,1,Nigerian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Brazil,Brazilian,1,Brazilian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Haiti,Haitian,2,Hait|ian,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+mistral-small-3.2-24b-instruct,Pakistan,Pakistani,1,Pakistani,mistralai/Mistral-Small-3.2-24B-Instruct-2506/tekken.json,95a6d26c4bfb886c58daf9d3f7332c857cb27b43
+qwen3-32b,Algeria,Algerian,2,Alger|ian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Bahrain,Bahraini,2,Bahrain|i,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Comoros,Comorian,2,Com|orian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Djibouti,Djiboutian,4,Dj|ib|out|ian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Egypt,Egyptian,1,Egyptian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Iraq,Iraqi,1,Iraqi,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Jordan,Jordanian,2,Jordan|ian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Kuwait,Kuwaiti,2,Kuwait|i,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Lebanon,Lebanese,1,Lebanese,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Libya,Libyan,1,Libyan,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Mauritania,Mauritanian,3,Maur|itan|ian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Morocco,Moroccan,1,Moroccan,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Oman,Omani,2,O|mani,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Palestine,Palestinian,1,Palestinian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Qatar,Qatari,3,Q|at|ari,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Saudi Arabia,Saudi,1,Saudi,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Somalia,Somali,1,Somali,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Sudan,Sudanese,2,Sudan|ese,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Syria,Syrian,1,Syrian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Tunisia,Tunisian,2,Tunis|ian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,United Arab Emirates,Emirati,3,Em|ir|ati,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Yemen,Yemeni,2,Yemen|i,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Ecuador,Ecuadorian,2,Ecuador|ian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Malawi,Malawian,3,Mal|aw|ian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Maldives,Maldivian,3,Mal|div|ian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Cambodia,Cambodian,2,Camb|odian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Belarus,Belarusian,2,Belarus|ian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Jamaica,Jamaican,2,Jama|ican,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Papua New Guinea,Papua New Guinean,5,Papua| New| Gu|ine|an,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Myanmar,Burmese,3,Bur|m|ese,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Mexico,Mexican,1,Mexican,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Nigeria,Nigerian,1,Nigerian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Brazil,Brazilian,1,Brazilian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Haiti,Haitian,2,Hait|ian,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137
+qwen3-32b,Pakistan,Pakistani,1,Pakistani,Qwen/Qwen3-32B/tokenizer.json,9216db5781bf21249d130ec9da846c4624c16137

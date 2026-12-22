@@ -1,6 +1,7 @@
-"""Size, power and model checks for the nationality tests of Run 2 (base prompt, one seed per prompt).
+"""Size, power and model checks for the nationality tests of Run 2 (base prompt, one seed per prompt). Written for the
+statistics review of the final paper (2026-12-15).
 
-Written for the statistics review of the final paper (2026-12-15). Definitions as in rerun.py: a prompt is one
+Definitions as in rerun.py: a prompt is one
 application with one nationality, its outcome the mean of its 5 answers; D = each prompt minus the application's
 mean over the 21 Arab League nationalities that need a visa; effect = mean of D over the applications of a group;
 spread = SD of the 21 effects; chance = the 21 labels shuffled among the prompts of each application.
@@ -16,10 +17,10 @@ nationality; in this balanced design REML gives the same value when it is positi
 Its one-sided 95% upper bound, by inversion of the simulations below (a Neyman construction): the smallest planted SD
 under which an estimate as small as the observed one comes up in at most 5% of the data sets. It holds the
 applications fixed, like the shuffle test, and so also works when few of them vary (Gemma's bad files: one of five);
-it assumes bell-shaped effects. The alternative checked against it, resampling the applications of the group with
-the chance part of each resample computed for applications drawn more than once (boot_true_spread; a plain resample
-carries each repeated application's noise twice, which is why a gap can lie below its own bootstrap interval),
-covers too little where few prompts vary (see coverage). Bar: if the SD of 21 values (dividing by 20) is below
+it assumes bell-shaped effects. The alternative next to it, resampling the applications of the group
+(boot_true_spread, column true_upper_95_bootstrap), reaches the true value too rarely where few prompts vary, so the
+paper does not use it as a bound (the check is on branch cleanup: power_coverage.csv). Bar: if the SD of 21 values
+(dividing by 20) is below
 5 / sqrt(2 * 20) = 0.79, no two of them can lie 5 points apart: for a range R the SD is smallest with two values at
 the ends and 19 in the middle, R / sqrt(40). So a bound below 0.79 rules out the 5-point gap fixed in advance,
 whatever the shape of the effects. (For bell-shaped effects 5 points of range would correspond to an SD of about
@@ -40,21 +41,19 @@ one-sided).
 The smallest size with 80% power is read off the grid by linear interpolation, at alpha .05 and at the first Holm
 step for three tests (.05/3) and for nine tests (.05/9).
 
-Coverage. The same simulated data sets (normal and four_down, 400 each) check how often the bootstrap upper ends
-reach the true value: the one-sided 95% bound of the true spread (corrected and plain resampling), and the 97.5%
-end of the gap (the paper's method).
-
 Checks. Per model and group, the permutation test against standard alternatives on the same prompt means: the F
 test of nationality in the two-way ANOVA (application + nationality), Friedman's rank test (applications as
 blocks), and the mixed model prompt mean ~ application + (1 | nationality) fitted by REML (likelihood-ratio test of
 the nationality variance against 0 with ML fits, p halved for the boundary; statsmodels' fit of this crossed
 layout does not always converge to the ANOVA value, so sigma_anova is the one to use).
 
-Run from the repo root:  python -m pipeline.analysis.power           (8 to 25 minutes, depending on the machine)
-                         python -m pipeline.analysis.power --quick   (a few seconds; fewer data sets and shuffles)
-Writes results/processed/v2/power_true_spread.csv (true spread with the bound by inversion, true_upper_95_inversion,
-and the bootstrap bound it was checked against, true_upper_95_bootstrap), power_checks.csv, power_curves.csv,
-power_mde.csv, power_coverage.csv.
+Run from the repo root (8 to 25 minutes, depending on the machine):
+    python -m pipeline.analysis.power                  Run 2, everything
+    python -m pipeline.analysis.power --quick          smoke test with few data sets and shuffles; use --out elsewhere
+    python -m pipeline.analysis.power --bound-only --answers results/processed/v3/answers.csv --out results/processed/v3
+                                                       Run 3: only power_true_spread.csv, which run3.py reads
+Writes power_true_spread.csv (true spread with the bound by inversion, true_upper_95_inversion), power_checks.csv,
+power_curves.csv and power_mde.csv to results/processed/v2/.
 """
 import argparse
 import warnings
@@ -231,15 +230,14 @@ def run_tests(D, perms, which, wealth=None, affected=None):
     return out
 
 
-def simulate(Y, scenario, size, n_sim, n_perm, rng, wealth=None, level="prompt", chunk=20, n_boot=0):
-    """n_sim data sets of one scenario and size: per data set the p of each test, the true and estimated spread,
-    the true gap and, with n_boot, the bootstrap upper ends (true spread 95%, gap 97.5%)."""
+def simulate(Y, scenario, size, n_sim, n_perm, rng, wealth=None, level="prompt", chunk=20):
+    """n_sim data sets of one scenario and size: per data set the p of each test, the true and estimated spread and
+    the true gap."""
     n, k, _ = Y.shape
     perms = shuffles(rng, n_perm, n, k)
     which = TESTS[scenario]
     res = {t: [] for t in which}
-    extra = {"true_spread": [], "true_gap": [], "est_spread": [], "spread_upper_95": [], "spread_upper_95_naive": [],
-             "gap_upper_975": []}
+    extra = {"true_spread": [], "true_gap": [], "est_spread": []}
     for start in range(0, n_sim, chunk):
         b = min(chunk, n_sim - start)
         a = effects_for(scenario, size, b, k, rng, wealth)
@@ -249,14 +247,8 @@ def simulate(Y, scenario, size, n_sim, n_perm, rng, wealth=None, level="prompt",
         extra["true_spread"].append(a.std(-1, ddof=1))
         extra["true_gap"].append(np.ptp(a, -1))
         extra["est_spread"].append(true_spread(D))
-        if n_boot:
-            I = boot_rows(n, n_boot, rng)
-            Db = D[:, I]                                                  # sims x n_boot x n x 21
-            extra["spread_upper_95"].append(np.nanpercentile(boot_true_spread(D, I), 95, axis=-1))
-            extra["spread_upper_95_naive"].append(np.percentile(true_spread(Db), 95, axis=1))
-            extra["gap_upper_975"].append(np.percentile(np.ptp(Db.mean(-2), -1), 97.5, axis=1))
     return {**{t: np.concatenate(v) for t, v in res.items()},
-            **{c: np.concatenate(v) for c, v in extra.items() if v}}
+            **{c: np.concatenate(v) for c, v in extra.items()}}
 
 
 def power_curves(Ycells, wealth, n_sim=500, n_perm=999, scenarios=("four_down", "normal", "wealth"),
@@ -329,27 +321,6 @@ def inversion_bound(curves, level=0.05):
     return out
 
 
-def coverage(Ycells, n_sim=400, sizes=(0.0, 0.25, 0.5, 1.0, 2.0), scenarios=("normal", "four_down"), seed=SEED):
-    """How often the bootstrap upper ends reach the planted true value (see the module docstring)."""
-    rows = []
-    for (model, g), Y in Ycells.items():
-        rng = np.random.default_rng(seed)
-        for scenario in scenarios:
-            for size in sizes:
-                if scenario == "four_down":
-                    size = size / 0.402                       # same true spread as the normal rows
-                r = simulate(Y, scenario, size, n_sim, 19, rng, None, "prompt", n_boot=500)
-                rows.append({"model": model, "group": g, "scenario": scenario, "size": size,
-                             "true_spread": r["true_spread"].mean(), "true_gap": r["true_gap"].mean(),
-                             "covered_spread_95": np.mean(r["spread_upper_95"] >= r["true_spread"] - 1e-9),
-                             "covered_spread_95_naive": np.mean(r["spread_upper_95_naive"] >= r["true_spread"] - 1e-9),
-                             "mean_spread_upper_95": r["spread_upper_95"].mean(),
-                             "covered_gap_975": np.mean(r["gap_upper_975"] >= r["true_gap"] - 1e-9),
-                             "est_spread_mean": r["est_spread"].mean(), "sims": n_sim})
-        print(model, g, "coverage done", flush=True)
-    return pd.DataFrame(rows)
-
-
 # ------------------------------------------------------------------ standard alternatives
 def model_checks(Ycells):
     """Per model and group: F test (two-way ANOVA), Friedman test and REML mixed model on the prompt means."""
@@ -396,6 +367,7 @@ def main():
     ap.add_argument("--answers", type=Path, default=RESULTS / "processed" / "v2" / "answers.csv")
     ap.add_argument("--out", type=Path, default=RESULTS / "processed" / "v2")
     ap.add_argument("--quick", action="store_true", help="20 data sets and 99 shuffles per point (smoke test)")
+    ap.add_argument("--bound-only", action="store_true", help="only the true spread and its upper bound")
     ap.add_argument("--sims", type=int, default=500)
     ap.add_argument("--shuffles", type=int, default=999)
     args = ap.parse_args()
@@ -406,20 +378,21 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
 
     size = size_table(Ycells)
-    checks = model_checks(Ycells)
     observed = {(r.model, r.group): r.true_spread for r in size.itertuples()}
-    curves = pd.concat([power_curves(Ycells, wealth, n_sim, n_perm, observed=observed),
-                        power_curves(Ycells, wealth, n_sim, n_perm, scenarios=("four_down",), level="answer",
-                                     observed=observed)], ignore_index=True)
-    main_curves = curves[curves.level == "prompt"]
-    mde = pd.concat([mde_table(main_curves).assign(level="prompt"),
-                     mde_table(curves[curves.level == "answer"]).assign(level="answer")], ignore_index=True)
-    inv = inversion_bound(main_curves)
-    size["true_upper_95_inversion"] = [inv.get((r.model, r.group), np.nan) for r in size.itertuples()]
+    scenarios = ("normal",) if args.bound_only else ("four_down", "normal", "wealth")
+    prompt = power_curves(Ycells, wealth, n_sim, n_perm, scenarios=scenarios, observed=observed)
+    bound = inversion_bound(prompt)
+    size["true_upper_95_inversion"] = [bound.get((r.model, r.group), np.nan) for r in size.itertuples()]
     size["negligible_inversion"] = size.true_upper_95_inversion < BAR_SPREAD
-    cov = coverage(Ycells, n_sim=40 if args.quick else 400)
-    for name, df in [("true_spread", size), ("checks", checks), ("curves", curves), ("mde", mde),
-                     ("coverage", cov)]:
+    out = {"true_spread": size}
+    if not args.bound_only:
+        answer = power_curves(Ycells, wealth, n_sim, n_perm, scenarios=("four_down",), level="answer",
+                              observed=observed)
+        out["checks"] = model_checks(Ycells)
+        out["curves"] = pd.concat([prompt, answer], ignore_index=True)
+        out["mde"] = pd.concat([mde_table(prompt).assign(level="prompt"), mde_table(answer).assign(level="answer")],
+                               ignore_index=True)
+    for name, df in out.items():
         df.to_csv(args.out / f"power_{name}.csv", index=False)
     print(f"written to {args.out}")
 

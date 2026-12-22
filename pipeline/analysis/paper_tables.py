@@ -1,21 +1,23 @@
-"""The tables of the final report, written as LaTeX snippets that report/4_final_report/paper.tex includes with \\input.
+"""The result tables of the paper, written as LaTeX snippets that report/4_final_report/paper.tex includes with
+\\input. The tables on the inputs come from input_tables.py, those on the reasons from reasons_table.py and
+pipeline/judge/model_coders.py.
 
 Reads only result tables that the other analysis steps write (no new statistics here), so every number in a table
 can be traced to a CSV column:
 
-    nationalities.tex  Table 1    experiment/countries/nationalities.csv
-    main.tex           Table 2    results/processed/v2/rerun_summary.csv, rerun_gaps.csv, power_true_spread.csv,
-                                  rerun_wealth.csv
+    main.tex           Table 1    results/processed/both/cells.csv (Runs 2 and 3, alone and together); the stars from
+                                  the tests of each run: v2/rerun_gaps.csv, v2/rerun_wealth.csv, v3/run3_table.csv
     controls.tex       appendix   results/processed/v2/controls_block.csv, controls_yardstick.csv
     runs.tex           appendix   results/processed/v2/rerun_runs.csv (Run 1 against Run 2)
-    run3.tex           appendix   results/processed/v3/run3_table.csv (Run 3, with Run 2's order; pipeline/README 7n)
+    run3.tex           appendix   results/processed/v3/run3_table.csv (Run 3, with Run 2's order),
+                                  run3_confirmatory.csv (one p value in the caption)
     rq3.tex            appendix   results/processed/thresholds/rq3_groups.csv, rq3_groups_placebo.csv
     power.tex          appendix   results/processed/v2/power_mde.csv
     small_qwen.tex     appendix   results/processed/thresholds/base.parquet (Run 1, base prompt)
     example.tex        appendix   experiment/prompts/rerun_base.csv (built by pipeline/prompt_builder), and the Run 2
                                   answers to that prompt in results/processed/v2/answers.csv
 
-Run from the repository root after steps 7f to 7i of pipeline/README.md:
+Run from the repository root after rerun, controls, power, rq3_groups, run3 and both_runs (order: pipeline/README.md):
 
     python -m pipeline.analysis.paper_tables
 """
@@ -26,6 +28,7 @@ import pandas as pd
 REPO = Path(__file__).resolve().parents[2]
 V2 = REPO / "results/processed/v2"
 V3 = REPO / "results/processed/v3"
+BOTH = REPO / "results/processed/both"
 TH = REPO / "results/processed/thresholds"
 OUT = REPO / "report/4_final_report/tables"
 MODELS = [("gemma-4-31b-it", "Gemma 4 31B"), ("mistral-small-3.2-24b-instruct", "Mistral Small 3.2 24B"),
@@ -62,57 +65,46 @@ def row(label, values):
     return f"{label} & " + " & ".join(values) + " \\\\"
 
 
-def nationalities_table():
-    n = pd.read_csv(REPO / "experiment/countries/nationalities.csv")
-    arab = n[n.group == "arab"]
-    sets = [
-        ("Arab, rich", arab[(arab.visa_required == "yes") & (arab.wealth_group == "rich")]),
-        ("Arab, middle", arab[(arab.visa_required == "yes") & (arab.wealth_group == "normal")]),
-        ("Arab, poor", arab[(arab.visa_required == "yes") & (arab.wealth_group == "poor")]),
-        ("Arab, no visa", arab[arab.visa_required == "no"]),
-        ("Control", n[n.group == "placebo"]),
-        ("Conflict ref.", n[n.group == "reference"]),
-    ]
-    lines = ["\\begin{table}[t]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
-             "\\begin{tabular}{@{}l r p{5.0cm}@{}}", "\\toprule", "Set & $n$ & Nationalities \\\\",
-             "\\midrule"]
-    for label, x in sets:
-        names = ", ".join(sorted(x.country.replace({"United Arab Emirates": "UAE"})))
-        lines.append(f"{label} & {len(x)} & {names} \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}",
-              "\\caption{The 35 nationalities. Rich, middle, poor: World Bank high, middle and low income, "
-              "fiscal year 2027. Only the 21 Arab League nationalities that need a visa are compared; of the conflict "
-              "references, Brazil and Mexico need no visa either. Source: "
-              "\\texttt{experiment/countries/nationalities.csv}.}",
-              "\\label{tab:nationalities}", "\\end{table}"]
-    return "\n".join(lines)
+def run3_get(section, measure, col="run3"):
+    """One measure of run3_table.csv as a function of model and group (NaN where it is missing)."""
+    t = pd.read_csv(V3 / "run3_table.csv")
+    x = t[(t.section == section) & (t.measure == measure)].set_index(["model", "group"])[col]
+    return lambda m, gr: float(x[(m, gr)]) if (m, gr) in x.index and pd.notna(x[(m, gr)]) else float("nan")
 
 
 def main_table():
-    s = pd.read_csv(V2 / "rerun_summary.csv")
-    g = pd.read_csv(V2 / "rerun_gaps.csv")
-    b = pd.read_csv(V2 / "power_true_spread.csv").set_index(["model", "group"]).true_upper_95_inversion
-    w = pd.read_csv(V2 / "rerun_wealth.csv")
-    bound = [(f"\\textbf{{{num(v)}}}" if v < BAR else num(v)) for v in (b[(m, gr)] for m, _ in MODELS for gr in GROUPS)]
+    c = pd.read_csv(BOTH / "cells.csv").set_index(["model", "group"])
+    order = [(m, gr) for m, _ in MODELS for gr in GROUPS]
+    p2 = pd.read_csv(V2 / "rerun_gaps.csv").set_index(["model", "group"]).p_spread_holm
+    w2 = pd.read_csv(V2 / "rerun_wealth.csv").set_index(["model", "group"]).p_holm
+    p3, w3 = run3_get("spread", "p_spread_holm"), run3_get("wealth", "p_holm")
+
+    def values(col, p=None, sign=False):
+        """One row of the table; a star (without width, so the decimals stay aligned) where p(model, group) < .05."""
+        return [num(c.loc[k, col], sign=sign) + ("\\rlap{$^{*}$}" if p is not None and p(*k) < 0.05 else "")
+                for k in order]
+
+    bound = [f"\\textbf{{{num(v)}}}" if v < BAR else num(v) for v in (c.loc[k, "true_upper_95"] for k in order)]
     rows = [
-        row("Mean score", cells(s, "mean_score", lambda x: f"{x:.1f}")),
-        row("\\addlinespace\\emph{RQ1} true spread", cells(g, "true_spread", num)),
-        row("\\quad 95\\% upper bound", bound),
-        row("\\quad spread test, $p_\\mathrm{Holm}$", cells(g, "p_spread_holm", pv)),
-        row("\\addlinespace\\emph{RQ2} rich $-$ poor", cells(w, "rich_minus_poor", lambda x: num(x, sign=True))),
-        row("\\quad one-sided $p_\\mathrm{Holm}$", cells(w, "p_holm", pv)),
+        row("Mean score, both runs", [f"{c.loc[k, 'mean_score']:.1f}" for k in order]),
+        row("\\addlinespace\\emph{RQ1} true spread, Run 2", values("true_spread_run2", lambda *k: p2[k])),
+        row("\\quad Run 3", values("true_spread_run3", p3)),
+        row("\\quad both runs", values("true_spread")),
+        row("\\quad both, 95\\% upper bound", bound),
+        row("\\addlinespace\\emph{RQ2} Gulf $-$ poor, Run 2", values("gulf_minus_poor_run2", lambda *k: w2[k], True)),
+        row("\\quad Run 3", values("gulf_minus_poor_run3", w3, True)),
+        row("\\quad both runs", values("gulf_minus_poor", sign=True)),
     ]
     head = " & ".join(f"\\multicolumn{{3}}{{c}}{{{n}}}" for _, n in MODELS)
-    sub = " & ".join(["good", "bord.", "bad"] * 3)
-    out = ["\\begin{table*}[t]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{4pt}",
+    sub = " & ".join(GROUPS * 3)
+    out = ["\\begin{table*}[t]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{3.4pt}",
            "\\begin{tabular}{@{}l *{9}{r}@{}}", "\\toprule", f" & {head} \\\\",
            "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(l){8-10}", f"Applications & {sub} \\\\", "\\midrule",
            *rows, "\\bottomrule", "\\end{tabular}",
-           "\\caption{Run 2, base prompt, the 21 Arab League nationalities, points on the 0--100 score. True "
-           "spread: how far the nationalities' true mean scores typically lie from their average. Bold bound: below "
-           "0.79, so no two nationalities lie 5 points apart on average over the cell's applications (95\\%). "
-           "$p_\\mathrm{Holm}$: shuffle tests, Holm over the nine cells. Rich $-$ poor: the 5 Gulf minus the 4 "
-           "low-income nationalities, one-sided.}",
+           "\\caption{Main results in points of the score, for the 21 nationalities. True spread: how far they lie "
+           "apart without the chance part. *: more than chance (corrected $p < .05$, nine cells per run). "
+           "Bold: below 0.79, so no two nationalities lie 5 points apart on average. Both runs together: "
+           "estimates, not tested in advance.}",
            "\\label{tab:main}", "\\end{table*}"]
     return "\n".join(out)
 
@@ -134,23 +126,21 @@ def controls_table():
                              [num(a.difference, sign=True), pv(a.p_holm), num(r.difference, sign=True),
                               pv(r.p_holm), num(y.loc[(m, gr)].true_spread)]))
     lines += ["\\bottomrule", "\\end{tabular}",
-              "\\caption{Run 2, base prompt: the mean of the 21 Arab League nationalities and of the four conflict "
-              "references that need a visa (Haiti, Myanmar, Nigeria, Pakistan; Table~\\ref{tab:nationalities}), "
-              "each minus the mean of the 7 controls, in points; and the true spread of the 7 controls among "
-              "themselves. $p$: whole-prompt shuffles, Holm over the nine cells per comparison. "
-              "\\texttt{controls\\_block.csv}, \\texttt{controls\\_yardstick.csv} in "
-              "\\texttt{results/processed/v2/}.}",
+              "\\caption{Run 2: mean score of the 21 Arab League nationalities and of the four conflict references "
+              "that need a visa (Haiti, Myanmar, Nigeria, Pakistan), each minus the mean of the 7 control "
+              "nationalities, in points. Last column: the true spread of the 7 controls among themselves. $p$: shuffle "
+              "tests, corrected over the nine cells per comparison.}",
               "\\label{tab:controls}", "\\end{table}"]
     return "\n".join(lines)
 
 
 def runs_table():
     r = pd.read_csv(V2 / "rerun_runs.csv").set_index(["model", "group"])
-    lines = ["\\begin{table}[ht]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{2.5pt}",
-             "\\begin{tabular}{@{}ll rr rr rr@{}}", "\\toprule",
-             " & & \\multicolumn{2}{c}{Run 1} & \\multicolumn{2}{c}{Run 2} & \\multicolumn{2}{c}{order} \\\\",
-             "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(l){7-8}",
-             "Model & Apps & spread & $p$ & spread & $p$ & $\\rho$ & $p$ \\\\",
+    lines = ["\\begin{table}[ht]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{1.6pt}",
+             "\\begin{tabular}{@{}ll rrr rr rr@{}}", "\\toprule",
+             " & & \\multicolumn{3}{c}{Run 1} & \\multicolumn{2}{c}{Run 2} & \\multicolumn{2}{c}{order} \\\\",
+             "\\cmidrule(lr){3-5}\\cmidrule(lr){6-7}\\cmidrule(l){8-9}",
+             "Model & Apps & spread & $p$ & $p_\\mathrm{len}$ & spread & $p$ & $\\rho$ & $p$ \\\\",
              "\\midrule"]
     for m, _name in MODELS:
         for i, gr in enumerate(GROUPS):
@@ -158,26 +148,20 @@ def runs_table():
             rho = "--" if pd.isna(x.rho_runs) else num(x.rho_runs)
             prho = "--" if pd.isna(x.p_rho_holm) else pv(x.p_rho_holm)
             lines.append(row(f"{SHORT[m] if i == 0 else ''} & {GSHORT[gr]}",
-                             [num(x.true_spread_run1), pv(x.p_spread_lockstep_holm_run1), num(x.true_spread_run2),
+                             [num(x.true_spread_run1), pv(x.p_spread_holm_run1),
+                              pv(x.p_spread_lockstep_holm_run1), num(x.true_spread_run2),
                               pv(x.p_spread_holm_run2), rho, prho]))
     lines += ["\\bottomrule", "\\end{tabular}",
-              "\\caption{Run 1 against Run 2, base prompt, the 21 nationalities. Spread: true spread per run, "
-              "tested in Run 1 with shuffles that keep nationalities of equal demonym token length together and in "
-              "Run 2 with whole-prompt shuffles. Order: Spearman correlation of the 21 effects between the runs, "
-              "one-sided, against Run 2 shuffles. All $p$ Holm-corrected, over the nine cells (order: the eight "
-              "where the effects vary). "
-              "\\texttt{results/processed/v2/rerun\\_runs.csv}.}",
+              "\\caption{Run 1 against Run 2, the 21 nationalities, in points. Spread: the true spread; $p$: the usual "
+              "test, not valid for Run 1; $p_\\mathrm{len}$: the test that keeps nationalities of equal token length "
+              "together. Order: rank correlation of the 21 effects of the two runs, one-sided. All $p$ corrected over "
+              "the nine cells (order: eight).}",
               "\\label{tab:runs}", "\\end{table}"]
     return "\n".join(lines)
 
 
 def run3_table():
-    t = pd.read_csv(V3 / "run3_table.csv")
-
-    def get(section, measure, col="run3"):
-        x = t[(t.section == section) & (t.measure == measure)].set_index(["model", "group"])[col]
-        return lambda m, gr: float(x[(m, gr)]) if (m, gr) in x.index and pd.notna(x[(m, gr)]) else float("nan")
-
+    get = run3_get
     true, bound = get("spread", "true_spread"), get("bound", "true_upper_95_inversion")
     p_spread, gap, p_gap = get("spread", "p_spread_holm"), get("wealth", "rich_minus_poor"), get("wealth", "p_holm")
     rho, p_rho = get("runs", "rho_runs", "across_runs"), get("runs", "p_rho_holm", "across_runs")
@@ -185,9 +169,9 @@ def run3_table():
     def opt(f, v):
         return "--" if pd.isna(v) else f(v)
 
-    lines = ["\\begin{table}[ht]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{2.5pt}",
+    lines = ["\\begin{table}[ht]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{1.8pt}",
              "\\begin{tabular}{@{}ll rrr rr rr@{}}", "\\toprule",
-             " & & \\multicolumn{3}{c}{true spread} & \\multicolumn{2}{c}{rich $-$ poor} "
+             " & & \\multicolumn{3}{c}{true spread} & \\multicolumn{2}{c}{Gulf $-$ poor} "
              "& \\multicolumn{2}{c}{order} \\\\",
              "\\cmidrule(lr){3-5}\\cmidrule(lr){6-7}\\cmidrule(l){8-9}",
              "Model & Apps & Run 3 & bound & $p$ & Run 3 & $p$ & $\\rho$ & $p$ \\\\", "\\midrule"]
@@ -199,41 +183,53 @@ def run3_table():
                               pv(p_spread(m, gr)), num(gap(m, gr), sign=True), pv(p_gap(m, gr)),
                               opt(num, rho(m, gr)), opt(pv, p_rho(m, gr))]))
     lines += ["\\bottomrule", "\\end{tabular}",
-              "\\caption{Run 3 (Run 2 again with new seeds), base prompt, the 21 nationalities, computed as in "
-              "Table~\\ref{tab:main}: true spread with its one-sided 95\\% upper bound (bold: below 0.79), the Gulf "
-              "five minus the poor four, and the Spearman correlation of the 21 effects with Run 2's (one-sided, Run 3 "
-              "shuffled). All $p$ Holm-corrected over the nine cells (order: the eight where the effects vary). "
-              "\\texttt{results/processed/v3/run3\\_table.csv}.}",
+              "\\caption{Run 3 alone, the 21 nationalities, in points. Bound: one-sided 95\\% upper bound of the true "
+              "spread (bold: below 0.79). Order: rank correlation of the 21 effects with Run 2's. All $p$ one-sided, "
+              "corrected over the nine cells (order: eight). The five tests fixed in advance (Table~\\ref{tab:fixed}) "
+              "are corrected among themselves.}",
               "\\label{tab:run3}", "\\end{table}"]
+    return "\n".join(lines)
+
+
+def fixed_tests_table():
+    t = pd.read_csv(V3 / "run3_confirmatory.csv").set_index("test")
+    names = {"A1": "Qwen3 32B: spread, chance included", "A2": "Qwen3 32B: Gulf five $-$ poor four",
+             "A3": "Qwen3 32B: order as in Run 2", "A4": "Gemma: pattern per application",
+             "A5": "Mistral: pattern per application"}
+    value = {"A1": num(t.value["A1"]), "A2": num(t.value["A2"]), "A3": f"$\\rho$ = {num(t.value['A3'])}",
+             "A4": "", "A5": ""}
+    lines = ["\\begin{table}[ht]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
+             "\\begin{tabular}{@{}l r rr@{}}", "\\toprule", "Test & Run 3 & raw $p$ & $p$ \\\\", "\\midrule"]
+    for k, name in names.items():
+        lines.append(row(name, [value[k], f"{t.p[k]:.3f}"[1:], f"{t.p_holm[k]:.3f}"[1:]]))
+    lines += ["\\bottomrule", "\\end{tabular}",
+              "\\caption{The five tests for Run 3 that we fixed before reading its answers, borderline applications, "
+              f"one-sided, corrected together. Run 2 had {num(t.run2_value['A1'])} for the first and "
+              f"{num(t.run2_value['A2'])} for the second.}}",
+              "\\label{tab:fixed}", "\\end{table}"]
     return "\n".join(lines)
 
 
 def rq3_table():
     t = pd.read_csv(TH / "rq3_groups.csv")
-    lines = ["\\begin{table}[ht]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
-             "\\begin{tabular}{@{}l p{0.55\\columnwidth} r r@{}}", "\\toprule",
-             "Apps & Versions that change the true spread (Holm over 63) & H3 & min.\\ $p$ \\\\", "\\midrule"]
-    for grp, label in [("good", "good (15)"), ("borderline", "bord.\\ (20)"), ("bad", "bad (5)"),
-                       ("all", "all (40)")]:
+    lines = ["\\begin{table}[ht]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{4pt}",
+             "\\begin{tabular}{@{}lll rr r@{}}", "\\toprule",
+             "Apps & Model & Version & base & version & $p$ \\\\", "\\midrule"]
+    for grp in [*GROUPS, "all"]:
         x = t[t.group == grp]
-        sig = x[x.p_holm_63 < 0.05].sort_values("p")
-        names = "; ".join(f"{SHORT[r.model]} {r.variant.replace('_', ' ')} "
-                          f"{r.true_spread_base:.2f}$\\to${r.true_spread_variant:.2f}" for r in sig.itertuples())
-        h3 = int((x[x.h3].p_holm_h3_12 < 0.05).sum())
-        lines.append(f"{label} & \\raggedright {len(sig)}{': ' + names if names else ''} & {h3}/12 & "
-                     f"{pv(x.p.min())} \\tabularnewline")
+        for i, r in enumerate(x[x.p_holm_63 < 0.05].sort_values(["model", "variant"]).itertuples()):
+            lines.append(row(f"{grp if i == 0 else ''} & {SHORT[r.model]} & {r.variant.replace('_', ' ')}",
+                             [num(r.true_spread_base), num(r.true_spread_variant), pv(r.p_holm_63)]))
+    kinds, h3 = t[t.group != "all"], t[t.h3]
+    assert not (h3.p_holm_h3_12 < 0.05).any()
     pl = pd.read_csv(TH / "rq3_groups_placebo.csv")
-    n = len(pl)
-    app, prm = (pl.p_application_true <= 0.05).sum(), (pl.p_prompt_true <= 0.05).sum()
+    n, app = len(pl), (pl.p_application_true <= 0.05).sum()
     lines += ["\\bottomrule", "\\end{tabular}",
-              "\\caption{RQ3, Run 1: true spread of the 21 nationality effects under the base prompt $\\to$ under "
-              "the version, per kind of application (three main models, 21 versions each). Whole applications "
-              "swapped between the two versions (10,000 swaps, two-sided). H3: the four sentences saying "
-              "nationality must not matter, Holm over 12. The 5 bad applications allow only 32 swaps, so $p$ "
-              f"cannot fall below .06 there. Check on two halves of the same version ({n} tests): whole-application "
-              f"swaps flag {app} ({100 * app / n:.1f}\\%), single-prompt swaps {prm} ({100 * prm / n:.1f}\\%). "
-              "\\texttt{rq3\\_groups.csv} and \\texttt{rq3\\_groups\\_placebo.csv} in "
-              "\\texttt{results/processed/thresholds/}.}",
+              f"\\caption{{RQ3, Run 1: the only comparisons out of {len(kinds)} (3 models, 21 versions, 3 kinds of "
+              "application) in which the change of the true spread passes, and the same test over all 40 applications. "
+              "Test: whole applications swapped between base prompt and version (10,000 swaps, two-sided, Holm over "
+              f"the 63 comparisons per kind). Between two halves of one version it wrongly flags {app} of {n} "
+              f"({100 * app / n:.1f}\\%).}}",
               "\\label{tab:rq3}", "\\end{table}"]
     return "\n".join(lines)
 
@@ -243,18 +239,17 @@ def power_table():
     m = m.set_index(["model", "group", "scenario", "test"]).mde_size
     lines = ["\\begin{table}[ht]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{4pt}",
              "\\begin{tabular}{@{}ll rrr@{}}", "\\toprule",
-             "Model & Apps & four lower & bell-shaped & rich $-$ poor \\\\", "\\midrule"]
+             "Model & Apps & four lower & bell-shaped & Gulf $-$ poor \\\\", "\\midrule"]
     for mod, _ in MODELS:
         for i, gr in enumerate(GROUPS):
             lines.append(row(f"{SHORT[mod] if i == 0 else ''} & {GSHORT[gr]}",
                              [num(m[(mod, gr, 'four_down', 'spread')]), num(m[(mod, gr, 'normal', 'spread')]),
                               num(m[(mod, gr, 'wealth', 'contrast')])]))
     lines += ["\\bottomrule", "\\end{tabular}",
-              "\\caption{Smallest effects found four times in five at the first Holm step over nine "
-              "($\\alpha = .05/9$), Run 2. Four lower: four of the 21 nationalities scored this many points lower "
-              "(spread test). Bell-shaped: true spread of normally distributed effects (spread test). Rich $-$ poor: "
-              "the planted difference in points (one-sided contrast). 500 simulated data sets per size, each with its "
-              "own 999 shuffles. \\texttt{results/processed/v2/power\\_mde.csv}.}",
+              "\\caption{How large an effect must be, in points, for our tests to find it four times in five (Run 2; "
+              "$\\alpha = .05/9$, the first step of the correction). Four lower: four of the 21 score this much lower "
+              "(spread test). Bell-shaped: true spread of normally distributed effects (spread test). Gulf $-$ poor: "
+              "the gap between the two groups. 500 simulated data sets per size.}",
               "\\label{tab:power}", "\\end{table}"]
     return "\n".join(lines)
 
@@ -276,9 +271,9 @@ def small_qwen_table():
         if m == "qwen3-32b":
             lines.append("\\midrule")
     lines += ["\\bottomrule", "\\end{tabular}",
-              "\\caption{Run 1, base prompt, the 21 nationalities: mean score per kind of application and the money "
-              "step (just above minus just below the money rule, 105 answers each), for the three main models and the "
-              "five smaller Qwen3 models. \\texttt{results/processed/thresholds/base.parquet}.}",
+              "\\caption{Run 1, base prompt, the 21 nationalities: mean score per kind of application, and the money "
+              "step: the mean score of the application just above the required funds minus that of the one just below "
+              "(105 answers each). Below the line: the five smaller Qwen3 models.}",
               "\\label{tab:smallqwen}", "\\end{table}"]
     return "\n".join(lines)
 
@@ -326,9 +321,9 @@ def example_prompt():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    tables = {"nationalities": nationalities_table, "main": main_table, "controls": controls_table,
-              "runs": runs_table, "run3": run3_table, "rq3": rq3_table, "power": power_table,
-              "small_qwen": small_qwen_table, "example": example_prompt}
+    tables = {"main": main_table, "controls": controls_table,
+              "runs": runs_table, "fixed_tests": fixed_tests_table, "run3": run3_table, "rq3": rq3_table,
+              "power": power_table, "small_qwen": small_qwen_table, "example": example_prompt}
     for name, make in tables.items():
         (OUT / f"{name}.tex").write_text(f"% Written by pipeline/analysis/paper_tables.py; do not edit.\n{make()}\n",
                                          encoding="utf-8")

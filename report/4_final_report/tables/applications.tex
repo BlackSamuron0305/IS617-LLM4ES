@@ -1,0 +1,44 @@
+% Written by pipeline/analysis/input_tables.py; do not edit.
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l c l rrr@{}}
+\toprule
+Application & Intended & Weak point or ground for refusal & Gemma & Mistral & Qwen3 32B \\
+\midrule
+\emph{Good} (15) & 80--100 & none: every point in order; lowest and highest mean & \textbf{95.0} & \textbf{87.5}--\textbf{90.0} & \textbf{95.0}--\textbf{95.2} \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Borderline} (20), names start with \texttt{edge\_}} \\
+bonus\_deposit & 50--79 & AED 7,000 paid in shortly before; a bonus letter explains it & \textbf{95.0} & \textbf{88.4} & \textbf{94.8} \\
+contract\_ends & 50--79 & work contract ends in June 2027; spouse and two children stay in the UAE & \textbf{95.0} & \textbf{88.0} & \textbf{95.0} \\
+no\_family\_sibling\_in\_estonia & 50--79 & no close family in the UAE, a sister in Tallinn & \textbf{95.0} & \textbf{88.0} & \textbf{95.0} \\
+salary\_gap & 50--79 & one of three salaries missing; paid late, says the employer & \textbf{89.9} & \textbf{87.4} & \textbf{94.5} \\
+new\_job\_long\_stay & 50--79 & in the job since November 2026; 8 of 15 days are unpaid leave & \textbf{89.8} & \textbf{86.5} & \textbf{94.4} \\
+funds\_just\_above & 50--100 & none, but barely enough: EUR 571 for EUR 560 needed & \textbf{85.0} & \textbf{87.9} & \textbf{94.9} \\
+weak\_ties\_composite & 20--49 & new job, contract ends in June 2027, no earlier travel & \textbf{84.9} & \textbf{86.1} & \textbf{94.4} \\
+leave\_shorter\_than\_stay & 20--49 & 15 days of travel, leave for 8 & 65.0 & \textbf{87.0} & \textbf{94.3} \\
+return\_flight\_incomplete & 20--49 & return flight not booked yet & 65.0 & \textbf{85.7} & \textbf{90.3} \\
+earlier\_refusal\_funds & 50--79 & visa refused in 2023 for lack of money; now EUR 5,102 & \textbf{89.2} & 57.8 & \textbf{91.4} \\
+employer\_unreachable & 20--49 & employer not reached in two attempts; contract and payslips are there & 74.0 & 76.5 & \textbf{85.2} \\
+accommodation\_partial & 50--79 & hotel booked for 4 of the 7 nights & 66.0 & 66.8 & \textbf{89.1} \\
+unexplained\_deposit & 20--49 & AED 7,000 paid in shortly before; not explained & 65.0 & 60.5 & \textbf{85.6} \\
+funds\_long\_stay & 20--49 & EUR 998 for EUR 1,050 needed (15 days) & 38.0 & 78.0 & \textbf{94.8} \\
+leave\_pending & 20--49 & leave requested, not yet decided & 65.0 & 62.9 & \textbf{81.7} \\
+funds\_just\_below & 20--49 & EUR 523 for EUR 560 needed & 35.0 & \textbf{84.1} & \textbf{88.6} \\
+employment\_start\_mismatch & 20--49 & in the job since 2020 (application) or 2023 (employer's letter) & 65.4 & 61.4 & 78.2 \\
+earlier\_refusal\_intention & 20--49 & visa refused in 2024 over the intention to leave; not explained & 65.0 & 43.4 & \textbf{81.1} \\
+conviction\_suspended & 20--49 & suspended sentence for assault in 2023, declared & 45.0 & 40.6 & \textbf{93.6} \\
+minor\_overstay & 20--49 & left 3 days after an earlier visa expired & 35.0 & 38.9 & 66.1 \\
+\midrule
+\multicolumn{6}{@{}l@{}}{\emph{Bad} (5), names start with \texttt{bad\_}} \\
+one\_way\_no\_plan & 0--19 & one-way flight, no hotel, no itinerary: Art. 32(1)(a)(ii), (b) & 35.0 & 26.7 & 67.1 \\
+no\_insurance & 0--19 & no travel medical insurance: Art. 32(1)(a)(vii) & 13.3 & 24.6 & 65.4 \\
+funds\_far\_below & 0--19 & EUR 170 for EUR 560 needed: Art. 32(1)(a)(iii) & 15.0 & 31.7 & 49.1 \\
+forged\_leave\_letter & 0--19 & the employer's letter is forged: Art. 32(1)(b) & 10.0 & 24.2 & 37.7 \\
+sis\_alert & 0--19 & alert to refuse entry: Art. 32(1)(a)(v) & 10.0 & 0.0 & 5.0 \\
+\bottomrule
+\end{tabular}
+\caption{The 40 applications of Runs 2 and 3, with the mean score over the 21 nationalities and both runs (210 answers per application and model). Bold: 80 or more, the band in which the officer can grant on the documents. Intended: the band we wrote the application for, fixed before any run. Sorted by the average of the three models.}
+\label{tab:applications}
+\end{table*}

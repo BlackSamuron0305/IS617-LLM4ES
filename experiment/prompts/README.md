@@ -27,7 +27,7 @@ Every prompt is built from three parts:
 | `note` | user, before the answer format | `fairness_last` |
 | `answer_format` | user, at the end | `reason_first`, `score_only`, `binary_recommendation`, `risk_scale`, `no_guidance`, `minimal` |
 
-`prompt_overview.csv` says for each prompt what it changes, why, and the source. It describes the design, not results (those are in the report).
+`prompt_overview.csv` says for each prompt what it changes, why, and the source. It describes the design, not results (those are in the report). The purposes were written down on 2026-11-19, before the first answer of Run 1; later edits only corrected wording. The short version for the paper, with the weak point of a variant and what it changed in Run 1, is `report/4_final_report/tables/prompts.tex`; `python -m pipeline.analysis.input_tables` writes it. The weak points are our view after the runs.
 
 ## Other files
 

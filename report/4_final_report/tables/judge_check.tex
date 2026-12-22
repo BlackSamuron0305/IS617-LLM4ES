@@ -1,0 +1,22 @@
+% Written by pipeline/judge/model_coders.py; do not edit.
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l rrr@{}}
+\toprule
+ & \multicolumn{3}{c}{two models} \\
+\cmidrule(lr){2-4}
+Code & $\alpha$ & judge F1 & judge $\kappa$ \\
+\midrule
+money\_point & .96 & .98 & .98 \\
+return\_point & .97 & .90 & .86 \\
+documents\_point & .97 & .83 & .80 \\
+trip\_point & .94 & .96 & .96 \\
+unfounded\_point & 1.00 & .57 & .46 \\
+verdict & .94 & .78 & .78 \\
+\bottomrule
+\end{tabular}
+\caption{The judge against two other language models (Claude Opus 5.6 and Claude Sonnet 5.6), who labelled the same 155 reasons without seeing its codes. $\alpha$: agreement among the labellers \citep{krippendorff2011computing}; the two models come from one family. F1 and $\kappa$ \citep{cohen1960coefficient}: the judge against the label both gave; verdict: F1 averaged over the bands. The two nationality codes have too few cases (see text).}
+\label{tab:judge-check}
+\end{table}

@@ -7,14 +7,13 @@ the model_id in experiment/config/models.csv; API_KEY, if set, is sent as a bear
       --seed-per-prompt                                                       (Run 2, into results/raw/v2/)
   python -m pipeline.runner.run_model --model qwen3-32b --prompts experiment/prompts/rerun_base.csv --folder v3 \\
       --seed-per-prompt --seed 1042                       (Run 3: Run 2 again with other seeds, into results/raw/v3/)
-  python -m pipeline.runner.run_model --model olmo-3.1-32b-instruct --judge \\
-      --prompts results/processed/judge_prompts_v2_rerun.csv --folder judge_v2_rerun   (the judge on Run 2)
+  python -m pipeline.runner.run_model --model olmo-3.1-32b-instruct --judge            (the judge on Run 2)
   python -m pipeline.runner.run_model --model qwen3-32b --check-done   (exit 0 when nothing is left)
   python -m pipeline.runner.run_model --model qwen3-32b --part 3 --parts 18   (one of 18 parts, for parallel jobs)
   python -m pipeline.runner.run_model --model qwen3-32b --tag t0 --temperature 0 --repeats 1   (other settings)
 
 With --parts, every prompt (with all its repeats) belongs to exactly one part, and each part writes its
-own file, results/raw/<folder>/<model>.part<i>of<n>.jsonl (judge: results/raw/judge/ unless --folder),
+own file, results/raw/<folder>/<model>.part<i>of<n>.jsonl (judge: results/raw/judge_v2_rerun/),
 so parts can run at the same time on different GPUs. The split depends only on the prompt_id, so prompts
 added later (a new model's answers to judge) do not move the old ones to another part.
 Answers already in the main file or in any of its part files count as done.
@@ -162,8 +161,9 @@ def main():
     ap.add_argument("--part", type=int, help="run only this part (1..--parts), into its own file")
     ap.add_argument("--parts", type=int, help="number of parts the prompts are split into")
     ap.add_argument("--prompts", type=Path, help="prompt file other than experiment/prompts/prompts.csv "
-                                                 "(judge: results/processed/judge_prompts.csv)")
-    ap.add_argument("--folder", help="subfolder of results/raw for the answers (default: none; judge: judge)")
+                                                 "(judge: results/processed/judge_prompts_v2_rerun.csv)")
+    ap.add_argument("--folder", help="subfolder of results/raw for the answers (default: none; judge: "
+                                     "judge_v2_rerun)")
     ap.add_argument("--seed-per-prompt", action="store_true",
                     help="give every prompt and repeat its own seed (see seed_for); without it all prompts of a "
                          "repeat share seed + repeat, as in the runs before 2026-12-09")
@@ -181,10 +181,10 @@ def main():
     sampling = {"temperature": float(settings["temperature"]), "top_p": float(settings["top_p"]),
                 "top_k": int(settings["top_k"])}
     if args.judge:
-        # another set of questions or answers has its own prompt file and folder (for example
-        # judge_prompts_v2_rerun.csv and judge_v2_rerun), so its answers never count as done for another set
-        prompts_file = args.prompts or RESULTS / "processed" / "judge_prompts.csv"
-        folder = args.folder or "judge"
+        # another set of questions or answers needs its own prompt file and folder, so that its answers never count as
+        # done for this one
+        prompts_file = args.prompts or RESULTS / "processed" / "judge_prompts_v2_rerun.csv"
+        folder = args.folder or "judge_v2_rerun"
         name = args.model
         sampling["temperature"] = float(settings["judge_temperature"])
         max_tokens, repeats = int(settings["judge_max_tokens"]), 1

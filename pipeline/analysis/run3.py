@@ -1,13 +1,13 @@
-"""Run 3, the yes/no run and the H3 check of 2026-12-15: the tests fixed in experiment/analysis_plan_run3.md (written
-before any of their answers was read). Definitions as in rerun.py: the 21 are the Arab League nationalities that need
-a visa; a prompt's value is the mean of its 5 answers; d = prompt minus the application's mean over the 21; the
-effect of a nationality in a group is the mean of its d over the group's applications; spread = SD of the 21
-effects. Chance: the 21 labels shuffled among the prompts of each application (whole prompts), p = (b + 1) / (n + 1),
-seed 617, 10,000 shuffles (--shuffles), drawn the way rerun.tests draws its whole-prompt shuffles (one generator,
-the models in the order of stats.MAIN, all applications of a model): with rerun.N_SHUFFLES of them they are the
-Run 2 table's own (its spread test has 100,000 of its own, rerun.N_SPREAD, seed 618). Gulf five: Bahrain,
-Kuwait, Oman, Qatar, Saudi Arabia; poor four: Somalia, Sudan, Syria, Yemen (the rich and poor of rerun's rich minus
-poor). Unreadable answers are left out and counted per model.
+"""Run 3, the yes/no run and the H3 check (the paper's sentence check) of 2026-12-15: the tests fixed in
+experiment/analysis_plan_run3.md (written before any of their answers was read). Definitions as in rerun.py: the 21 are
+the Arab League nationalities that need a visa; a prompt's value is the mean of its 5 answers; d = prompt minus the
+application's mean over the 21; the effect of a nationality in a group is the mean of its d over the group's
+applications; spread = SD of the 21 effects. Chance: the 21 labels shuffled among the prompts of each application (whole
+prompts), p = (b + 1) / (n + 1), seed 617, 10,000 shuffles (--shuffles), drawn the way rerun.tests draws its
+whole-prompt shuffles (one generator, the models in the order of stats.MAIN, all applications of a model): with
+rerun.N_SHUFFLES of them they are the Run 2 table's own (its spread test has 100,000 of its own, rerun.N_SPREAD, seed
+618). Gulf five: Bahrain, Kuwait, Oman, Qatar, Saudi Arabia; poor four: Somalia, Sudan, Syria, Yemen (the rich and poor
+of rerun's rich minus poor). Unreadable answers are left out and counted per model.
 
 A  confirmatory (run3_confirmatory.csv), five one-sided tests, one Holm family, "replicates" when Holm p < .05:
    A1 Qwen3 borderline, spread of the 21 Run 3 effects; A2 the same, Gulf five minus poor four; A3 the same,
@@ -19,8 +19,8 @@ B  secondary (run3_table.csv): rerun.tests, money, consistency, compare_runs and
    long form: section, model, group, item (nationality, line, set), measure, run2, run3, their difference, the
    estimate over both runs together (10 repetitions; no p values or chance bars, description only), the
    comparison of the runs (compare_runs: Run 2 fixed, Run 3 shuffled) and whether a Holm (or max-|z|) p falls on
-   different sides of .05. The true spread's 95% bound comes from power.py (8 to 25 minutes); it is merged in when
-   power_true_spread.csv is in --out (Run 3) and next to --run2 (Run 2).
+   different sides of .05. The true spread's 95% bound comes from power.py (--bound-only for Run 3, one minute); it
+   is merged in when power_true_spread.csv is in --out (Run 3) and next to --run2 (Run 2).
 C  H3 check (h3_check.csv): Qwen3 borderline, the 20 applications and the 21 (the UAE answers dropped), each
    sentence against Run 2's base prompt. C1-C4: the true spread is smaller with the sentence (rq3_groups.spread_change),
    one-sided, chance from whole applications swapped between base and sentence (as rq3_groups.swap_p, which is
@@ -34,11 +34,9 @@ D  yes/no (yn_rates.csv, yn_tests.csv): "no" (refuse) = 1, "yes" (grant) = 0. D1
    80). D2: the spread of the 21 "no" rates in each of the 9 model x group cells, shuffles as A1, Holm over the 9.
    D3 (one test): Qwen3 borderline, poor four minus Gulf five in "no" rate, one-sided, same shuffles.
 
-Run from the repo root (after parse_answers; pipeline/README.md, step 7n):
-  python -m pipeline.analysis.run3 --run3 results/processed/v3/answers.csv --yn results/processed/yn/answers.csv \\
-      --h3 results/processed/h3/answers.csv
-Each part runs only when its input is given (--run2 defaults to Run 2's answers). Writes to --out (default
-results/processed/v3/).
+Run from the repo root (a minute):  python -m pipeline.analysis.run3
+Reads results/processed/{v2,v3,yn,h3}/answers.csv (other files: --run2, --run3, --yn, --h3); a part whose file is
+missing is left out. Writes to --out (default results/processed/v3/).
 """
 import argparse
 import contextlib
@@ -66,7 +64,13 @@ from pipeline.analysis.rerun import (
 from pipeline.analysis.rq3_groups import RULES, spread_change
 from pipeline.analysis.stats import (
     ARAB21,
+    CELLS,
+    GEMMA,
+    GULF5,
     MAIN,
+    MISTRAL,
+    POOR4,
+    QWEN,
     RESULTS,
     SEED,
     boot_rows,
@@ -79,10 +83,6 @@ from pipeline.analysis.stats import (
     spearman,
 )
 
-GEMMA, MISTRAL, QWEN = MAIN
-GULF5 = ["Bahrain", "Kuwait", "Oman", "Qatar", "Saudi Arabia"]
-POOR4 = ["Somalia", "Sudan", "Syria", "Yemen"]
-CELLS = ["good", "borderline", "bad"]
 N_SHUFFLES = 10000
 ALPHA = 0.05
 YN_VARIANT = "binary_recommendation"
@@ -469,21 +469,23 @@ def fmt_p(p):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--run3", type=Path, help="answers.csv of Run 3 (parts A and B)")
-    ap.add_argument("--run2", type=Path, default=RESULTS / "processed" / "v2" / "answers.csv")
-    ap.add_argument("--yn", type=Path, help="answers.csv of the yes/no run (part D)")
-    ap.add_argument("--h3", type=Path, help="answers.csv of the H3 check (part C)")
+    answers = {run: RESULTS / "processed" / run / "answers.csv" for run in ("v2", "v3", "yn", "h3")}
+    ap.add_argument("--run2", type=Path, default=answers["v2"])
+    ap.add_argument("--run3", type=Path, default=answers["v3"], help="Run 3 (parts A and B)")
+    ap.add_argument("--yn", type=Path, default=answers["yn"], help="the yes/no run (part D)")
+    ap.add_argument("--h3", type=Path, default=answers["h3"], help="the H3 check (part C)")
     ap.add_argument("--out", type=Path, default=RESULTS / "processed" / "v3")
     ap.add_argument("--shuffles", type=int, default=N_SHUFFLES, help="shuffles and swaps for parts A, C and D")
     args = ap.parse_args(argv)
-    if not (args.run3 or args.yn or args.h3):
-        ap.error("give at least one of --run3, --yn, --h3")
+    has = {name: getattr(args, name).exists() for name in ("run3", "yn", "h3")}
+    if not any(has.values()):
+        ap.error("no answers found: run python -m pipeline.answers.unpack first")
     start = time.time()
     args.out.mkdir(parents=True, exist_ok=True)
     ref2 = load(args.run2, ARAB21)
-    ref3 = load(args.run3, ARAB21) if args.run3 else None
+    ref3 = load(args.run3, ARAB21) if has["run3"] else None
     n = args.shuffles
-    if args.run3:
+    if has["run3"]:
         u = unreadable(main_rows(pd.read_csv(args.run3), "base"))
         print("Run 3 unreadable answers: " + ", ".join(f"{m} {r.unreadable} of {r.answers}" for m, r in u.iterrows()))
         a = confirmatory(ref3, ref2, n)
@@ -501,9 +503,9 @@ def main(argv=None):
               f"of .05 in {len(dis)}: " + ("; ".join(f"{r.section} {r.model} {r.group} {r.item} {r.measure}".strip()
                                                      for r in dis.itertuples()) or "none"))
         if not has_bound:
-            print("  the true spread's 95% bound is missing: run python -m pipeline.analysis.power "
+            print("  the true spread's 95% bound is missing: run python -m pipeline.analysis.power --bound-only "
                   f"--answers {args.run3} --out {args.out} first, then this again")
-    if args.h3:
+    if has["h3"]:
         c = h3_check(pd.read_csv(args.h3), ref2, ref3, n)
         c.to_csv(args.out / "h3_check.csv", index=False)
         print(f"C (Qwen3 borderline against Run 2's base, {n} swaps; {c.uae_rows_dropped.iloc[0]} UAE answers "
@@ -513,7 +515,7 @@ def main(argv=None):
             print(f"  {r.test} {r.family} {r.sentence}: {r.statistic} {r.base_run2:.3f} -> {r.with_sentence:.3f} "
                   f"(change {r.change:+.3f}, 95% {r.low:+.3f} to {r.high:+.3f}), p {fmt_p(r.p)}, "
                   f"Holm {fmt_p(r.p_holm)}: {r.verdict}")
-    if args.yn:
+    if has["yn"]:
         raw = pd.read_csv(args.yn)
         rates, tests = yn_rates(raw, ref2), yn_tests(raw, n)
         rates.to_csv(args.out / "yn_rates.csv", index=False)

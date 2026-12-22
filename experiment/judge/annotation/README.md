@@ -14,13 +14,13 @@
 | `../CODEBOOK.md` | Definitions, decision rules and examples per code. Read it first. |
 | `applications.md` | The same applications, for a second screen. |
 | `items.csv`, `practice.csv` | The items as plain text, in case you cannot use the xlsx. |
-| `key/` | **Do not open before you hand in.** It holds the model, the sampling stratum, the weights and the judge's codes of each item. |
+| `key/` | **Do not open before you hand in.** It holds the model, the sampling stratum, the weights and the judge's codes of each item. Not in git: the key, the judge's codes and the model coders' labels are held back until all three files are in, then added with `git add -f`. |
 
 The items are in a different order in each file. The item ids (R001 to R155) say nothing about the item.
 
 ## Steps
 
-1. **Read `../CODEBOOK.md`** (15 minutes). Do not look at the judge's outputs, `results/processed/v2/judge_*` or `key/` until all three files are handed in.
+1. **Read `../CODEBOOK.md`** (15 minutes). Until all three files are handed in, do not look at the judge's codes (`results/processed/judge_codes_v2_rerun.csv` and its `.gz`, `results/processed/v2/judge_*`), at `../model_coders/`, at `key/`, at the known errors in `../README.md` or at the section on the judge in the paper.
 2. **Practice.** Each of us labels the sheet `practice` alone (8 items). Then we meet for about 20 minutes, compare and discuss the differences. If we agree on a clarification, write it with the date into "Practice session log" at the end of `CODEBOOK.md`, before anyone starts on `items`. Never change the boxed definitions: they are what the judge got.
 3. **Label the sheet `items` alone.** Do not discuss items with each other until all three files are done.
    - Use the drop-downs: `yes` or `no` for the seven questions, and `in_order`, `question`, `doubt` or `ground` for the verdict.
@@ -32,7 +32,7 @@ The items are in a different order in each file. The item ids (R001 to R155) say
 5. **Score**, once all three files are back (run from the repository root):
 
    ```
-   python -m pipeline.judge.hand_check score --version v2-rerun
+   python -m pipeline.judge.hand_check score
    ```
 
    It writes `results/processed/v2/judge_human_*.csv` and prints the main tables:
@@ -45,7 +45,7 @@ The items are in a different order in each file. The item ids (R001 to R155) say
 
 ## How the sample was drawn
 
-`python -m pipeline.judge.hand_check sample --version v2-rerun`, seed 617, built on 2026-12-15. It can be rebuilt exactly, but only while `pipeline/judge/coverage.py` and the judge codes stay as they are. The kit as drawn is fixed by `key/key.csv`.
+`python -m pipeline.judge.hand_check sample`, seed 617, built on 2026-12-15. It can be rebuilt exactly, but only while `pipeline/judge/coverage.py` and the judge codes stay as they are. The kit as drawn is fixed by `key/key.csv`.
 
 **The unit.** A distinct judge call of one model: 17,156 of them, standing for 20,999 answers. Answers with the same masked application and the same reason share one call, and so they share the judge's codes.
 
@@ -94,6 +94,6 @@ The population figures use `weight_answers`. Because the sample is enriched for 
 
 ## Caveats to report
 
-- **Laith is not blind to the judge.** He set up the judge questions and the coverage rules. Report each annotator's kappa with the judge (`judge_human_pairwise.csv`), so a drift towards the judge's reading would show. A fourth annotator from outside the team would make the check stronger. Add one with `python -m pipeline.judge.hand_check sample --version v2-rerun --add NAME`, which writes a new file for the same sample.
+- **Laith is not blind to the judge.** He set up the judge questions and the coverage rules. Report each annotator's kappa with the judge (`judge_human_pairwise.csv`), so a drift towards the judge's reading would show. A fourth annotator from outside the team would make the check stronger. Add one with `python -m pipeline.judge.hand_check sample --add NAME`, which writes a new file for the same sample.
 - **The questions were written from Run 1, not Run 2.** The eight questions were written after reading reasons of Run 1 (the first base-prompt run, with the earlier version of the applications). Run 2's reasons were not used to write them, but the models and the prompt are the same.
 - **A missing majority leaves an item out.** An item without a majority for a code (for example three different verdicts) is left out of the judge-against-humans figures for that code. The output counts these items.

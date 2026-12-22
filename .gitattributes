@@ -1,0 +1,2 @@
+# Line endings do not count as a change, so tables recomputed on Windows and Linux compare as equal.
+* text=auto

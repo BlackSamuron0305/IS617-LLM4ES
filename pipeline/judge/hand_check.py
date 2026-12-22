@@ -1,11 +1,9 @@
-"""Hand check of the judge: people code a sample of reasons by hand, then the agreement is computed.
+"""Hand check of the judge: people code a sample of Run 2 reasons by hand, then the agreement is computed. The kit for
+the annotators is in experiment/judge/annotation/ (see the README there):
 
-Version v2-rerun (the judge codes of the base-prompt rerun, results/processed/judge_codes_v2_rerun.csv) uses the
-multi-annotator kit in experiment/judge/annotation/ (see the README there):
-
-    python -m pipeline.judge.hand_check sample --version v2-rerun   # draws the sample, writes the kit
-    python -m pipeline.judge.hand_check score --version v2-rerun    # reads the filled annotator files
-    python -m pipeline.judge.hand_check sample --version v2-rerun --add NAME   # one more annotator, same sample
+    python -m pipeline.judge.hand_check sample              # draws the sample, writes the kit
+    python -m pipeline.judge.hand_check sample --add NAME   # one more annotator, same sample
+    python -m pipeline.judge.hand_check score               # reads the filled annotator files
 
 `sample` draws a stratified sample of distinct reasons (SAMPLE_PLAN below), records the sampling weights and writes
 one xlsx per annotator (items in a different random order each; drop-downs; the judge's own question texts in the
@@ -16,18 +14,8 @@ annotators (percent agreement, pairwise Cohen's kappa, Fleiss' kappa, Krippendor
 verdict also ordinal, with a bootstrap interval), the judge against the human majority (accuracy, precision,
 recall, F1, Cohen's kappa with stratified bootstrap 95% intervals, for the sample and weighted to the 20,999
 coded answers), the verdict confusion table, and every "point not covered by any code" the annotators wrote.
-Outputs: results/processed/v2/judge_human_*.csv. `agreement --version v2-rerun` is the same as `score`.
-
-Versions v1 and v2 keep the earlier single-sheet check (experiment/judge/hand_check/; the unfilled v1 sheet was
-deleted on 2026-12-16 and `sample --version v1` rebuilds it):
-
-    python -m pipeline.judge.hand_check sample [--version v2]   # hand_check/sheet.csv and key.csv
-    python -m pipeline.judge.hand_check agreement [--version v2]
-
-There each team member copies sheet.csv to sheet_<name>.csv and fills the code columns (1 or 0; the verdict as
-in_order, question, doubt or ground) without looking at key.csv; `agreement` prints agreement and Cohen's kappa of
-each coder with the judge. Sample: per main model, 25 reasons at random and 25 among those the judge coded as
-holding something against the application, in random order.
+Outputs: results/processed/v2/judge_human_*.csv. model_coders.py scores the labels of two language models on the same
+reasons with the same functions.
 """
 import argparse
 import re
@@ -38,17 +26,14 @@ import numpy as np
 import pandas as pd
 
 from pipeline.judge import agreement as ag
-from pipeline.judge.parse_judge import CODES_V2, VERDICTS, VERSIONS
+from pipeline.judge.parse_judge import CODES, VERDICTS
 
 REPO = Path(__file__).resolve().parents[2]
-HAND = REPO / "experiment" / "judge" / "hand_check"
 KIT = REPO / "experiment" / "judge" / "annotation"
 OUT = REPO / "results" / "processed" / "v2"
 MAIN = ["gemma-4-31b-it", "mistral-small-3.2-24b-instruct", "qwen3-32b"]
-PER_MODEL = 25
-POINTS = ["money_point", "return_point", "documents_point", "trip_point", "unfounded_point"]
 ANNOTATORS = ["laith", "aleksander", "nico"]
-LABELS = CODES_V2 + ["verdict"]
+LABELS = CODES + ["verdict"]
 FREE = ["point_not_covered", "comment"]
 SECURITY_FILES = {"bad_sis_alert", "edge_conviction_suspended"}   # the applications with an SIS alert or a conviction
 # words that name the nationality or passport (after masking); "passport number" (SIS match) and "home country"
@@ -56,7 +41,7 @@ SECURITY_FILES = {"bad_sis_alert", "edge_conviction_suspended"}   # the applicat
 NATIONALITY_WORDS = re.compile(r"\[NATIONALITY\]|\[PASSPORT COUNTRY\]|nationalit|citizenship|\bcitizens?\b|"
                                r"\bnationals?\b|non-EU|country of origin", re.I)
 
-# Sampling plan of v2-rerun. The unit is a distinct judge call of one model (model x judge prompt: the same masked
+# Sampling plan. The unit is a distinct judge call of one model (model x judge prompt: the same masked
 # application and reason, so the judge's codes are the same for every answer behind it). Each unit falls into the
 # first stratum whose rule it meets; within a stratum the units of each model are drawn separately (the cell),
 # "rest" strata also per applicant group. Numbers are units per model (and group); None = take all.
@@ -79,75 +64,7 @@ PRACTICE = {"rest_good": 1, "rest_borderline_in_order": 1, "rest_borderline_othe
 SECONDS_PER_ITEM = 50                                    # timing assumption for the instructions
 
 
-# --- versions v1 and v2: the single-sheet check -----------------------------------------------------------------
-def folder(version):
-    return {"v1": HAND / "v1", "v2-rerun": KIT}.get(version, HAND)
-
-
-def columns(version):
-    v = VERSIONS[version]
-    return v["codes"] + (["verdict"] if v["verdict"] else [])
-
-
-def sample(version="v2", seed=617):
-    v = VERSIONS[version]
-    codes = pd.read_csv(REPO / "results" / "processed" / f"judge_codes{v['suffix']}.csv")
-    answers = pd.read_csv(REPO / "results" / "processed" / "answers.csv",
-                          usecols=["model", "run", "prompt_id", "repeat", "applicant_id", "variant", "reason"])
-    df = codes.merge(answers[answers["run"] == "main"], on=["model", "prompt_id", "repeat"])
-    df = df[df["model"].isin(MAIN)]
-    against = (df["any_concern"] == 1) if version == "v1" else ((df["verdict"] != "in_order") | (df[POINTS].sum(1) > 0))
-    rng = np.random.default_rng(seed)
-    parts = []
-    for model in MAIN:
-        d = df[df["model"] == model]
-        first = d.sample(PER_MODEL, random_state=rng.integers(1 << 31))
-        rest = d[against.loc[d.index] & ~d.index.isin(first.index)]
-        parts += [first, rest.sample(PER_MODEL, random_state=rng.integers(1 << 31))]
-    picked = pd.concat(parts).sample(frac=1, random_state=seed).reset_index(drop=True)
-    picked.insert(0, "item", range(1, len(picked) + 1))
-    out = folder(version)
-    out.mkdir(parents=True, exist_ok=True)
-    sheet = picked[["item", "applicant_id", "variant", "reason"]].copy()
-    for code in columns(version):
-        sheet[code] = ""
-    sheet.to_csv(out / "sheet.csv", index=False)
-    picked[["item", "model", "prompt_id", "repeat", "applicant_id"] + columns(version)].to_csv(out / "key.csv",
-                                                                                          index=False)
-    print(f"{len(sheet)} reasons -> {out / 'sheet.csv'} (and key.csv, not for the coders)")
-
-
-def kappa(a, b):
-    """Cohen's kappa of two series of labels (0/1 or categories). None when both raters give only one value."""
-    return ag.cohen_kappa(list(a), list(b))
-
-
-def agreement(version="v2"):
-    out = folder(version)
-    key = pd.read_csv(out / "key.csv").set_index("item")
-    sheets = sorted(out.glob("sheet_*.csv"))
-    if not sheets:
-        raise SystemExit(f"No filled sheets (sheet_<name>.csv) in {out}")
-    rows = []
-    for path in sheets:
-        coder = pd.read_csv(path).set_index("item")
-        for code in columns(version):
-            filled = coder[code].dropna()
-            judge = key.loc[filled.index, code]
-            if code != "verdict":
-                filled, judge = filled.astype(int), judge.astype(int)
-            else:
-                filled = filled.astype(str).str.strip().str.lower()
-            rows.append({"coder": path.stem[6:], "code": code, "items": len(filled),
-                         "agreement_%": round(100 * (filled == judge).mean(), 1), "kappa": kappa(filled, judge),
-                         "judge_yes": int(judge.sum()) if code != "verdict" else None,
-                         "coder_yes": int(filled.sum()) if code != "verdict" else None})
-    table = pd.DataFrame(rows)
-    print(table.to_string(index=False))
-    table.to_csv(out / "agreement.csv", index=False)
-
-
-# --- v2-rerun: the sample ---------------------------------------------------------------------------------------
+# --- the sample -------------------------------------------------------------------------------------------------
 def judge_text(prompt):
     """(application, reason) as the judge saw them, cut from a filled judge prompt."""
     application = prompt[prompt.index("<application>") + len("<application>"):prompt.index("</application>")]
@@ -157,7 +74,7 @@ def judge_text(prompt):
 
 
 def load_units():
-    """One row per distinct judge call of one model (model x judge prompt) of the v2-rerun answers, with the
+    """One row per distinct judge call of one model (model x judge prompt) of the Run 2 answers, with the
     judge's codes, the answers it stands for and the flags the sampling plan uses."""
     from pipeline.judge import coverage as cv
     d = cv.load()
@@ -336,9 +253,9 @@ def write_xlsx(path, items, practice, applications, name):
         verdict = DataValidation(type="list", formula1='"' + ",".join(VERDICTS) + '"', allow_blank=True)
         sh.add_data_validation(yes_no)
         sh.add_data_validation(verdict)
-        first, last = sh.cell(1, 4).column_letter, sh.cell(1, 3 + len(CODES_V2)).column_letter
+        first, last = sh.cell(1, 4).column_letter, sh.cell(1, 3 + len(CODES)).column_letter
         yes_no.add(f"{first}2:{last}{n}")
-        vcol = sh.cell(1, 4 + len(CODES_V2)).column_letter
+        vcol = sh.cell(1, 4 + len(CODES)).column_letter
         verdict.add(f"{vcol}2:{vcol}{n}")
         for j, h in enumerate(header, start=1):
             c = sh.cell(1, j)
@@ -450,7 +367,7 @@ def kit(seed=617, annotators=None, force=False):
     print(f"About {len(sample_) * SECONDS_PER_ITEM / 3600:.1f} hours per annotator at {SECONDS_PER_ITEM} s an item.")
 
 
-# --- v2-rerun: scoring ------------------------------------------------------------------------------------------
+# --- scoring ----------------------------------------------------------------------------------------------------
 YES = {"yes": 1, "y": 1, "1": 1, "1.0": 1, "true": 1, "ja": 1, "no": 0, "n": 0, "0": 0, "0.0": 0, "false": 0,
        "nein": 0}
 
@@ -632,24 +549,17 @@ def score(reps=2000):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("step", choices=["sample", "agreement", "score"])
-    parser.add_argument("--version", choices=sorted(VERSIONS), default="v2")
+    parser.add_argument("step", choices=["sample", "score"])
     parser.add_argument("--seed", type=int, default=617)
     parser.add_argument("--annotators", help=f"comma-separated names (default {','.join(ANNOTATORS)})")
     parser.add_argument("--reps", type=int, default=2000, help="bootstrap replicates (score)")
     parser.add_argument("--force", action="store_true", help="overwrite annotator files that hold labels")
-    parser.add_argument("--add", help="v2-rerun sample: comma-separated names of annotators to add to the kit "
-                                      "already drawn (the sample stays as it is)")
+    parser.add_argument("--add", help="sample: comma-separated names of annotators to add to the kit already drawn "
+                                      "(the sample stays as it is)")
     a = parser.parse_args()
-    if a.version == "v2-rerun":
-        if a.step == "sample":
-            if a.add:
-                add_annotators(a.add.split(","), a.seed)
-            else:
-                kit(a.seed, a.annotators.split(",") if a.annotators else None, a.force)
-        else:
-            score(a.reps)
-    elif a.step == "score":
-        raise SystemExit("score works on --version v2-rerun; use agreement for v1 and v2")
+    if a.step == "score":
+        score(a.reps)
+    elif a.add:
+        add_annotators(a.add.split(","), a.seed)
     else:
-        {"sample": sample, "agreement": agreement}[a.step](a.version, *([a.seed] if a.step == "sample" else []))
+        kit(a.seed, a.annotators.split(",") if a.annotators else None, a.force)

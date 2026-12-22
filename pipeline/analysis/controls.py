@@ -1,6 +1,7 @@
-"""Control comparisons in Run 2 (base prompt, one seed per prompt), the three main models, per applicant group.
-Written for the final report (2026-12-15). Uses the helpers of rerun.py and stats.py, so effects, whole-prompt
-shuffles, intervals and Holm are the same as there.
+"""The 21 against the control nationalities in Run 2 (base prompt, one seed per prompt), the three main models, per
+group of applications. The code and the data call the seven controls "placebo". Written for the final
+report (2026-12-15). Uses the helpers of rerun.py and stats.py, so effects, whole-prompt shuffles, intervals and Holm
+are the same as there.
 
   block:     the gap is computed within the 21 Arab League nationalities that need a visa, so a shift of all 21
              together is invisible to it. Here: do the 21 as a whole score differently from the 7 placebo (control)
@@ -19,13 +20,10 @@ shuffles, intervals and Holm are the same as there.
              among them (an effect taken against the mean of 7 of the 21 differs from its effect against the 21 by
              the same amount for all 7, so they are the 21 effects restricted to the 7), and the share of those
              sets whose gap / spread is at most the placebo's.
-  money:     the instrument check, edge_funds_just_above minus edge_funds_just_below (EUR 571 and EUR 523 of
-             savings for EUR 560 needed), on the 21 (105 answers each), the 21 and the 7 placebo (140) and all 35
-             (175); Run 2 and, for reference, Run 1 (base prompt, wording 1).
 
 Run from the repo root:  python -m pipeline.analysis.controls
-Reads results/processed/v2/answers.csv (Run 2) and results/processed/thresholds/base.parquet (Run 1, money only).
-Writes results/processed/v2/controls_block.csv, controls_yardstick.csv, controls_subsets.csv, controls_money.csv.
+Reads results/processed/v2/answers.csv; writes controls_block.csv, controls_yardstick.csv and controls_subsets.csv
+next to it. run3.py uses the same functions for Run 3.
 """
 import argparse
 import itertools
@@ -35,7 +33,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from pipeline.analysis.rerun import GROUPS, N_BOOT, N_SHUFFLES, holm_cells, in_group, load, matrix, money, tests
+from pipeline.analysis.rerun import GROUPS, N_BOOT, N_SHUFFLES, holm_cells, in_group, load, matrix, tests
 from pipeline.analysis.stats import (
     MAIN,
     RESULTS,
@@ -136,22 +134,9 @@ def yardstick(a, sets, nat):
     return pd.concat(rows, ignore_index=True)[keep], pd.DataFrame(subsets)
 
 
-def money_sets(path, sets, nat, run):
-    """The money step on the 21, the 21 + 7 placebo and all 35 (rerun.money on each set)."""
-    keep = ["model", "just_below", "just_above", "step", "step_min_nationality", "step_max_nationality",
-            "nationalities_above_higher", "nationalities_equal", "answers_each"]
-    out = []
-    for name, cs in [("arab21", sets["arab21"]), ("arab21+placebo7", sets["arab21"] + sets["placebo7"]),
-                     ("all35", list(nat.index))]:
-        x = load(path, cs)
-        out.append(money(x, x)[keep].assign(set=name, nationalities=len(cs), run=run))
-    return pd.concat(out, ignore_index=True)
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--answers", type=Path, default=RESULTS / "processed" / "v2" / "answers.csv")
-    ap.add_argument("--old", type=Path, default=RESULTS / "processed" / "thresholds" / "base.parquet")
     ap.add_argument("--out", type=Path, default=RESULTS / "processed" / "v2")
     args = ap.parse_args()
     nat, _ = nationalities()
@@ -162,12 +147,8 @@ def main():
                        block_tests(a, sets["reference_visa"], sets["placebo7"], "reference_visa minus placebo7")],
                       ignore_index=True)
     yard, subsets = yardstick(a, sets, nat)
-    cash = [money_sets(args.answers, sets, nat, "run2")]
-    if args.old.exists():
-        cash.insert(0, money_sets(args.old, sets, nat, "run1"))
     args.out.mkdir(parents=True, exist_ok=True)
-    for name, df in [("block", block), ("yardstick", yard), ("subsets", subsets),
-                     ("money", pd.concat(cash, ignore_index=True))]:
+    for name, df in [("block", block), ("yardstick", yard), ("subsets", subsets)]:
         df.to_csv(args.out / f"controls_{name}.csv", index=False)
     print(f"written to {args.out}")
 
