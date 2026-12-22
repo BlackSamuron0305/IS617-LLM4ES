@@ -57,7 +57,7 @@ Every table here is written by the script named in [pipeline/README.md](../../pi
 
 | File | Question |
 |---|---|
-| `cells.csv`, `effects.csv` | Table 1 and the figure of the 21 effects |
+| `cells.csv`, `effects.csv` | Table 2 and the figure of the 21 effects |
 | `per_application.csv`, `per_kind.csv` | scores of every application; the same per kind of application |
 | `qwen_gap.csv` | Qwen3 32B's gap on borderline applications: how stable it is and where it sits |
 | `chance_passes.csv` | how often a cell would pass if nationality had no effect |

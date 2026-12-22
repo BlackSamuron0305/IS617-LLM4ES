@@ -39,12 +39,12 @@ Paths are under `results/processed/`, whose [README](../results/processed/README
 | 18. Prompt versions (RQ3) | `analysis.prompt_versions` | Run 1 | `run1/version_*.csv` |
 | 19. The shared seed of Run 1 | `analysis.shared_seed` | `run1/base.parquet`, answers of Run 2 | `run1/shared_seed*.csv` |
 | 20. What else the paper says about Run 1 | `analysis.run1_checks` | Run 1, answers of Run 2 | `gap_by_version`, `pattern`, `side_runs` and `models.csv` in `run1/` |
-| 21. The reasons (RQ4) | `analysis.reasons` | answers of Run 2, the judge's codes | `judge/*.csv`, `tables/reasons.tex` |
-| 22. Do the questions cover the reasons? | `judge.coverage` | the same | `judge/coverage_summary.csv` |
+| 21. The reasons (RQ4) | `analysis.reasons` | answers of Runs 2 and 3, the judge's codes | `judge/*.csv`, `tables/reasons.tex` |
+| 22. Do the questions cover the reasons? | `judge.coverage` | answers of Run 2, the judge's codes | `judge/coverage_summary.csv` |
 | 23. The judge against two other models | `judge.model_coders` | their labels, the key | `judge/model_coders_*.csv`, `tables/judge_check.tex` |
 | 24. The judge against people (no labels yet) | `judge.hand_check score` | the filled workbooks, the key | `judge/human_*.csv` |
 | 25. Tables on nationalities, prompts, applications | `analysis.input_tables` | `experiment/`, `run1/version_tests.csv`, `runs_2_and_3/per_application.csv` | `tables/{nationality_groups,countries_full,prompts,applications}.tex`, `figures/inputs/` |
-| 26. Table 1 and the example prompt | `analysis.paper_tables` | results of steps 8 and 11, `built/base.csv`, answers of Run 2 | `tables/{main,example}.tex` |
+| 26. Table 2 and the example prompt | `analysis.paper_tables` | results of steps 8 and 11, `built/base.csv`, answers of Run 2 | `tables/{main,example}.tex` |
 | 27. Result figures | `analysis.result_figures` | answers of Run 2, `runs_2_and_3/effects.csv` | `figures/results/` |
 | 28. The PDF (PowerShell, TeX Live) | `.\build.ps1` in `report/4_final_report/` | `paper.tex`, `custom.bib`, tables, figures | `paper.pdf` |
 
@@ -54,7 +54,7 @@ Shared code: `analysis/stats.py` (constants, shuffles, p values, corrections, in
 
 | In the paper | Files under `results/processed/` |
 |---|---|
-| Table 1; RQ1, RQ2 | `runs_2_and_3/cells.csv`, `runs_2_and_3/effects.csv`; `spread`, `wealth_gap` and `effects.csv` of Runs 2 and 3; `run3/fixed_tests.csv`; `runs_2_and_3/qwen_gap.csv` |
+| Table 2; RQ1, RQ2 | `runs_2_and_3/cells.csv`, `runs_2_and_3/effects.csv`; `spread`, `wealth_gap` and `effects.csv` of Runs 2 and 3; `run3/fixed_tests.csv`; `runs_2_and_3/qwen_gap.csv` |
 | A shared seed can create a false effect | `run1/spread.csv`, `run1/shared_seed*.csv` |
 | RQ3 | `sentence_check/*.csv`, `yes_no/*.csv`, `run1/gap_by_version.csv` |
 | RQ4 | `judge/*.csv` |
@@ -67,7 +67,7 @@ Shared code: `analysis/stats.py` (constants, shuffles, p values, corrections, in
 | Appendix: Run 1 and the shared seed | `run1/spread.csv`, `run1/shared_seed*.csv`, `run2/order_as_in_run1.csv`, `run1/gap_by_version.csv` |
 | Appendix: Further results | `run3/*.csv`, `runs_2_and_3/{chance_passes,qwen_gap,visa_free}.csv`, `controls_*.csv` and `other_poor_countries.csv` of both runs, `sentence_check/*.csv`, `yes_no/*.csv`, `run1/version_*.csv`, `run1/pattern.csv` |
 | Appendix: The judge (RQ4) | `judge/*.csv` |
-| Appendix: One full prompt with its answers | `experiment/prompts/built/base.csv`, `run2/answers.csv` |
+| Appendix: One full prompt with an answer | `experiment/prompts/built/base.csv`, `run2/answers.csv` |
 
 ## Good to know
 

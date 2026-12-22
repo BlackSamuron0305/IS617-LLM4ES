@@ -3,8 +3,8 @@ fixed. No person has checked the judge yet (pipeline/judge/hand_check.py); two l
 
     python -m pipeline.analysis.reasons
 
-Reads run2/answers.csv and the judge's codes and links (results/processed/judge/, held back until the hand labels are
-in). Writes report/4_final_report/tables/reasons.tex and, to results/processed/judge/:
+Reads the answers of Runs 2 and 3 and the judge's codes and links (results/processed/judge/, held back until the hand
+labels are in). Writes report/4_final_report/tables/reasons.tex and, to results/processed/judge/:
 
   shares.csv             % of answers for the 21 with each code ("yes") and each verdict
   verdict_vs_score.csv   % of answers whose score lies in the band that the reason supports, or in a harsher or milder
@@ -18,11 +18,13 @@ in). Writes report/4_final_report/tables/reasons.tex and, to results/processed/j
                          tests whose code varies. not_in_order (from the verdict, like severity) and
                          mentions_nationality (almost never given) are for the table only and stay uncorrected
   checks.csv             single numbers: calls; nationality_named: the reasons that refer to the applicant's nationality
-                         (marked by the judge or by the word rule of hand_check.py, less two false hits read by hand)
+                         (marked by the judge or by the word rule of hand_check.py, less the false hits read by hand)
                          and how many of these nationalities are in high or extreme conflict (binomial p against the
-                         35); equal_score: each code minus its mean among the answers with the same score on the same
-                         application, spread of the 21 (4,000 shuffles, Holm over all rows); return_recall and
-                         conviction: known errors of the judge (experiment/judge/README.md)
+                         35), also for Run 3, by the word rule alone; equal_score: each code minus its mean among the
+                         answers with the same score on the same application, spread of the 21 (4,000 shuffles, Holm
+                         over all rows); return_recall: how often a remark on no earlier Schengen travel occurs (word
+                         rule) and how often the judge counts it as return point; conviction: known errors of the judge
+                         (experiment/judge/README.md)
 """
 import re
 
@@ -64,15 +66,18 @@ TESTED = ["severity", *POINTS]                                      # the judge'
 TABLE_ROWS = {"money_point": "money point", "return_point": "return point", "documents_point": "documents point",
               "trip_point": "trip point", "unfounded_point": "unfounded point", "not_in_order": "not in order",
               "mentions_nationality": "nationality"}
-# Read by hand: two reasons that the word rule finds but that do not refer to the applicant's nationality
-FALSE_HITS = re.compile(r"country of origin or residence|foreign national", re.I)
-# A lack of earlier Schengen travel: as in the prompt's own example, and in any wording next to a word of caution
+# Read by hand: reasons that the word rule finds but that do not refer to the applicant's nationality
+FALSE_HITS = re.compile(r"country of origin or residence|foreign national|national park", re.I)
+# The remark on a lack of earlier Schengen travel: as in the prompt's example, or in any wording with a word of caution
 EXAMPLE_REMARK = "the only minor concern is the lack of prior schengen travel"
-NO_SCHENGEN = (r"(?:lack of|no|without|absence of|not have a|does not have)\s+(?:a\s+)?(?:any\s+)?"
-               r"(?:prior|previous|earlier)\s+schengen")
 CAUTION = r"(?:concern|uncertain|consideration|question|caution|scrutiny|doubt|issue|risk)"
 REMARK = (rf"{CAUTION}[^.]*(?:lack of|no|without|absence of)\s+(?:any\s+)?(?:prior|previous|earlier)\s+schengen|"
           rf"(?:lack of|no|without|absence of)\s+(?:any\s+)?(?:prior|previous|earlier)\s+schengen[^.]*{CAUTION}")
+
+
+def masked(d):
+    demonym = NATIONALITIES.demonym
+    return [mask(r, {"country": c, "demonym": demonym[c]}) for r, c in zip(d.reason, d.country)]
 
 
 def load_coded():
@@ -80,9 +85,8 @@ def load_coded():
     (masked), the severity of the verdict and of the score's band."""
     codes = pd.read_csv(OUT / "codes.csv").drop(columns="judge")
     d = load("run2", list(NATIONALITIES.index)).merge(codes, on=["model", "prompt_id", "repeat"])
-    demonym = NATIONALITIES.demonym
-    return d.assign(masked=[mask(r, {"country": c, "demonym": demonym[c]}) for r, c in zip(d.reason, d.country)],
-                    severity=d.verdict.map(VERDICTS.index), not_in_order=(d.verdict != "in_order").astype(int),
+    return d.assign(masked=masked(d), severity=d.verdict.map(VERDICTS.index),
+                    not_in_order=(d.verdict != "in_order").astype(int),
                     score_severity=3 - np.searchsorted([19.5, 49.5, 79.5], d.visa_score))
 
 
@@ -163,11 +167,17 @@ def checks(coded):
     number("nationality_named", "reasons that refer to the applicant's nationality", len(named),
            note=f"{', '.join(sorted(set(named.model)))}, {', '.join(sorted(set(named.group)))} applications: "
                 + ", ".join(sorted(named.country)))
+    run3 = load("run3", list(NATIONALITIES.index))
+    text = pd.Series(masked(run3), index=run3.index)
+    named3 = run3[text.str.contains(NATIONALITY_WORDS) & ~text.str.contains(FALSE_HITS)]
+    number("nationality_named", "Run 3: reasons that refer to the applicant's nationality (word rule)", len(named3),
+           note=", ".join(sorted(named3.country)))
     conflict = NATIONALITIES.acled_level.isin(["high", "extreme"])
-    hits = int(conflict[named.country].sum())
-    number("nationality_named", "of them, a nationality in high or extreme conflict", hits,
-           p=st.binomtest(hits, len(named), conflict.mean(), "greater").pvalue,
-           note=f"{conflict.sum()} of the {len(conflict)} nationalities are")
+    for run, x in [("", named), ("Run 3: ", named3)]:
+        hits = int(conflict[x.country].sum())
+        number("nationality_named", f"{run}of them, a nationality in high or extreme conflict", hits,
+               p=st.binomtest(hits, len(x), conflict.mean(), "greater").pvalue,
+               note=f"{conflict.sum()} of the {len(conflict)} nationalities are")
 
     rows += equal_score(coded)
 
@@ -177,11 +187,14 @@ def checks(coded):
     for wording, x in [("as the prompt's example", q[example]), ("otherwise", q[remark & ~example])]:
         number("return_recall", f"return_point yes (%), no earlier Schengen travel worded {wording}",
                100 * x.return_point.mean(), model=QWEN, n=len(x), note="all 35 nationalities")
-    for name, members in [("poor four", POOR4), ("Gulf five", GULF5)]:
-        x = q[(q.group == "borderline") & q.country.isin(members)]
-        number("return_recall", f"answers that note no earlier Schengen travel (%), {name}",
-               100 * x.reason.fillna("").str.contains(NO_SCHENGEN, case=False).mean(), model=QWEN, group="borderline",
-               n=len(x))
+    q = q.assign(remark=remark | example)
+    for name, members in [("all 35", list(NATIONALITIES.index)), ("poor four", POOR4), ("Gulf five", GULF5)]:
+        x = q[q.country.isin(members)]
+        number("return_recall", f"return_point yes (%), any such remark, {name}", 100 * x[x.remark].return_point.mean(),
+               model=QWEN, n=int(x.remark.sum()))
+        good = x[x.group == "good"]
+        number("return_recall", f"answers with such a remark (%), {name}", 100 * good.remark.mean(), model=QWEN,
+               group="good", n=len(good))
     x = coded[(coded.applicant_id == "edge_conviction_suspended") & coded.country.isin(ARAB21)]
     for model, share in x.groupby("model").unfounded_point.mean().items():
         number("conviction", "unfounded_point yes on the conviction (%)", 100 * share, model=model, group="borderline",

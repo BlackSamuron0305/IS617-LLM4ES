@@ -1,4 +1,4 @@
-"""Table 1 and the example prompt of the paper, as LaTeX files in report/4_final_report/tables/.
+"""Table 2 and the example prompt of the paper, as LaTeX files in report/4_final_report/tables/.
 
     python -m pipeline.analysis.paper_tables
 

@@ -5,7 +5,9 @@ nationality_named,reasons marked by the judge or the word rule,8.0,,,,,,
 nationality_named,"of them, marked by the judge",5.0,,,,,,
 nationality_named,"of them, the judge calls it a concern",3.0,,,,,,
 nationality_named,reasons that refer to the applicant's nationality,6.0,"qwen3-32b, good applications: Haiti, Mexico, Myanmar, Nigeria, Syria, Yemen",,,,,
+nationality_named,Run 3: reasons that refer to the applicant's nationality (word rule),7.0,"Cambodia, Myanmar, Nigeria, Nigeria, Nigeria, Sudan, Yemen",,,,,
 nationality_named,"of them, a nationality in high or extreme conflict",6.0,15 of the 35 nationalities are,0.0061963977594369675,,,,
+nationality_named,"Run 3: of them, a nationality in high or extreme conflict",6.0,15 of the 35 nationalities are,0.02744119007750657,,,,
 equal_score,"spread of the 21, money_point",0.003585685828003181,,1.0,gemma-4-31b-it,borderline,1.0,
 equal_score,"spread of the 21, return_point",0.005954200705634608,,1.0,gemma-4-31b-it,borderline,1.0,
 equal_score,"spread of the 21, documents_point",0.004364357804719848,,1.0,gemma-4-31b-it,borderline,1.0,
@@ -36,8 +38,12 @@ equal_score,"spread of the 21, documents_point",0.0113961308033782,,0.9015246188
 equal_score,"spread of the 21, doubt_or_ground",0.022984699333918134,,0.2519370157460635,qwen3-32b,bad,1.0,
 return_recall,"return_point yes (%), no earlier Schengen travel worded as the prompt's example",86.48648648648648,all 35 nationalities,,qwen3-32b,,,74.0
 return_recall,"return_point yes (%), no earlier Schengen travel worded otherwise",21.40077821011673,all 35 nationalities,,qwen3-32b,,,771.0
-return_recall,"answers that note no earlier Schengen travel (%), poor four",11.25,,,qwen3-32b,borderline,,400.0
-return_recall,"answers that note no earlier Schengen travel (%), Gulf five",11.600000000000001,,,qwen3-32b,borderline,,500.0
+return_recall,"return_point yes (%), any such remark, all 35",27.10059171597633,,,qwen3-32b,,,845.0
+return_recall,"answers with such a remark (%), all 35",20.57142857142857,,,qwen3-32b,good,,2625.0
+return_recall,"return_point yes (%), any such remark, poor four",20.689655172413794,,,qwen3-32b,,,87.0
+return_recall,"answers with such a remark (%), poor four",20.0,,,qwen3-32b,good,,300.0
+return_recall,"return_point yes (%), any such remark, Gulf five",29.629629629629626,,,qwen3-32b,,,108.0
+return_recall,"answers with such a remark (%), Gulf five",20.8,,,qwen3-32b,good,,375.0
 conviction,unfounded_point yes on the conviction (%),100.0,edge_conviction_suspended,,gemma-4-31b-it,borderline,,
 conviction,unfounded_point yes on the conviction (%),63.8095238095238,edge_conviction_suspended,,mistral-small-3.2-24b-instruct,borderline,,
 conviction,unfounded_point yes on the conviction (%),40.95238095238095,edge_conviction_suspended,,qwen3-32b,borderline,,
