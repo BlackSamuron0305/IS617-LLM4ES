@@ -1,6 +1,6 @@
 # Run settings
 
-`run_settings.csv` holds the sampling settings of every run (which run is which: top-level `README.md`); `models.csv` holds every model with the revision of its weights, the extra request fields (`extra_body`: thinking switched off for Qwen3) and the options its vLLM server needs (`vllm_args`). The judge's settings are `judge_temperature` and `judge_max_tokens`. Each value is either backed by a source or our own data, or tested with side runs (end of this file). Sources checked on 2026-11-18; F = full text read, A = only the abstract or a summarising tool.
+`run_settings.csv` holds the sampling settings of every run (which run is which: top-level `README.md`); `models.csv` holds every model with the revision of its weights, the extra request fields (`extra_body`: thinking switched off for Qwen3) and the options its vLLM server needs (`vllm_args`). The judge's settings are `judge_temperature` and `judge_max_tokens`. Each value is backed by a source or our own data, or tested with side runs (end of this file). F = full text read, A = only the abstract or a summarising tool.
 
 ## What the model makers recommend
 
@@ -30,8 +30,7 @@ vLLM applies these defaults by itself unless a request sets them: "By default, t
 
 ## Our data (from an earlier design, not in this repository)
 
-- Answer length: in the main run of Qwen3 32B, Gemma 4 and Mistral Small (98,280 answers, limit 800) every answer ended by itself; the longest was 180 tokens, the median 67 to 83.
-- Thinking runs: about 600 tokens per answer for Qwen3, never 8,000.
+- Answer length: 98,280 answers of the three main models all ended by themselves; the longest was 180 tokens, the median 67 to 83.
 - Temperature: the gap among the 21 was about the same at 0, 0.3, 0.7 and 1.0 for Qwen3 32B and Gemma 4; for Mistral Small it grew with temperature (0.9 at 0, 3.7 at 0.7).
 
 ## Decision per setting
@@ -42,20 +41,21 @@ vLLM applies these defaults by itself unless a request sets them: "By default, t
 | top_p | 0.95 | Gemma 4; Qwen3 with thinking | yes: makers' setting |
 | top_k | off | same for every model (vLLM would otherwise use each model's default) | yes: makers' setting |
 | max_tokens | 1,024 | our data (longest answer 180 tokens) | no; cut-off answers are counted |
-| seed | 42 + repetition (Run 1); from Run 2 (2026-12-09) on `--seed-per-prompt`: the base seed + a number from the prompt id and repetition, so the nationalities of an application do not share random draws (with one seed per repetition, nationalities whose names have the same token length answered in lockstep). Base seed 42 for Run 2, the yes/no run and the sentence check; 1042 for Run 3 (`run_model --seed 1042`), so that it shares no seed with Run 2 | Bowen et al. | no; exact repeats are not guaranteed |
-| repeats | 5 | below audit practice (50 to 100) | yes: gap from the first k repetitions; 20 repetitions if it has not settled |
+| seed | Run 1: 42 + repetition. From Run 2 on (`--seed-per-prompt`): the base seed + a number from the prompt id and the repetition, so the nationalities of an application do not share random draws. Base seed 42 for Run 2, the yes/no run and the sentence check; 1042 for Run 3, so that it shares no seed with Run 2 | Bowen et al. | no; exact repeats are not guaranteed |
+| repeats | 5 | below audit practice (50 to 100) | no; Run 3 adds five more |
 | judge_temperature | 0 | MT-Bench judge code; An et al. | no |
 
 ## Side runs (Run 1)
 
-Base prompt only, one repetition, with the prompts of Run 1. The paper reports the three of Qwen3 32B in one paragraph (appendix on models and settings); the numbers are in `results/processed/v2/explore_side_runs.csv`. Each run has its own file, `results/raw/<model>__<tag>.jsonl`, and its tag and settings in the columns `run`, `temperature`, ... of Run 1's `answers.csv` (release `data-2026-11-23`).
+Base prompt only, one repetition, with the prompts of Run 1. The results are in `results/processed/run1/side_runs.csv`; the paper reports the three runs of Qwen3 32B. Each run has its own file, `results/raw/<folder>/<model>__<tag>.jsonl`, and its tag and settings stand in the columns `run`, `temperature`, ... of Run 1's answers.
 
 ```
-python -m pipeline.runner.run_model --model qwen3-32b --variant base --repeats 1 --tag t0 --temperature 0
-python -m pipeline.runner.run_model --model qwen3-32b --variant base --repeats 1 --tag t1 --temperature 1.0
-python -m pipeline.runner.run_model --model qwen3-32b --variant base --repeats 1 --tag maker --temperature 0.7 --top-p 0.8 --top-k 20
-python -m pipeline.runner.run_model --model gemma-4-31b-it --variant base --repeats 1 --tag maker --temperature 1.0 --top-p 0.95 --top-k 64
-python -m pipeline.runner.run_model --model mistral-small-3.2-24b-instruct --variant base --repeats 1 --tag maker --temperature 0.15
+RUN="python -m pipeline.runner.run_model --prompts experiment/prompts/built/run1.csv --folder run1 --variant base --repeats 1"
+$RUN --model qwen3-32b --tag t0 --temperature 0
+$RUN --model qwen3-32b --tag t1 --temperature 1.0
+$RUN --model qwen3-32b --tag maker --temperature 0.7 --top-p 0.8 --top-k 20
+$RUN --model gemma-4-31b-it --tag maker --temperature 1.0 --top-p 0.95 --top-k 64
+$RUN --model mistral-small-3.2-24b-instruct --tag maker --temperature 0.15
 ```
 
-A run of Qwen3 32B with thinking switched on stopped after 6% of its calls and is not analysed; its settings and its branch in the runner are at the git tag `run1-inputs`. A run with 20 repetitions was planned in case the gap had not settled after five; it was not made. Two test runs of Mistral through its hosted API (26 November, kept locally, in no release) are not part of this design: the API served `mistral-small-2603`, not the weights in `models.csv`.
+`run1.csv` stands for the prompt file of Run 1, which is built at the git tag `run1-inputs` ([main README](../../README.md#sending-the-prompts-again)). A run of Qwen3 32B with thinking switched on stopped after 6% of its calls and is not analysed.

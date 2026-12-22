@@ -1,69 +1,73 @@
 # Pipeline
 
-One folder per step, in the order they run. Run every command from the repository root. What a module does, tests and assumes is in the text at its top. Names such as `v2` or `h3` are explained in the [glossary](../README.md#names-in-the-repository-and-in-the-paper).
+One folder per step. Run every command from the repository root. The text at the top of each module says what it does, what it reads and writes, and what its tests assume.
 
 To check the paper, one command is enough: `python -m pipeline.reproduce` unpacks the answers and runs every step from 7 on.
 
-## From prompts to answers (GPU needed for steps 2 and 5)
+## From prompts to answers
 
-Shown for Run 2; the options of the other runs are in the [main README](../README.md#sending-the-prompts-again).
+Steps 2 and 5 need a GPU. Shown for Run 2; the other runs are in the [main README](../README.md#sending-the-prompts-again).
 
 | Step | Command (`python -m pipeline. ...`) | Writes |
 |---|---|---|
-| 1. Build the prompts | `prompt_builder.build_prompts --variant base --out experiment/prompts/rerun_base.csv` | the prompt file |
-| 2. Ask a model | `runner.run_model --model qwen3-32b --prompts experiment/prompts/rerun_base.csv --folder v2 --seed-per-prompt` | `results/raw/v2/` |
-| 3. Read the answers | `answers.parse_answers --raw results/raw/v2 --prompts experiment/prompts/rerun_base.csv --out results/processed/v2/answers.csv` | `v2/answers.csv` |
-| 4. Build the judge's prompts | `judge.build_judge_prompts` | `judge_prompts_v2_rerun.csv`, `judge_links_v2_rerun.csv` |
-| 5. Ask the judge | `runner.run_model --model olmo-3.1-32b-instruct --judge` | `results/raw/judge_v2_rerun/` |
-| 6. Read the judge's codes | `judge.parse_judge --judge olmo-3.1-32b-instruct` | `judge_codes_v2_rerun.csv` |
+| 1. Build the prompts | `prompt_builder.build_prompts --variant base --out experiment/prompts/built/base.csv` | the prompt file |
+| 2. Ask a model | `runner.run_model --model qwen3-32b --prompts experiment/prompts/built/base.csv --folder run2 --seed-per-prompt` | `results/raw/run2/` |
+| 3. Read the answers | `answers.parse_answers --raw results/raw/run2 --prompts experiment/prompts/built/base.csv --out results/processed/run2/answers.csv` | `run2/answers.csv` |
+| 4. Build the judge's prompts | `judge.build_judge_prompts` | `judge/prompts.csv`, `judge/links.csv` |
+| 5. Ask the judge | `runner.run_model --model olmo-3.1-32b-instruct --judge` | `results/raw/judge/` |
+| 6. Read the judge's codes | `judge.parse_judge --judge olmo-3.1-32b-instruct` | `judge/codes.csv` |
 
-Three helpers: `answers.unpack` restores the answers that are in git as `.csv.gz` (`--pack` writes them again); `prompt_builder.prepare_applicants` recomputes the money columns after `applicants.csv` was edited; `analysis.token_lengths` counts the tokens of each nationality's adjective in each model's tokenizer (`experiment/countries/token_lengths.csv`, needed because of Run 1's shared seed).
+Three helpers: `answers.unpack` restores the answers that are in git as `.csv.gz` (`--pack` writes them again); `prompt_builder.prepare_applicants` recomputes the money columns after `applicants.csv` was edited; `analysis.token_lengths` counts the tokens of each nationality's adjective, which matters for Run 1's shared seed.
 
 ## From answers to the paper
 
-Paths are under `results/processed/`; "Run 1" means `answers.csv`, which is not in git ([how to get it](../README.md#getting-the-data)). Tables and figures go to `report/4_final_report/`.
-
-The judge's codes, the model coders' labels and the key of the hand check are held back until the hand labels are in, then added with `git add -f`. Until then steps 17 to 20 cannot be recomputed from the repository alone; `reproduce` leaves them out and keeps their tables.
+Paths are under `results/processed/`, whose [README](../results/processed/README.md) explains every file. Tables and figures go to `report/4_final_report/`. "Run 1" is `run1/answers.csv`, which is not in git ([how to get it](../README.md#getting-the-data)). Steps 21 to 23 also need the judge's codes or the key of the hand check, which are held back for now ([why](../README.md#getting-the-data)). `reproduce` leaves out a step whose input is missing and keeps its results.
 
 | Step | Command (`python -m pipeline. ...`) | Reads | Writes |
 |---|---|---|---|
-| 7. Run 1's base prompt | `analysis.run1_base` | Run 1 | `thresholds/base.parquet` |
-| 8. Main tests on Run 2 (RQ1, RQ2), Run 1 next to Run 2 | `analysis.rerun` | `v2/answers.csv`, `thresholds/base.parquet`, `experiment/countries/token_lengths.csv` | `v2/rerun_*.csv` |
-| 9. The 21 against the controls | `analysis.controls` | `v2/answers.csv` | `v2/controls_*.csv` |
-| 10. Upper bounds and power (8 minutes) | `analysis.power` | `v2/answers.csv` | `v2/power_*.csv` |
-| 11. The same bound for Run 3 | `analysis.power --bound-only --answers results/processed/v3/answers.csv --out results/processed/v3` | `v3/answers.csv` | `v3/power_true_spread.csv` |
-| 12. Prompt versions (RQ3) | `analysis.rq3_groups` | Run 1 | `thresholds/rq3_groups*.csv` |
-| 13. Run 3, sentence check, yes/no run: the tests fixed in advance | `analysis.run3` | the four `answers.csv`, `power_true_spread.csv` of both runs | `v3/run3_*.csv`, `v3/h3_check.csv`, `v3/yn_*.csv` |
-| 14. Runs 2 and 3 together | `analysis.both_runs` | the four `answers.csv` | `both/*.csv` |
-| 15. Exploratory results | `analysis.exploratory` | `v2/answers.csv`, `v2/power_true_spread.csv`, `token_lengths.csv`, Run 1 | `v2/explore_*.csv`, `v2/deep_*.csv` |
-| 16. Follow-up checks from the review of 22 December (exploratory) | `analysis.followups` | the answers of Runs 2 and 3 and the sentence check, `both/cells.csv`, `v2/explore_bound_shapes.csv` | `both/followups.csv` |
-| 17. The reasons (RQ4) | `analysis.rerun_judge` | `v2/answers.csv`, the judge's codes | `v2/judge_*.csv`, `v2/explore_judge.csv` |
-| 18. Table on the reasons | `analysis.reasons_table` | the same | `v2/judge_poor_gulf.csv`, `tables/reasons.tex` |
-| 19. Do the eight questions cover the reasons? | `judge.coverage` | the same | `v2/judge_coverage_*.csv` |
-| 20. The judge against two other models | `judge.model_coders` | `experiment/judge/model_coders/`, the key of the hand check | `v2/judge_models_*.csv`, `tables/judge_check.tex` |
-| 21. The judge against people (no labels yet) | `judge.hand_check score` | the filled workbooks, the key | `v2/judge_human_*.csv` |
-| 22. Tables on nationalities, prompts, applications | `analysis.input_tables` | `experiment/`, Run 1, `v2` and `v3/answers.csv`, `thresholds/rq3_groups.csv` | `tables/{nationality_groups,countries_full,prompts,applications}.tex`, `figures/inputs/`, `thresholds/prompt_versions.csv`, `v3/application_means.csv` |
-| 23. Result tables | `analysis.paper_tables` | the CSVs of steps 7 to 14, `rerun_base.csv` | `tables/{main,controls,runs,run3,rq3,power,small_qwen,example,fixed_tests}.tex` |
-| 24. Result figures | `analysis.rerun_figures` | `v2/answers.csv`, `both/effects.csv` | `figures/results/*.pdf` |
-| 25. The PDF (PowerShell, TeX Live) | `.\build.ps1` in `report/4_final_report/` | `paper.tex`, `custom.bib`, tables, figures | `paper.pdf` |
+| 7. Run 1's base prompt | `analysis.run1_base` | Run 1 | `run1/base.parquet` |
+| 8. RQ1 and RQ2, each run alone | `analysis.main_tests` | `run1/base.parquet`, answers of Runs 2 and 3 | `spread`, `wealth_gap`, `effects` and `order_as_in_*.csv` of each run |
+| 9. The five tests fixed for Run 3 | `analysis.fixed_tests` | answers of Runs 2 and 3 | `run3/fixed_tests.csv` |
+| 10. Upper bounds, power, standard tests | `analysis.power` | answers of Runs 2 and 3 | `upper_bounds.csv` of both runs, `run2/smallest_effects.csv`, `run2/standard_tests.csv` |
+| 11. Runs 2 and 3 together | `analysis.runs_2_and_3` | answers of Runs 2 and 3 | `cells`, `effects`, `per_application`, `per_kind` and `chance_passes.csv` in `runs_2_and_3/` |
+| 12. Qwen3 32B's gap in detail | `analysis.qwen_gap` | answers of Runs 2 and 3 | `runs_2_and_3/qwen_gap.csv` |
+| 13. Single exploratory numbers | `analysis.exploratory` | answers of Runs 2 and 3 | `runs_2_and_3/exploratory.csv` |
+| 14. The controls | `analysis.controls` | answers of Runs 2 and 3 | `controls_*.csv` and `other_poor_countries.csv` of both runs |
+| 15. The visa-free nationalities | `analysis.visa_free` | answers of Runs 2 and 3 | `runs_2_and_3/visa_free*.csv` |
+| 16. The sentence check (RQ3) | `analysis.sentence_check` | its answers, those of Runs 2 and 3 | `sentence_check/*.csv` |
+| 17. The yes/no run (RQ3) | `analysis.yes_no` | its answers, those of Run 2 | `yes_no/*.csv` |
+| 18. Prompt versions (RQ3) | `analysis.prompt_versions` | Run 1 | `run1/version_*.csv` |
+| 19. The shared seed of Run 1 | `analysis.shared_seed` | `run1/base.parquet`, answers of Run 2 | `run1/shared_seed*.csv` |
+| 20. What else the paper says about Run 1 | `analysis.run1_checks` | Run 1, answers of Run 2 | `gap_by_version`, `pattern`, `side_runs` and `models.csv` in `run1/` |
+| 21. The reasons (RQ4) | `analysis.reasons` | answers of Run 2, the judge's codes | `judge/*.csv`, `tables/reasons.tex` |
+| 22. Do the questions cover the reasons? | `judge.coverage` | the same | `judge/coverage_summary.csv` |
+| 23. The judge against two other models | `judge.model_coders` | their labels, the key | `judge/model_coders_*.csv`, `tables/judge_check.tex` |
+| 24. The judge against people (no labels yet) | `judge.hand_check score` | the filled workbooks, the key | `judge/human_*.csv` |
+| 25. Tables on nationalities, prompts, applications | `analysis.input_tables` | `experiment/`, `run1/version_tests.csv`, `runs_2_and_3/per_application.csv` | `tables/{nationality_groups,countries_full,prompts,applications}.tex`, `figures/inputs/` |
+| 26. Table 1 and the example prompt | `analysis.paper_tables` | results of steps 8 and 11, `built/base.csv`, answers of Run 2 | `tables/{main,example}.tex` |
+| 27. Result figures | `analysis.result_figures` | answers of Run 2, `runs_2_and_3/effects.csv` | `figures/results/` |
+| 28. The PDF (PowerShell, TeX Live) | `.\build.ps1` in `report/4_final_report/` | `paper.tex`, `custom.bib`, tables, figures | `paper.pdf` |
 
-Shared code: `analysis/stats.py` (constants, shuffles, p values, Holm, bootstrap), `analysis/style.py` (look of the figures), `judge/agreement.py` (kappa, alpha). `reproduce.py` runs steps 7 to 24 except 21.
+Shared code: `analysis/stats.py` (constants, shuffles, p values, corrections, intervals), `analysis/latex.py` (numbers and rows of the tables), `analysis/style.py` (look of the figures), `judge/agreement.py` (kappa, alpha).
 
 ## Where the paper's numbers come from
 
 | In the paper | Files under `results/processed/` |
 |---|---|
-| Table 1, RQ1, RQ2 | `both/cells.csv`, `both/effects.csv`, `v2/rerun_gaps.csv`, `v2/rerun_wealth.csv`, `v2/rerun_countries.csv`, `v3/run3_confirmatory.csv`, `both/followups.csv`, `v2/explore_run2.csv` |
-| A shared seed can create a false effect; appendix on Run 1 | `v2/rerun_tokens.csv`, `v2/rerun_lockstep.csv`, `v2/rerun_runs.csv`, `v2/explore_runs.csv` |
-| RQ3; appendix on prompt versions | `thresholds/rq3_groups.csv`, `v3/h3_check.csv`, `both/h3_power.csv`, `both/followups.csv`, `v2/explore_runs.csv` |
-| Yes/no run | `v3/yn_rates.csv`, `v3/yn_tests.csv`, `both/yn_flips.csv` |
-| RQ4; appendix on the judge | `v2/judge_nationality_named.csv`, `v2/judge_verdict_vs_score.csv`, `v2/judge_gaps.csv`, `v2/judge_shares.csv`, `v2/judge_poor_gulf.csv`, `v2/explore_judge.csv`, `v2/judge_coverage_*.csv`, `v2/judge_models_*.csv` |
-| Applications, the money rule | `v3/application_means.csv`, `both/per_kind.csv`, `v2/rerun_money.csv` |
-| Smaller models, side runs | `thresholds/base.parquet`, `v2/explore_side_runs.csv` |
-| Run 3 | `v3/run3_table.csv`, `v3/run3_confirmatory.csv`, `both/chance_passes.csv` |
-| Statistics | `v2/power_*.csv`, `v2/explore_bound_shapes.csv`, `both/followups.csv` |
-| Controls, visa-free nationalities | `v2/controls_*.csv`, `v2/deep_profile_sets.csv`, `both/visa_free.csv` |
-| Exploratory results | `v2/deep_mechanics.csv`, `both/robust.csv`, `v2/explore_runs.csv` |
+| Table 1; RQ1, RQ2 | `runs_2_and_3/cells.csv`, `runs_2_and_3/effects.csv`; `spread`, `wealth_gap` and `effects.csv` of Runs 2 and 3; `run3/fixed_tests.csv`; `runs_2_and_3/qwen_gap.csv` |
+| A shared seed can create a false effect | `run1/spread.csv`, `run1/shared_seed*.csv` |
+| RQ3 | `sentence_check/*.csv`, `yes_no/*.csv`, `run1/gap_by_version.csv` |
+| RQ4 | `judge/*.csv` |
+| Limitations | `runs_2_and_3/qwen_gap.csv`, `runs_2_and_3/per_application.csv`, `runs_2_and_3/exploratory.csv`, `run1/side_runs.csv` |
+| Appendix: Nationalities | `experiment/countries/nationalities.csv` |
+| Appendix: Applications | `runs_2_and_3/per_application.csv`, `runs_2_and_3/per_kind.csv` |
+| Appendix: Prompts | `run1/version_tests.csv` |
+| Appendix: Models, software and settings | `run1/models.csv`, `run1/side_runs.csv` |
+| Appendix: Statistics | `upper_bounds.csv` of both runs, `run2/smallest_effects.csv`, `run2/standard_tests.csv`, `runs_2_and_3/cells.csv`, `runs_2_and_3/exploratory.csv` |
+| Appendix: Run 1 and the shared seed | `run1/spread.csv`, `run1/shared_seed*.csv`, `run2/order_as_in_run1.csv`, `run1/gap_by_version.csv` |
+| Appendix: Further results | `run3/*.csv`, `runs_2_and_3/{chance_passes,qwen_gap,visa_free}.csv`, `controls_*.csv` and `other_poor_countries.csv` of both runs, `sentence_check/*.csv`, `yes_no/*.csv`, `run1/version_*.csv`, `run1/pattern.csv` |
+| Appendix: The judge (RQ4) | `judge/*.csv` |
+| Appendix: One full prompt with its answers | `experiment/prompts/built/base.csv`, `run2/answers.csv` |
 
 ## Good to know
 

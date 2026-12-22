@@ -1,11 +1,11 @@
-# For the analysis, the tests and the hand check of the judge (Python 3.14 on Windows). With these
-# versions the result tables were recomputed on 2026-12-22 and came out the same. The steps that build and send prompts
-# and read the answers need only the standard library of Python 3.9 or newer.
+# For the analysis, the tests and the hand check of the judge (Python 3.14 on Windows); with these versions the result
+# tables come out the same. The steps that build and send prompts and read the answers need only the standard library of
+# Python 3.9 or newer.
 numpy==2.5.4
 pandas==3.0.5
 scipy==1.18.1
 matplotlib==3.11.2
-pyarrow==25.0.1       # parquet engine (results/processed/thresholds/base.parquet)
+pyarrow==25.0.1       # parquet engine (results/processed/run1/base.parquet)
 statsmodels==0.15.0   # pipeline/analysis/power.py: the mixed model
 openpyxl==3.1.5       # pipeline/judge/hand_check.py: the annotators' workbooks
 pytest==9.1.1

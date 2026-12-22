@@ -1,6 +1,6 @@
-# Codebook: the judge questions, version 2 (RQ4)
+# Codebook: the judge's eight questions (RQ4)
 
-This is the codebook for coding the written reasons by hand. It uses the same eight questions the judge model (OLMo 3.1 32B) answered for every reason of the base-prompt rerun (`judge_codes_v2_rerun.csv`). The definitions in the boxes are copied word for word from `judge_prompt.txt`. `tests/judge/test_hand_check.py` checks that they still match. The decision rules below them only spell out what the definitions already say. Where a rule is a judgement call, it says so.
+This is the codebook for coding the written reasons by hand. It uses the same eight questions the judge model (OLMo 3.1 32B) answered for every reason of Run 2. The definitions in the boxes are copied word for word from `judge_prompt.txt`. `tests/judge/test_hand_check.py` checks that they still match. The decision rules below them only spell out what the definitions already say. Where a rule is a judgement call, it says so.
 
 **The unit.** You code one reason: the one or two sentences a model wrote after it scored one visa application from 0 to 100. You never see the score.
 

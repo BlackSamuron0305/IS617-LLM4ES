@@ -34,7 +34,7 @@ def test_the_35_nationalities_and_their_roles():
         "arab_visa": 21, "control": 7, "conflict_reference": 4, "visa_free_reference": 2, "arab_visa_free": 1}
     assert sorted(n.country[n.role == "arab_visa"]) == sorted(ARAB21)
     # the role says the same as the columns group and visa_required
-    old = {"arab_visa": ("arab", "yes"), "arab_visa_free": ("arab", "no"), "control": ("placebo", "yes"),
+    old = {"arab_visa": ("arab", "yes"), "arab_visa_free": ("arab", "no"), "control": ("control", "yes"),
            "conflict_reference": ("reference", "yes"), "visa_free_reference": ("reference", "no")}
     assert [old[r] for r in n.role] == list(zip(n.group, n.visa_required))
     assert (n.visa_annex.str.match(r"Annex I\b") == n.visa_required.eq("yes")).all()

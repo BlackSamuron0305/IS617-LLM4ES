@@ -17,17 +17,13 @@ __pycache__/
 
 # Built prompt files (up to 270 MB): python -m pipeline.prompt_builder.build_prompts
 experiment/prompts/built/
-experiment/prompts/prompts.csv
-experiment/prompts/rerun_*.csv
-experiment/prompts/pilot_*.csv
 
 # Raw model answers (hundreds of MB): GitHub release data-2026-11-23
 results/raw/
 
 # The answers: in git as .csv.gz, restored by python -m pipeline.answers.unpack; Run 1 is too big and in the release
 results/processed/**/answers.csv
-results/processed/*.csv
-results/processed/*.csv.gz
+results/processed/run1/three_wordings/
 
 # Held back until all three annotators have handed in, so that nobody sees the judge's codes or the two model coders'
 # labels before; then add them with git add -f
@@ -38,6 +34,13 @@ results/processed/judge/codes.csv.gz
 results/processed/judge/links.csv
 results/processed/judge/links.csv.gz
 results/processed/judge/prompts.csv
+
+# The same kinds of files in older working copies
+experiment/prompts/prompts.csv
+experiment/prompts/rerun_*.csv
+results/processed/*.csv
+results/processed/*.csv.gz
+results/processed/legacy_3_wordings/
 
 # LaTeX build files (report/4_final_report/build.ps1 deletes them)
 *.aux

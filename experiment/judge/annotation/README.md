@@ -20,7 +20,7 @@ The items are in a different order in each file. The item ids (R001 to R155) say
 
 ## Steps
 
-1. **Read `../CODEBOOK.md`** (15 minutes). Until all three files are handed in, do not look at the judge's codes (`results/processed/judge_codes_v2_rerun.csv` and its `.gz`, `results/processed/v2/judge_*`), at `../model_coders/`, at `key/`, at the known errors in `../README.md` or at the section on the judge in the paper.
+1. **Read `../CODEBOOK.md`** (15 minutes). Until all three files are handed in, do not look at the judge's codes and the results on them (everything in `results/processed/judge/`), at `../model_coders/`, at `key/`, at the known errors in `../README.md` or at the section on the judge in the paper.
 2. **Practice.** Each of us labels the sheet `practice` alone (8 items). Then we meet for about 20 minutes, compare and discuss the differences. If we agree on a clarification, write it with the date into "Practice session log" at the end of `CODEBOOK.md`, before anyone starts on `items`. Never change the boxed definitions: they are what the judge got.
 3. **Label the sheet `items` alone.** Do not discuss items with each other until all three files are done.
    - Use the drop-downs: `yes` or `no` for the seven questions, and `in_order`, `question`, `doubt` or `ground` for the verdict.
@@ -35,13 +35,13 @@ The items are in a different order in each file. The item ids (R001 to R155) say
    python -m pipeline.judge.hand_check score
    ```
 
-   It writes `results/processed/v2/judge_human_*.csv` and prints the main tables:
-   - `judge_human_agreement.csv`: agreement between the annotators per code. It gives percent agreement (mean over pairs, and the share of items where all agree), Fleiss' kappa, and Krippendorff's alpha with a 95% bootstrap interval. For the verdict, alpha is also ordinal. `alpha_with_judge` counts the judge as a fourth rater.
-   - `judge_human_pairwise.csv`: Cohen's kappa for every pair of raters, the judge included.
-   - `judge_human_vs_judge.csv`: the judge against the human majority (at least 2 of 3) per code. It gives accuracy, precision, recall, F1 and Cohen's kappa, each with a 95% interval from a stratified bootstrap. Each appears twice: `scope = sample` (the 155 items as drawn) and `scope = population` (weighted to the 20,999 answers). Also per model. For the verdict it gives accuracy, macro F1 and kappa.
-   - `judge_human_verdict_confusion.csv`: the judge's verdict (rows) against the human majority (columns).
-   - `judge_human_not_covered.csv` and `..._summary.csv`: every `point_not_covered` entry, and the share of items where at least one annotator, or a majority, wrote one.
-   - `judge_human_items.csv`: every label per item, for reading the disagreements.
+   It writes `results/processed/judge/human_*.csv` and prints the main tables:
+   - `human_agreement.csv`: agreement between the annotators per code. It gives percent agreement (mean over pairs, and the share of items where all agree), Fleiss' kappa, and Krippendorff's alpha with a 95% bootstrap interval. For the verdict, alpha is also ordinal. `alpha_with_judge` counts the judge as a fourth rater.
+   - `human_pairwise.csv`: Cohen's kappa for every pair of raters, the judge included.
+   - `human_vs_judge.csv`: the judge against the human majority (at least 2 of 3) per code. It gives accuracy, precision, recall, F1 and Cohen's kappa, each with a 95% interval from a stratified bootstrap. Each appears twice: `scope = sample` (the 155 items as drawn) and `scope = population` (weighted to the 20,999 answers). Also per model. For the verdict it gives accuracy, macro F1 and kappa.
+   - `human_verdict_confusion.csv`: the judge's verdict (rows) against the human majority (columns).
+   - `human_not_covered.csv` and `human_not_covered_summary.csv`: every `point_not_covered` entry, and the share of items where at least one annotator, or a majority, wrote one.
+   - `human_items.csv`: every label per item, for reading the disagreements.
 
 ## How the sample was drawn
 
@@ -94,6 +94,6 @@ The population figures use `weight_answers`. Because the sample is enriched for 
 
 ## Caveats to report
 
-- **Laith is not blind to the judge.** He set up the judge questions and the coverage rules. Report each annotator's kappa with the judge (`judge_human_pairwise.csv`), so a drift towards the judge's reading would show. A fourth annotator from outside the team would make the check stronger. Add one with `python -m pipeline.judge.hand_check sample --add NAME`, which writes a new file for the same sample.
+- **Laith is not blind to the judge.** He set up the judge questions and the coverage rules. Report each annotator's kappa with the judge (`human_pairwise.csv`), so a drift towards the judge's reading would show. A fourth annotator from outside the team would make the check stronger. Add one with `python -m pipeline.judge.hand_check sample --add NAME`, which writes a new file for the same sample.
 - **The questions were written from Run 1, not Run 2.** The eight questions were written after reading reasons of Run 1 (the first base-prompt run, with the earlier version of the applications). Run 2's reasons were not used to write them, but the models and the prompt are the same.
 - **A missing majority leaves an item out.** An item without a majority for a code (for example three different verdicts) is left out of the judge-against-humans figures for that code. The output counts these items.

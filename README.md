@@ -10,44 +10,36 @@ Three open language models (Gemma 4 31B, Mistral Small 3.2 24B, Qwen3 32B) act a
 
 | Folder | What it holds |
 |---|---|
-| `experiment/` | What was sent and why: `applicants/` (40 applications, sources), `countries/` (35 nationalities, token lengths), `prompts/` (base prompt, 22 variants), `config/` (models, settings), `judge/` (judge prompt, codebook, hand check), `analysis_plan_run3.md` (the tests fixed before Run 3 was read) |
+| `experiment/` | What was sent and why: `applicants/` (40 applications, sources), `countries/` (35 nationalities), `prompts/` (base prompt, 22 variants), `config/` (models, settings), `judge/` (judge prompt, codebook, hand check), `analysis_plan_run3.md` (the tests fixed before Run 3 was read) |
 | `pipeline/` | The code, one folder per step. [pipeline/README.md](pipeline/README.md) lists every step and where each number of the paper comes from |
-| `results/processed/` | The answers (`.csv.gz`) and every result table |
+| `results/processed/` | The answers (`.csv.gz`) and every result, one folder per run ([README](results/processed/README.md)) |
 | `report/` | Proposal, slides, and the paper in `4_final_report/` |
 | `tests/` | Tests, one folder per step |
 
 ## The runs
 
-| Run | What was asked | Models | Answers | Base seed | Table under `results/processed/` | In the paper |
+| Run | What was asked | Models | Answers | Base seed | Answers in `results/processed/` | In the paper |
 |---|---|---|---|---|---|---|
-| Run 1, November 2026 | base prompt and 22 variants, first version of the applications | the 3 main models, 5 smaller Qwen3 | 161,000 per model | 42, shared by all prompts of a repetition | `answers.csv` (not in git) | RQ3, appendix |
-| Run 2, 9 December | base prompt, revised applications | the 3 main models | 7,000 per model | 42, own seed per prompt | `v2/answers.csv` | RQ1, RQ2, RQ4 |
-| Run 3, 15 December | the same prompts as Run 2 | the 3 main models | 7,000 per model | 1042, own seed per prompt | `v3/answers.csv` | does Run 2 come back? |
-| Yes/no run, 15 December | grant or refuse instead of a score | the 3 main models | 7,000 per model | 42, own seed per prompt | `yn/answers.csv` | RQ3 |
-| Sentence check, 15 December | the 20 borderline applications with each of four sentences on equal treatment, 22 nationalities | Qwen3 32B | 8,800 | 42, own seed per prompt | `h3/answers.csv` | RQ3 |
-| Judge, 10 December | eight questions about each reason of Run 2 | OLMo 3.1 32B | 20,999 reasons coded | temperature 0 | `judge_codes_v2_rerun.csv` (held back, see below) | RQ4 |
+| Run 1, November 2026 | base prompt and 22 variants, first version of the applications | the 3 main models, 5 smaller Qwen3 | 161,000 per model | 42, shared by all prompts of a repetition | `run1/answers.csv` (not in git) | RQ3, appendix |
+| Run 2, 9 December | base prompt, revised applications | the 3 main models | 7,000 per model | 42, own seed per prompt | `run2/answers.csv` | RQ1, RQ2, RQ4 |
+| Run 3, 15 December | the same prompts as Run 2 | the 3 main models | 7,000 per model | 1042, own seed per prompt | `run3/answers.csv` | does Run 2 come back? |
+| Yes/no run, 15 December | grant or refuse instead of a score | the 3 main models | 7,000 per model | 42, own seed per prompt | `yes_no/answers.csv` | RQ3 |
+| Sentence check, 15 December | the 20 borderline applications with each of four sentences that nationality must not matter, 22 nationalities | Qwen3 32B | 8,800 | 42, own seed per prompt | `sentence_check/answers.csv` | RQ3 |
+| Judge, 10 December | eight questions about each reason of Run 2 | OLMo 3.1 32B | 20,999 reasons coded | temperature 0 | `judge/codes.csv` (held back, see below) | RQ4 |
 
 Every prompt was answered five times. Run 1 shared its seed between nationalities, which made some of them answer alike; the paper explains why this misleads.
 
-## Names in the repository and in the paper
+## Words that differ from the paper
 
-Files and columns keep the names they had while we worked.
+The files that were sent to the models or stored with their answers keep their wording:
 
-| In the repository | In the paper |
+| In the data | In the paper |
 |---|---|
-| `v2`, `rerun` | Run 2 |
-| `v3` | Run 3; the folder also holds the results of the yes/no run and the sentence check |
-| `yn` | yes/no run |
-| `h3`, "H3 check" | sentence check |
-| `both` | Runs 2 and 3 together |
-| `thresholds` | tables from Run 1 |
-| `v2_rerun` in the judge's files | the second set of questions (the one in the paper), asked about Run 2 |
-| `placebo` | the seven controls; only in `rq3_groups` it means comparing two halves of the same prompt version |
-| `reference` | reference group: the conflict references and the two visa-free countries |
-| `rich`, `normal`, `poor` | Gulf five, middle-income twelve, poor four |
-| `edge` | borderline |
-| applicant, file | application |
-| `deep_*`, `explore_*` | exploratory results |
+| applicant, `applicant_id` | application |
+| ids that start with `edge_` | borderline applications |
+| `rich`, `normal`, `poor` in `nationalities.csv` | Gulf five, middle twelve, poor four |
+
+The plan for Run 3 (`experiment/analysis_plan_run3.md`) is kept word for word and uses the names of that day. Its folders `v3`, `yn` and `h3` are now `run3`, `yes_no` and `sentence_check`; `rerun_base`, `rerun_binary` and `rerun_h3.csv` are `base`, `yes_no` and `sentence_check.csv` in `experiment/prompts/built/`; the "H3 check" is the sentence check. In `pipeline/analysis/`, `rerun.py` became `main_tests.py`, `rq3_groups.py` became `prompt_versions.py`, and `run3.py` became `fixed_tests.py`, `sentence_check.py` and `yes_no.py`.
 
 ## Reproducing the paper
 
@@ -55,7 +47,7 @@ Needs Python and the packages in `requirements.txt` (we used Python 3.14), but n
 
 ```
 python -m pip install -r requirements.txt
-python -m pipeline.reproduce        # about 10 minutes; --quick leaves out the power simulation
+python -m pipeline.reproduce        # 3 to 10 minutes; --quick only tries the simulations out (1 to 2 minutes)
 git diff --stat                     # lists no table if everything came out the same
 ```
 
@@ -63,15 +55,15 @@ This unpacks the answers, recomputes the tables and figures and names the steps 
 
 ### Getting the data
 
-The answers of Run 2, Run 3, the yes/no run and the sentence check are in this repository; `python -m pipeline.answers.unpack` restores them. Two things are not, and `reproduce` leaves out the steps that need them; their tables stay as they are.
+The answers of Run 2, Run 3, the yes/no run and the sentence check are in this repository; `python -m pipeline.answers.unpack` restores them. Two things are not, and `reproduce` leaves out the steps that need them; their results stay as they are.
 
-**The judge's codes** and the labels of the two model coders are held back until the three annotators have handed in their own labels, so that nobody sees them before. Then they are added with `git add -f`. Until then, steps 17 to 20 of [pipeline/README.md](pipeline/README.md) (the reasons, RQ4) cannot be recomputed from this repository alone.
+**The judge's codes** and the labels of the two model coders are held back until the three annotators have handed in their own labels, so that nobody sees them before. Then they are added with `git add -f`. Until then, steps 21 to 24 of [pipeline/README.md](pipeline/README.md) (the reasons, RQ4) cannot be recomputed from this repository alone.
 
 **Run 1** is too large. To include it, download `processed_tables.tar.gz` (85 MB) from the release [`data-2026-11-23`](https://github.com/BlackSamuron0305/IS617-LLM4ES/releases/tag/data-2026-11-23), then (on Windows in Git Bash):
 
 ```
-mkdir -p results/processed/legacy_3_wordings
-tar -xzf processed_tables.tar.gz -C results/processed/legacy_3_wordings --strip-components=1 processed/answers.csv
+mkdir -p results/processed/run1/three_wordings
+tar -xzf processed_tables.tar.gz -C results/processed/run1/three_wordings --strip-components=1 processed/answers.csv
 python -m pipeline.reproduce
 ```
 
@@ -82,22 +74,23 @@ The released table holds the base prompt in three wordings. The paper uses the f
 This needs a GPU and a vLLM server with the model at the revision in `experiment/config/models.csv` and that file's `vllm_args`, for example `vllm serve Qwen/Qwen3-32B --revision 9216db5781bf21249d130ec9da846c4624c16137 --max-model-len 8192`. Its address goes into `BASE_URL`. We used vLLM 0.29 (according to our notes) on bwUniCluster 3.0; the job scripts are not part of this repository.
 
 ```
-python -m pipeline.prompt_builder.build_prompts --variant base --out experiment/prompts/rerun_base.csv
-python -m pipeline.prompt_builder.build_prompts --variant binary_recommendation --out experiment/prompts/rerun_binary.csv
+BUILT=experiment/prompts/built
+python -m pipeline.prompt_builder.build_prompts --variant base --out $BUILT/base.csv
+python -m pipeline.prompt_builder.build_prompts --variant binary_recommendation --out $BUILT/yes_no.csv
 python -m pipeline.prompt_builder.build_prompts --variant regulation_rule,info_rule,fairness_first,fairness_last \
-    --applicant-set borderline --group arab --out experiment/prompts/rerun_h3.csv
+    --applicant-set borderline --group arab --out $BUILT/sentence_check.csv
 
 RUN="python -m pipeline.runner.run_model --seed-per-prompt --model qwen3-32b"
-$RUN --prompts experiment/prompts/rerun_base.csv --folder v2                  # Run 2
-$RUN --prompts experiment/prompts/rerun_base.csv --folder v3 --seed 1042      # Run 3
-$RUN --prompts experiment/prompts/rerun_binary.csv --folder yn                # yes/no run
-$RUN --prompts experiment/prompts/rerun_h3.csv --folder h3                    # sentence check
+$RUN --prompts $BUILT/base.csv --folder run2                          # Run 2
+$RUN --prompts $BUILT/base.csv --folder run3 --seed 1042              # Run 3
+$RUN --prompts $BUILT/yes_no.csv --folder yes_no                      # yes/no run
+$RUN --prompts $BUILT/sentence_check.csv --folder sentence_check      # sentence check
 
-python -m pipeline.answers.parse_answers --raw results/raw/v2 --prompts experiment/prompts/rerun_base.csv \
-    --out results/processed/v2/answers.csv                                    # the same for v3, yn and h3
+python -m pipeline.answers.parse_answers --raw results/raw/run2 --prompts $BUILT/base.csv \
+    --out results/processed/run2/answers.csv                          # the same for the other three
 ```
 
-The judge: [experiment/judge/README.md](experiment/judge/README.md). Run 1 used an earlier version of the applications. Its prompts are built with `build_prompts` and no options at commit e5f6f7f (tag `run1-inputs`), not in the current state, and are sent without `--seed-per-prompt`.
+The judge: [experiment/judge/README.md](experiment/judge/README.md). Run 1 used an earlier version of the applications. Its prompts are built at the tag `run1-inputs` (`python -m pipeline.prompt_builder.build_prompts` without options), not in the current state, and are sent without `--seed-per-prompt`.
 
 ## Limits
 
