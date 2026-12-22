@@ -202,7 +202,7 @@ def table(t):
         lines.append(row(name, *(num(x, 1) for x in shares), fraction(q.p_gulf[code] if q.varies[code] else None)))
     return lines + ["\\bottomrule", "\\end{tabular}",
                     "\\caption{What the reasons on borderline applications say (Run 2, judge's codes, \\% of answers). "
-                    "Not in order: verdict below the top band. Raw $p$: poor four against Gulf five, two-sided.}",
+                    "Not in order: a reason below the top band. Raw $p$: poor four against Gulf five, two-sided.}",
                     "\\label{tab:reasons}", "\\end{table}"]
 
 

@@ -15,12 +15,13 @@ which takes the human columns from human_*.csv once hand_check.py score has writ
 """
 import pandas as pd
 
-from pipeline.analysis.latex import fraction, row, tex_text, write
+from pipeline.analysis.latex import fraction, row, write
 from pipeline.analysis.stats import REPO
 from pipeline.judge.hand_check import KIT, OUT, judge_vs_humans, load_filled, rater_agreement
 
 CODERS = REPO / "experiment" / "judge" / "model_coders"
-SHOWN = ["money_point", "return_point", "documents_point", "trip_point", "unfounded_point", "verdict"]
+SHOWN = {"money_point": "money point", "return_point": "return point", "documents_point": "documents point",
+         "trip_point": "trip point", "unfounded_point": "unfounded point", "verdict": "band"}
 
 
 def columns(agreement, against):
@@ -39,18 +40,19 @@ def table(models, humans=None):
              " & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{name}}}" for name, _ in sides) + " \\\\",
              " ".join(f"\\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(n)),
              "Code" + " & $\\alpha$ & judge F1 & judge $\\kappa$" * n + " \\\\", "\\midrule"]
-    for code in SHOWN:
+    for code, name in SHOWN.items():
         values = [fraction(x) for _, side in sides for x in side[code]]
-        lines.append(row(tex_text(code), *values))
-    who = "two other language models (Claude Opus 5.6 and Claude Sonnet 5.6)"
+        lines.append(row(name, *values))
+    judge_against = "two other language models (Claude Opus 5.6 and Claude Sonnet 5.6)"
+    who, label = "which", "both"
+    if humans:
+        judge_against, who, label = judge_against + " and against the three authors", "who", "most of them"
     lines += ["\\bottomrule", "\\end{tabular}",
-              f"\\caption{{The judge against {who}" + (" and against the three authors" if humans else "")
-              + ", who labelled the same 155 reasons without seeing its codes. $\\alpha$: agreement among the "
-              "labellers \\citep{krippendorff2011computing}; the two models come from one family. F1 and $\\kappa$ "
-              "\\citep{cohen1960coefficient}: the judge against the label " + ("most of them" if humans else "both")
-              + " gave; verdict: F1 averaged over the bands. "
-              "The two nationality codes have too few cases (see text).}",
-              "\\label{tab:judge-check}", "\\end{table}"]
+              f"\\caption{{The judge against {judge_against}, {who} labelled the same 155 reasons without seeing its "
+              "codes. $\\alpha$: agreement among the labellers \\citep{krippendorff2011computing}; the two models come "
+              "from one family. F1 and $\\kappa$ \\citep{cohen1960coefficient}: the judge against the label "
+              f"{label} gave; band: F1 averaged over the four bands. The two nationality codes have too few cases (see "
+              "text).}", "\\label{tab:judge-check}", "\\end{table}"]
     return lines
 
 

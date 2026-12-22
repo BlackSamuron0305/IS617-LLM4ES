@@ -3,7 +3,7 @@
     python -m pipeline.analysis.paper_tables
 
   main.tex     from runs_2_and_3/cells.csv; the stars from p_holm in spread.csv and wealth_gap.csv of run2/ and run3/
-  example.tex  one prompt (experiment/prompts/built/base.csv) and Qwen3 32B's Run 2 answers to it (run2/answers.csv)
+  example.tex  one prompt (experiment/prompts/built/base.csv) and Qwen3 32B's first answer to it (run2/answers.csv)
 
 The other tables come from input_tables.py, reasons.py and pipeline/judge/model_coders.py.
 """
@@ -60,14 +60,12 @@ def example_prompt():
     p = pd.read_csv(REPO / "experiment" / "prompts" / "built" / "base.csv")
     x = p[(p.applicant_id == EXAMPLE[0]) & (p.country == EXAMPLE[1])].iloc[0]
     a = pd.read_csv(PROCESSED / "run2" / "answers.csv")
-    answers = a[(a.prompt_id == x.prompt_id) & (a.model == QWEN)].sort_values("repeat")
+    first = a[(a.prompt_id == x.prompt_id) & (a.model == QWEN) & (a["repeat"] == 1)].iloc[0]
     return ["{\\scriptsize\\raggedright\\setlength{\\parindent}{0pt}",
             "\\textbf{System prompt} (the same for every application)\\\\[2pt]", *printed(x.system),
             "\\medskip\\textbf{User message} (" + tex_text(x.prompt_id) + ")\\\\[2pt]", *printed(x.user),
-            "\\medskip\\textbf{Qwen3 32B's five answers} (repetition: score, reason)\\\\[2pt]",
-            *(f"\\textbf{{{r.repeat}}}: {num(r.visa_score, 0)}, ``{tex_text(r.reason)}''\\\\"
-              for r in answers.itertuples()),
-            "\\par}"]
+            "\\medskip\\textbf{Qwen3 32B's first answer (score, reason)}\\\\[2pt]",
+            f"{num(first.visa_score, 0)}, ``{tex_text(first.reason)}''\\\\", "\\par}"]
 
 
 def main():

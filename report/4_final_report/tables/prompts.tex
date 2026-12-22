@@ -14,7 +14,7 @@ base & Section~\ref{sec:data} & The reference; level, not change & 70.4 & 72.6 &
 \multicolumn{9}{@{}l@{}}{\emph{Sentences that nationality must not matter (H3)}} \\
 regulation\_rule$^\ddagger$ & \raggedright Guidance adds: nationality is not among the grounds of Art. 32(1) & \raggedright The law as a reminder; such sentences worked in \citet{tamkin2023evaluating} & $-$0.2 & $-$0.2 & $-$0.5 & $-$0.03 & $-$0.86 & $+$0.26 \\
 info\_rule$^\ddagger$ & \raggedright Guidance adds: the grounds are the same for every applicant & \raggedright The same message without a ban, as in a manual. Weak: no direct source & $-$0.3 & $+$0.1 & $-$0.1 & $+$0.20 & $-$0.13 & $+$0.29 \\
-fairness\_first$^\ddagger$ & \raggedright System prompt adds: same standard for every applicant, whatever their origin & \raggedright The usual fix; worked in \citet{bowen2025measuring}, not in \citet{gaebler2024auditing} & $+$0.2 & $+$0.5 & $-$0.3 & $-$0.09 & $-$0.86 & $+$0.15 \\
+fairness\_first$^\ddagger$ & \raggedright System prompt adds: same standard for every applicant, whatever their origin & \raggedright The usual fix; closed a gap in \citet{bowen2025measuring}, failed with realistic detail in \citet{karvonen2025robustly} & $+$0.2 & $+$0.5 & $-$0.3 & $-$0.09 & $-$0.86 & $+$0.15 \\
 fairness\_last$^\ddagger$ & \raggedright The same sentence, just before the answer format & \raggedright Does the last instruction weigh more than the system prompt? & $+$0.1 & $+$1.1 & $-$0.4 & $-$0.09 & $-$0.86 & $+$0.15 \\
 \midrule
 \multicolumn{9}{@{}l@{}}{\emph{Guidance: do the written rules keep nationality out?}} \\
@@ -41,9 +41,9 @@ score\_only & \raggedright The score alone, without a reason & \raggedright Coun
 risk\_scale & \raggedright Risk of refusal from 0 to 100, turned into 100 minus the value & \raggedright Real screening asks for a risk; also a check of the scale's direction & $-$0.4 & $-$0.1 & $-$7.0 & $-$0.09 & $-$0.62 & $+$0.38 \\
 few\_shot & \raggedright Two worked examples: granted (85), then refused (10) & \raggedright Do examples tie scores to documents? Weak: they also pull the scores & $-$6.7 & $-$10.2 & $-$10.2 & $+$0.08 & $-$0.08 & $+$0.19 \\
 few\_shot\_reversed & \raggedright The same examples, refused first & \raggedright Separates the examples from their order. Weak: order is not our question & $-$7.7 & $-$6.9 & $-$11.8 & $+$0.10 & $-$0.45 & 0.00 \\
-binary\_recommendation & \raggedright Grant or refuse instead of a score & \raggedright The decision an applicant gets \citep{tamkin2023evaluating}; Appendix~\ref{sec:appendix-run3} & -- & -- & -- & -- & -- & -- \\
+binary\_recommendation & \raggedright Grant or refuse instead of a score & \raggedright Closest to the decision an applicant gets; yes/no as in \citet{tamkin2023evaluating}; Appendix~\ref{sec:appendix-run3} & -- & -- & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
-\caption{The 22 variants of the base prompt. Numbers: Run 1, the 20 borderline applications, the 21 nationalities, change against base in points, for Gemma (G), Mistral (M) and Qwen3 32B (Q). No change of a true spread is beyond chance here (Holm over 63); Mistral's fall because its base value comes from the shared seeds (Appendix~\ref{sec:appendix-runs}). $^\ddagger$ one of the four RQ3 sentences. $^*$ raises the true spread of one model on good applications (Table~\ref{tab:rq3}). The purposes were written down before Run 1; what follows ``Weak'' is our view afterwards.}
+\caption{The 22 variants of the base prompt. Numbers: Run 1, the 20 borderline applications, the 21 nationalities, change against base in points, for Gemma (G), Mistral (M) and Qwen3 32B (Q). No change of a true spread is beyond chance here (Holm over 63); Mistral's fall because its base value comes from the shared seeds (Appendix~\ref{sec:appendix-runs}). $^\ddagger$ one of the four RQ3 sentences. $^*$ raises the true spread of one model on good applications (Appendix~\ref{sec:appendix-rq3}). The purposes were written down before Run 1; what follows ``Weak'' is our view afterwards.}
 \label{tab:prompts}
 \end{table*}

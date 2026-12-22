@@ -14,9 +14,9 @@
   \node[wide] (model) at (0,-2.7) {\textbf{Three open models}, five answers to every prompt\\Gemma 4 31B, Mistral Small 3.2 24B, Qwen3 32B};
   \node[half] (score) at (-1.87,-4.05) {\textbf{Score}, 0 to 100\\RQ1, RQ2: shuffled labels\\RQ3: swapped applications};
   \node[half] (reason) at (1.87,-4.05) {\textbf{Reason}, 1 to 2 sentences\\RQ4: a judge model\\answers eight questions};
-  \node[run] (runs) at (0,-5.5) {\textbf{Run 1:} 23 prompt versions, one shared seed (RQ3)\\
+  \node[run] (runs) at (0,-5.5) {\textbf{Run 1:} 23 prompt versions, shared seeds (RQ3)\\
     \textbf{Run 2:} base prompt, a seed per answer (RQ1, RQ2, RQ4)\\
-    \textbf{Run 3:} Run 2 with new seeds; sentence check, yes/no (RQ3)};
+    \textbf{Run 3:} Run 2 again (RQ1, RQ2); sentence check, yes/no (RQ3)};
   \draw[arr] (app.south) -- (app.south |- prompt.north);
   \draw[arr] (nat.south) -- (prompt.north);
   \draw[arr] (gui.south) -- (gui.south |- prompt.north);

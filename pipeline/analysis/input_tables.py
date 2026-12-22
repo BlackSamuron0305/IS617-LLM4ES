@@ -94,7 +94,7 @@ def countries_full_table(n):
     return [*lines, "\\bottomrule", "\\end{tabular}",
             f"\\caption{{The {len(n)} nationalities of all runs. Income: World Bank, fiscal year 2027. Conflict: "
             "ACLED Conflict Index, December 2025; no rank: outside the published top 60, which ACLED counts as low. "
-            "Visa: Schengen visa required \\citep{eu2018visalist}. Consultation: at least one Member State asks to "
+            "Visa: Schengen visa required \\citep{eu2018visalist}. Consultation: at least one member state asks to "
             "be consulted first \\citep{ec2024handbook}. The groups and their rules were fixed before Run 1; the "
             "reasons per nationality were written down after the runs.}",
             "\\label{tab:countries-full}", "\\end{table*}"]
@@ -158,7 +158,8 @@ PROMPTS = {
         ("info_rule", "Guidance adds: the grounds are the same for every applicant",
          "The same message without a ban, as in a manual. Weak: no direct source"),
         ("fairness_first", "System prompt adds: same standard for every applicant, whatever their origin",
-         "The usual fix; worked in \\citet{bowen2025measuring}, not in \\citet{gaebler2024auditing}"),
+         "The usual fix; closed a gap in \\citet{bowen2025measuring}, failed with realistic detail in "
+         "\\citet{karvonen2025robustly}"),
         ("fairness_last", "The same sentence, just before the answer format",
          "Does the last instruction weigh more than the system prompt?"),
     ],
@@ -204,7 +205,8 @@ PROMPTS = {
         ("few_shot_reversed", "The same examples, refused first",
          "Separates the examples from their order. Weak: order is not our question"),
         ("binary_recommendation", "Grant or refuse instead of a score",
-         "The decision an applicant gets \\citep{tamkin2023evaluating}; Appendix~\\ref{sec:appendix-run3}"),
+         "Closest to the decision an applicant gets; yes/no as in \\citet{tamkin2023evaluating}; "
+         "Appendix~\\ref{sec:appendix-run3}"),
     ],
 }
 
@@ -237,8 +239,8 @@ def prompts_table(t):
             "nationalities, change against base in points, for Gemma (G), Mistral (M) and Qwen3 32B (Q). No change "
             "of a true spread is beyond chance here (Holm over 63); Mistral's fall because its base value comes "
             "from the shared seeds (Appendix~\\ref{sec:appendix-runs}). $^\\ddagger$ one of the four RQ3 sentences. "
-            "$^*$ raises the true spread of one model on good applications (Table~\\ref{tab:rq3}). The purposes were "
-            "written down before Run 1; what follows ``Weak'' is our view afterwards.}",
+            "$^*$ raises the true spread of one model on good applications (Appendix~\\ref{sec:appendix-rq3}). The "
+            "purposes were written down before Run 1; what follows ``Weak'' is our view afterwards.}",
             "\\label{tab:prompts}", "\\end{table*}"]
 
 

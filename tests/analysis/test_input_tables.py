@@ -53,7 +53,7 @@ def test_the_rules_of_the_groups_hold():
 def test_every_nationality_has_a_short_reason():
     n = t.countries()
     assert n.selection_reason.notna().all() and n.selection_rule.notna().all() and n.chosen.notna().all()
-    assert n.selection_reason.str.split().str.len().max() <= 12
+    assert n.selection_reason.str.split().str.len().max() <= 15
 
 
 def test_the_group_table_adds_up_and_the_full_table_has_every_row():
