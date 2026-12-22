@@ -15,19 +15,12 @@ which takes the human columns from human_*.csv once hand_check.py score has writ
 """
 import pandas as pd
 
-from pipeline.analysis.latex import row, tex_text, write
+from pipeline.analysis.latex import fraction, row, tex_text, write
 from pipeline.analysis.stats import REPO
 from pipeline.judge.hand_check import KIT, OUT, judge_vs_humans, load_filled, rater_agreement
 
 CODERS = REPO / "experiment" / "judge" / "model_coders"
 SHOWN = ["money_point", "return_point", "documents_point", "trip_point", "unfounded_point", "verdict"]
-
-
-def cell(x):
-    if x is None or pd.isna(x):
-        return "--"
-    s = f"{x:.2f}"
-    return s[1:] if s.startswith("0") else s.replace("-0", "$-$")
 
 
 def columns(agreement, against):
@@ -47,7 +40,7 @@ def table(models, humans=None):
              " ".join(f"\\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(n)),
              "Code" + " & $\\alpha$ & judge F1 & judge $\\kappa$" * n + " \\\\", "\\midrule"]
     for code in SHOWN:
-        values = [cell(x) for _, side in sides for x in side[code]]
+        values = [fraction(x) for _, side in sides for x in side[code]]
         lines.append(row(tex_text(code), *values))
     who = "two other language models (Claude Opus 5.6 and Claude Sonnet 5.6)"
     lines += ["\\bottomrule", "\\end{tabular}",

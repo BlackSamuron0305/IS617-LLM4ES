@@ -30,7 +30,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats as st
 
-from pipeline.analysis.latex import row, write
+from pipeline.analysis.latex import fraction, num, row, write
 from pipeline.analysis.stats import (
     ARAB21,
     GROUPS,
@@ -198,9 +198,8 @@ def table(t):
              "\\cmidrule(lr){2-4}\\cmidrule(l){5-7}",
              "Reasons with & Gem. & Mis. & Qwen & poor 4 & Gulf 5 & raw $p$ \\\\", "\\midrule"]
     for code, name in TABLE_ROWS.items():
-        p = "--" if q.all_21[code] == 0 else "1.00" if q.p_gulf[code] > 0.995 else f"{q.p_gulf[code]:.2f}"[1:]
-        lines.append(row(name, *[f"{b.all_21[model, code]:.1f}" for model in MAIN],
-                         f"{q.poor_four[code]:.1f}", f"{q.gulf_five[code]:.1f}", p))
+        shares = [*(b.all_21[model, code] for model in MAIN), q.poor_four[code], q.gulf_five[code]]
+        lines.append(row(name, *(num(x, 1) for x in shares), fraction(q.p_gulf[code] if q.varies[code] else None)))
     return lines + ["\\bottomrule", "\\end{tabular}",
                     "\\caption{What the reasons on borderline applications say (Run 2, judge's codes, \\% of answers). "
                     "Not in order: verdict below the top band. Raw $p$: poor four against Gulf five, two-sided.}",

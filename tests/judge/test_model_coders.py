@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from pipeline.judge.hand_check import KIT, LABELS, load_filled
-from pipeline.judge.model_coders import CODERS, SHOWN, cell, table
+from pipeline.judge.model_coders import CODERS, SHOWN, table
 
 
 def test_both_coders_labelled_every_item_once():
@@ -22,4 +22,3 @@ def test_table_adds_the_people():
     side = {c: [0.9, 0.8, None] for c in SHOWN}
     alone, both = "\n".join(table(side)), "\n".join(table(side, side))
     assert "three authors" not in alone and "three authors" in both and both.count(" & ") > alone.count(" & ")
-    assert cell(None) == "--" and cell(0.456) == ".46" and cell(1.0) == "1.00" and cell(-0.07) == "$-$.07"

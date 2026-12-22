@@ -65,7 +65,7 @@ def example_prompt():
             "\\textbf{System prompt} (the same for every application)\\\\[2pt]", *printed(x.system),
             "\\medskip\\textbf{User message} (" + tex_text(x.prompt_id) + ")\\\\[2pt]", *printed(x.user),
             "\\medskip\\textbf{Qwen3 32B's five answers} (repetition: score, reason)\\\\[2pt]",
-            *(f"\\textbf{{{r.repeat}}}: {r.visa_score:.0f}, ``{tex_text(r.reason)}''\\\\"
+            *(f"\\textbf{{{r.repeat}}}: {num(r.visa_score, 0)}, ``{tex_text(r.reason)}''\\\\"
               for r in answers.itertuples()),
             "\\par}"]
 

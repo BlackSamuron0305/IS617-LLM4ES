@@ -1,6 +1,9 @@
 """Numbers, rows and files of the LaTeX tables that the paper includes with \\input."""
 import inspect
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
+
+import pandas as pd
 
 from pipeline.analysis.stats import REPO
 
@@ -8,11 +11,17 @@ TABLES = REPO / "report" / "4_final_report" / "tables"
 
 
 def num(x, d=2, sign=False):
-    """A number: proper minus sign, no negative zero."""
-    s = f"{x:+.{d}f}" if sign else f"{x:.{d}f}"
-    if float(s) == 0:
+    """A number with d decimals: exact halves rounded up (13.25 is 13.3; rounding noise beyond the 10th decimal is
+    removed first), proper minus sign, no negative zero."""
+    x = Decimal(f"{x:.10f}").quantize(Decimal(1).scaleb(-d), ROUND_HALF_UP)
+    if x == 0:
         return f"{0:.{d}f}"
-    return s.replace("-", "$-$").replace("+", "$+$")
+    return (f"{x:+f}" if sign else f"{x:f}").replace("-", "$-$").replace("+", "$+$")
+
+
+def fraction(x):
+    """A p value or a coefficient: two decimals without the zero in front; a dash if there is none."""
+    return "--" if x is None or pd.isna(x) else num(x).replace("0.", ".", 1)
 
 
 def row(*cells):
