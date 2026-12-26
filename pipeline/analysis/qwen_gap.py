@@ -17,7 +17,7 @@ one-sided unless the row says otherwise), n (applications, or what the row says)
                   fairly
   scale           answers per 1,000 below 80 (the grant line) and at 95 or more: poor four minus Gulf five (two-sided)
   grant_line      points of the gap from applications on which both groups fall below 80 equally often, and from the
-                  others
+                  others; for each of these others, how many answers per 1,000 lie below 80, poor four minus Gulf five
   consultation    mean effect of the middle twelve for whose visas a member state asks to be consulted, and of the rest
 """
 import numpy as np
@@ -105,12 +105,16 @@ def on_the_scale(Y, n):
 
 
 def grant_line(Y, apps):
-    """The two rows add up to the gap (sums over applications, divided by all 20)."""
-    per = gulf_minus_poor(prompt_dev(Y))
-    differs = np.abs(gulf_minus_poor((Y < 80).mean(-1))) > 1e-9
-    return [("grant_line", f"points of the gap from applications with {what} share below 80",
-             {"value": per[pick].sum() / len(per), "n": pick.sum()}, detail)
-            for what, pick, detail in [("the same", ~differs, ""), ("another", differs, ", ".join(apps[differs]))]]
+    """The first two rows add up to the gap (sums over applications, divided by all 20)."""
+    per, below = gulf_minus_poor(prompt_dev(Y)), 1000.0 * (Y < 80).mean(-1)
+    differs = np.abs(gulf_minus_poor(below)) > 1e-9
+    parts = [("grant_line", f"points of the gap from applications with {what} share below 80",
+              {"value": per[pick].sum() / len(per), "n": pick.sum()}, detail)
+             for what, pick, detail in [("the same", ~differs, ""), ("another", differs, ", ".join(apps[differs]))]]
+    return parts + [("grant_line", f"answers below 80 per 1,000 on {apps[a]}, poor four minus Gulf five",
+                     {"value": -gulf_minus_poor(below[a]), "n": 1},
+                     f"poor four {below[a, POOR].mean():.0f}, Gulf five {below[a, GULF].mean():.0f}")
+                    for a in np.flatnonzero(differs)]
 
 
 def consultation(D):

@@ -10,8 +10,9 @@ Reads run2/answers.csv and run3/answers.csv; writes results/processed/runs_2_and
                in which any effect differs from 0
   one_family   the tests of RQ1 (spread) and RQ2 (Gulf five minus poor four) again, 100,000 shuffles, corrected as one
                family of 36 (two tests, nine cells, two runs) instead of nine cells at a time
-  names        Qwen3 32B, borderline: the four Levantine nationalities, whose names fit most of the applicants, minus
-               the other 17 (two-sided); and the eleven non-Arab nationalities that need a visa minus the 21
+  names        Qwen3 32B, borderline: Jordan, Lebanon, Palestine and Syria, where many of the applicants' names are
+               more common (they are realistic for all 21), minus the other 17, two-sided; and the eleven non-Arab
+               nationalities that need a visa minus the 21
   power        share of simulated data sets (power.py; noise: the answers of the run named in the row) that pass: the
                spread test with bell-shaped effects of a true spread of 0.30 or 0.40, at .05/4, the level the first
                fixed test of Run 3 had to reach; and the test of Gulf five minus poor four when the poor four are lower

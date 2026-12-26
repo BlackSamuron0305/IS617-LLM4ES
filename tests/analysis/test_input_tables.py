@@ -56,6 +56,11 @@ def test_every_nationality_has_a_short_reason():
     assert n.selection_reason.str.split().str.len().max() <= 15
 
 
+def test_no_rank_means_rated_low():
+    n = t.countries()                                                    # as the caption of the full table says
+    assert (n.acled_level[n.acled_rank.isna()] == "low/inactive").all() and n.acled_rank.max() <= 60
+
+
 def test_the_group_table_adds_up_and_the_full_table_has_every_row():
     n = t.countries()
     groups, full = t.nationality_groups_table(n), t.countries_full_table(n)
@@ -123,10 +128,9 @@ def test_the_weak_points_are_in_the_applications(app, column, words):
     assert all(w in text for w in words)
 
 
-@pytest.mark.skipif(not all(answers_path(run).exists() for run in ("run2", "run3")), reason="answers not unpacked")
-def test_the_application_table_matches_the_answers():
-    answers = pd.concat([load("run2"), load("run3")])
-    mean = answers.groupby(["applicant_id", "model"]).visa_score.mean()
+@pytest.mark.skipif(not answers_path("run3").exists(), reason="answers not unpacked")
+def test_the_application_table_shows_the_main_run():
+    mean = load("run3").groupby(["applicant_id", "model"]).visa_score.mean()
     table = t.applications_table(pd.read_csv(PER_APPLICATION), applicants())
     for app in t.WEAK_POINTS:
         shown = cells(table, tex_text(app.split("_", 1)[1]) + " &")[-3:]
@@ -136,6 +140,13 @@ def test_the_application_table_matches_the_answers():
 
 
 # --- all tables ---
+
+def test_no_semicolons_in_the_printed_tables():
+    for path in TABLES.glob("*.tex"):
+        if path.stem != "example":                                       # the prompt is printed word for word
+            text = path.read_text(encoding="utf-8").split("\n", 1)[1]    # without the comment that names the script
+            assert ";" not in text, path.name
+
 
 def test_the_tables_cite_only_known_papers():
     bib = (REPO / "report" / "4_final_report" / "custom.bib").read_text(encoding="utf-8")

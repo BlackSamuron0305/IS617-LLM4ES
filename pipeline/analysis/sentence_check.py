@@ -8,11 +8,14 @@ Reads the answers of sentence_check, run2 and run3. Writes to results/processed/
   tests.csv  part C of experiment/analysis_plan_run3.md: is the true spread, and is Gulf five minus poor four, smaller
              with the sentence? One-sided p from 10,000 swaps of whole applications between the two prompts, Holm over
              the four sentences; interval of the change over applications; for comparison Run 3's base prompt
+  tests_main_run.csv  added later: the same tests against the base prompt of Run 3, the paper's main run (the plan took
+             Run 2's); change_vs_run3 is left out
   gap.csv    added later: Gulf five minus poor four under each sentence (whole-prompt shuffles, one-sided), the mean of
              the four, and the change against the base prompt of both runs together (interval only)
   power.csv  added later: how often the test of the true spread finds a real change. Bell-shaped effects with the true
              spread of Run 2, Run 3 or both are planted under the base prompt and `ratio` times the same effects under
-             the sentence (noise: Run 2's and regulation_rule's answers); at alpha .05 and .05/4 (first Holm step)
+             the sentence (noise: Run 2's and regulation_rule's answers); at alpha .05 and .05/4 (first Holm step).
+             The same for the test of Gulf five minus poor four, with the poor four lower by the gap of these runs
 """
 import argparse
 
@@ -116,24 +119,32 @@ def swapped_change(A, B, swap):
     return spread(DA, DB, vA, vB) - spread(DB, DA, vB, vA)
 
 
-def power(A, B, sizes, n_sim=4000, n_swap=999, chunk=100):
-    """power.csv. A, B: scores under the base prompt and under a sentence, used as noise; sizes: {name: true spread
-    planted under the base prompt}."""
+def swapped_gap(X, Z, swap):
+    """The change of Gulf five minus poor four from X to Z: per data set, and when whole applications trade places."""
+    per = gulf_minus_poor(deviations(Z)) - gulf_minus_poor(deviations(X))                 # data sets x applications
+    return per.mean(-1), per @ (1 - 2 * swap.astype(float)).T / per.shape[-1]
+
+
+def power(A, B, sizes, statistic="true spread", n_sim=4000, n_swap=999, chunk=100):
+    """power.csv. A, B: scores under the base prompt and under a sentence, used as noise; sizes: {name: true spread, or
+    Gulf five minus poor four, planted under the base prompt}."""
     rng = np.random.default_rng(SEED)
     swap = rng.random((n_swap, len(A))) < 0.5
-    rows = []
+    spread, rows = statistic == "true spread", []
     for name, size in sizes.items():
         for ratio in (1.0, 0.75, 0.5, 0.25, 0.0):
             change, p = [], []
             for start in range(0, n_sim, chunk):
                 b = min(chunk, n_sim - start)
-                a = planted("normal", size, b, rng)
+                a = planted("normal" if spread else "poor_down", size, b, rng)
                 X = inject(shuffled(A, b, rng), a, rng).mean(-1)
                 Z = inject(shuffled(B, b, rng), ratio * a, rng).mean(-1)
-                change.append(np.round(spread_change(X, Z)[0], 9))
-                p.append(lower_p(np.round(swapped_change(X, Z, swap), 9), change[-1]))
+                obs, null = (spread_change(X, Z)[0], swapped_change(X, Z, swap)) if spread else swapped_gap(X, Z, swap)
+                change.append(np.round(obs, 9))
+                p.append(lower_p(np.round(null, 9), change[-1]))
             p = np.concatenate(p)
-            rows.append({"base": name, "true_spread_base": size, "ratio": ratio, "planted_change": (ratio - 1) * size,
+            rows.append({"statistic": statistic, "base": name, "base_value": size, "ratio": ratio,
+                         "planted_change": (ratio - 1) * size,
                          "mean_estimated_change": np.mean(change), "found_at_.05": np.mean(p <= 0.05),
                          "found_at_.05/4": np.mean(p <= 0.05 / 4)})
     return pd.DataFrame(rows)
@@ -150,11 +161,16 @@ def main():
         arms[s], apps = scores(a[(a.variant == s) & (a.status == "ok") & a.country.isin(ARAB21)])
         if not np.array_equal(apps, base["apps"]) or np.isnan(arms[s]).any():
             raise ValueError(f"{s}: other applications than in Run 2, or a missing answer")
-    tables = {"tests": tests(base["run2"], base["run3"], arms, 500 if quick else N_SHUFFLES),
+    measures = {"true spread": true_spread, "Gulf five minus poor four": lambda D: gulf_minus_poor(D.mean(0))}
+    n = 500 if quick else N_SHUFFLES
+    tables = {"tests": tests(base["run2"], base["run3"], arms, n),
+              "tests_main_run": tests(base["run3"], base["run3"], arms, n).drop(
+                  columns=["base_run3", "change_vs_run3"]).rename(columns={"base_run2": "base_run3"}),
               "gap": gap(base["both"], arms, 500 if quick else 100_000),
-              "power": power(base["run2"], arms["regulation_rule"],
-                             {r: true_spread(prompt_dev(base[r])) for r in ("run2", "run3", "both")},
-                             *((20, 99) if quick else ()))}
+              "power": pd.concat([power(base["run2"], arms["regulation_rule"],
+                                        {r: f(prompt_dev(base[r])) for r in ("run2", "run3", "both")}, statistic,
+                                        *((20, 99) if quick else ()))
+                                  for statistic, f in measures.items()])}
     for name, table in tables.items():
         if not quick:
             table.to_csv(PROCESSED / "sentence_check" / f"{name}.csv", index=False)

@@ -22,7 +22,7 @@ def test_wealth_rank_corrects_over_the_cells_that_vary():
         assert np.isclose(t.p_holm["both", model, "borderline"], 8 * 0.002)                    # eight cells, not nine
 
 
-def test_names_compares_the_four_levantine_with_the_other_17():
+def test_names_compares_the_four_nationalities_with_the_other_17():
     a = answers(np.random.default_rng(5), [*(4.0 * LEVANTINE), *[-2.0] * 7], countries=[*ARAB21, *CONTROLS7])
     t = names(both_runs(*[a[a.country.isin(ARAB21)]] * 2), a, a, 499)
     assert abs(t.value.iloc[0] - 4) < 1 and t.p.iloc[0] == 0.002 and t.p.isna().iloc[1]

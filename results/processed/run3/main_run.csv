@@ -1,0 +1,8 @@
+item,model,value,p,n,note
+steps_of_5,,99.83333333333333,,21000.0,
+grant,gemma-4-31b-it,8.0,,20.0,
+grant,mistral-small-3.2-24b-instruct,10.0,,20.0,
+grant,qwen3-32b,18.0,,20.0,
+names,qwen3-32b,-0.1713235294117647,0.33034669653303467,20.0,"Jordan, Lebanon, Palestine, Syria minus the other 17"
+names,qwen3-32b,0.06017316017316432,,,eleven non-Arab that need a visa minus the 21
+nationality,,7.0,,21000.0,"qwen3-32b, good: Cambodia, Myanmar, Nigeria, Nigeria, Nigeria, Sudan, Yemen"

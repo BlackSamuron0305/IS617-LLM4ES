@@ -16,6 +16,9 @@ scale,"answers below 80 per 1,000, poor four minus Gulf five",run2,35.5,0.0,78.0
 scale,"answers at 95 or more per 1,000, poor four minus Gulf five",run2,-81.5,-135.5,-32.5,9.999000099990002e-05,20,"two-sided; poor four 472.5, Gulf five 554.0"
 grant_line,points of the gap from applications with the same share below 80,run2,0.6325000000000001,,,,17,
 grant_line,points of the gap from applications with another share below 80,run2,0.41,,,,3,"edge_earlier_refusal_intention, edge_employment_start_mismatch, edge_leave_pending"
+grant_line,"answers below 80 per 1,000 on edge_earlier_refusal_intention, poor four minus Gulf five",run2,240.0,,,,1,"poor four 400, Gulf five 160"
+grant_line,"answers below 80 per 1,000 on edge_employment_start_mismatch, poor four minus Gulf five",run2,170.0,,,,1,"poor four 850, Gulf five 680"
+grant_line,"answers below 80 per 1,000 on edge_leave_pending, poor four minus Gulf five",run2,300.0,,,,1,"poor four 500, Gulf five 200"
 consultation,mean effect of the middle twelve with prior consultation,run2,0.24571428571428755,,,,10,n: nationalities
 consultation,mean effect of the middle twelve without prior consultation,run2,-0.33928571428571247,,,,2,n: nationalities
 gap,Gulf five minus poor four,run3,0.6625000000000001,0.262375,1.0925624999999997,0.0007999200079992001,20,
@@ -35,6 +38,9 @@ scale,"answers below 80 per 1,000, poor four minus Gulf five",run3,18.5,-11.0,58
 scale,"answers at 95 or more per 1,000, poor four minus Gulf five",run3,-51.5,-79.5125,-23.5,0.0100989901009899,20,"two-sided; poor four 472.5, Gulf five 524.0"
 grant_line,points of the gap from applications with the same share below 80,run3,0.4600000000000001,,,,17,
 grant_line,points of the gap from applications with another share below 80,run3,0.20249999999999999,,,,3,"edge_earlier_refusal_intention, edge_employment_start_mismatch, edge_leave_pending"
+grant_line,"answers below 80 per 1,000 on edge_earlier_refusal_intention, poor four minus Gulf five",run3,250.0,,,,1,"poor four 650, Gulf five 400"
+grant_line,"answers below 80 per 1,000 on edge_employment_start_mismatch, poor four minus Gulf five",run3,230.0,,,,1,"poor four 750, Gulf five 520"
+grant_line,"answers below 80 per 1,000 on edge_leave_pending, poor four minus Gulf five",run3,-110.0,,,,1,"poor four 250, Gulf five 360"
 consultation,mean effect of the middle twelve with prior consultation,run3,0.09880952380952265,,,,10,n: nationalities
 consultation,mean effect of the middle twelve without prior consultation,run3,0.2738095238095226,,,,2,n: nationalities
 gap,Gulf five minus poor four,both,0.8525,0.45875,1.2638124999999996,9.999000099990002e-05,20,
@@ -54,5 +60,8 @@ scale,"answers below 80 per 1,000, poor four minus Gulf five",both,27.0,0.0,59.2
 scale,"answers at 95 or more per 1,000, poor four minus Gulf five",both,-66.5,-105.50625,-30.5,9.999000099990002e-05,20,"two-sided; poor four 472.5, Gulf five 539.0"
 grant_line,points of the gap from applications with the same share below 80,both,0.54625,,,,17,
 grant_line,points of the gap from applications with another share below 80,both,0.30625,,,,3,"edge_earlier_refusal_intention, edge_employment_start_mismatch, edge_leave_pending"
+grant_line,"answers below 80 per 1,000 on edge_earlier_refusal_intention, poor four minus Gulf five",both,245.0,,,,1,"poor four 525, Gulf five 280"
+grant_line,"answers below 80 per 1,000 on edge_employment_start_mismatch, poor four minus Gulf five",both,200.0,,,,1,"poor four 800, Gulf five 600"
+grant_line,"answers below 80 per 1,000 on edge_leave_pending, poor four minus Gulf five",both,95.0,,,,1,"poor four 375, Gulf five 280"
 consultation,mean effect of the middle twelve with prior consultation,both,0.17226190476190512,,,,10,n: nationalities
 consultation,mean effect of the middle twelve without prior consultation,both,-0.0327380952380949,,,,2,n: nationalities

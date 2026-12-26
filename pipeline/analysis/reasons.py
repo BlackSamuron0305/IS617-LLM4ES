@@ -214,8 +214,9 @@ def table(t):
         shares = [*(b.all_21[model, code] for model in MAIN), q.poor_four[code], q.gulf_five[code]]
         lines.append(row(name, *(num(x, 1) for x in shares), fraction(q.p_gulf[code] if q.varies[code] else None)))
     return lines + ["\\bottomrule", "\\end{tabular}",
-                    "\\caption{What the reasons on borderline applications say (Run 2, judge's codes, \\% of answers). "
-                    "Not in order: a reason below the top band. Raw $p$: poor four against Gulf five, two-sided.}",
+                    "\\caption{What the reasons on borderline applications say (the earlier run, judge's codes, \\% of "
+                    "answers). Not in order: a reason below the top band. Raw $p$: poor four against Gulf five, "
+                    "two-sided.}",
                     "\\label{tab:reasons}", "\\end{table}"]
 
 

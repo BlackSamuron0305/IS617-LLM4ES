@@ -35,6 +35,7 @@ STEPS = {
     "main_tests": (A + "main_tests", ["run1_base"], None),
     "shared_seed": (A + "shared_seed", ["run1_base"], None),
     "run1_checks": (A + "run1_checks", ["run1_base"], RUN1),
+    "main_run": (A + "main_run", ["unpack"], None),
     "fixed_tests": (A + "fixed_tests", ["unpack"], None),
     "yes_no": (A + "yes_no", ["unpack"], None),
     "controls": (A + "controls", ["unpack"], None),
@@ -44,8 +45,8 @@ STEPS = {
     "coverage": ("pipeline.judge.coverage", ["unpack"], CODES),
     "model_coders": ("pipeline.judge.model_coders", ["unpack"], KEY),
     "input_tables": (A + "input_tables", ["prompt_versions", "runs_2_and_3"], None),
-    "paper_tables": (A + "paper_tables", ["prompts", "main_tests", "runs_2_and_3"], None),
-    "result_figures": (A + "result_figures", ["runs_2_and_3"], None),
+    "paper_tables": (A + "paper_tables", ["prompts", "power", "main_tests", "sentence_check"], None),
+    "result_figures": (A + "result_figures", ["main_tests"], None),
 }
 SIMULATIONS = ["power", "exploratory", "sentence_check", "runs_2_and_3"]             # these have an option --quick
 

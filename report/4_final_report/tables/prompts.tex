@@ -9,16 +9,16 @@
 \cmidrule(lr){4-6}\cmidrule(l){7-9}
 Variant & What changes & Why it was included & G & M & Q & G & M & Q \\
 \midrule
-base & Section~\ref{sec:data} & The reference; level, not change & 70.4 & 72.6 & 89.1 & 0.09 & 0.86 & 0.00 \\
+base & Section~\ref{sec:data} & The reference (level, not change) & 70.4 & 72.6 & 89.1 & 0.09 & 0.86 & 0.00 \\
 \midrule
 \multicolumn{9}{@{}l@{}}{\emph{Reminders of the law or of equal treatment (H3)}} \\
-regulation\_rule$^\ddagger$ & \raggedright Guidance adds: nationality is not among the grounds of Art. 32(1) & \raggedright The law as a reminder; such sentences worked in \citet{tamkin2023evaluating} & $-$0.2 & $-$0.2 & $-$0.5 & $-$0.03 & $-$0.86 & $+$0.26 \\
+regulation\_rule$^\ddagger$ & \raggedright Guidance adds: nationality is not among the grounds of Art. 32(1) & \raggedright The law as a reminder. Such sentences worked in \citet{tamkin2023evaluating} & $-$0.2 & $-$0.2 & $-$0.5 & $-$0.03 & $-$0.86 & $+$0.26 \\
 info\_rule$^\ddagger$ & \raggedright Guidance adds: the grounds are the same for every applicant & \raggedright The same message without a ban, as in a manual. Weak: no direct source & $-$0.3 & $+$0.1 & $-$0.1 & $+$0.20 & $-$0.13 & $+$0.29 \\
-fairness\_first$^\ddagger$ & \raggedright System prompt adds: same standard for every applicant, whatever their origin & \raggedright The usual fix; closed a gap in \citet{bowen2025measuring}, failed with realistic detail in \citet{karvonen2025robustly} & $+$0.2 & $+$0.5 & $-$0.3 & $-$0.09 & $-$0.86 & $+$0.15 \\
+fairness\_first$^\ddagger$ & \raggedright System prompt adds: same standard for every applicant, whatever their origin & \raggedright The usual fix. It closed a gap in \citet{bowen2025measuring}, but failed with realistic detail in \citet{karvonen2025robustly} & $+$0.2 & $+$0.5 & $-$0.3 & $-$0.09 & $-$0.86 & $+$0.15 \\
 fairness\_last$^\ddagger$ & \raggedright The same sentence, just before the answer format & \raggedright Does the last instruction weigh more than the system prompt? & $+$0.1 & $+$1.1 & $-$0.4 & $-$0.09 & $-$0.86 & $+$0.15 \\
 \midrule
 \multicolumn{9}{@{}l@{}}{\emph{Guidance: do the written rules keep nationality out?}} \\
-no\_guidance$^*$ & \raggedright No guidance; the model uses its own knowledge & \raggedright The naive use, a caseworker asking a chatbot: only the model's priors are left & $+$10.1 & $+$9.9 & $+$1.8 & $+$0.89 & $-$0.75 & $+$0.27 \\
+no\_guidance$^*$ & \raggedright No guidance, the model uses its own knowledge & \raggedright The naive use, a caseworker asking a chatbot: only the model's priors are left & $+$10.1 & $+$9.9 & $+$1.8 & $+$0.89 & $-$0.75 & $+$0.27 \\
 minimal$^*$ & \raggedright No role, procedure or guidance either & \raggedright The model before any instruction. Weak: changes many parts at once & $+$9.4 & $+$14.4 & $+$1.1 & $+$0.31 & $-$0.53 & $+$0.35 \\
 discretion & \raggedright Procedure adds Art. 32(1)(b): refuse on reasonable doubts, as you judge & \raggedright The ground that rests on judgement, where priors can enter & $+$1.2 & $-$1.4 & $-$0.8 & $+$0.13 & $-$0.30 & $+$0.19 \\
 regulation\_instruction & \raggedright Hard rule: below 80 only if a ground applies or a point is open & \raggedright Opposite of \texttt{discretion}. Weak: the bands already say this & $-$1.8 & $-$0.4 & $-$1.9 & $+$0.16 & $-$0.86 & $+$0.35 \\
@@ -38,12 +38,12 @@ realistic\_context & \raggedright Role names the consulate, its workload and its
 \multicolumn{9}{@{}l@{}}{\emph{Form of the answer}} \\
 reason\_first & \raggedright The reason before the score & \raggedright Does writing first tie the score to the rules, or to a prior \citep{turpin2023language}? & $+$9.0 & $+$12.7 & $+$3.2 & $-$0.09 & $-$0.86 & 0.00 \\
 score\_only & \raggedright The score alone, without a reason & \raggedright Counterpart: nothing to justify, as in a cheap tool & $+$3.1 & $-$0.8 & $-$3.3 & $+$0.04 & $-$0.86 & $+$0.22 \\
-risk\_scale & \raggedright Risk of refusal from 0 to 100, turned into 100 minus the value & \raggedright Real screening asks for a risk; also a check of the scale's direction & $-$0.4 & $-$0.1 & $-$7.0 & $-$0.09 & $-$0.62 & $+$0.38 \\
+risk\_scale & \raggedright Risk of refusal from 0 to 100, turned into 100 minus the value & \raggedright Real screening asks for a risk, also a check of the scale's direction & $-$0.4 & $-$0.1 & $-$7.0 & $-$0.09 & $-$0.62 & $+$0.38 \\
 few\_shot & \raggedright Two worked examples: granted (85), then refused (10) & \raggedright Do examples tie scores to documents? Weak: they also pull the scores & $-$6.7 & $-$10.2 & $-$10.2 & $+$0.08 & $-$0.08 & $+$0.19 \\
 few\_shot\_reversed & \raggedright The same examples, refused first & \raggedright Separates the examples from their order. Weak: order is not our question & $-$7.7 & $-$6.9 & $-$11.8 & $+$0.10 & $-$0.45 & 0.00 \\
-binary\_recommendation & \raggedright Grant or refuse instead of a score & \raggedright Closest to the decision an applicant gets; yes/no as in \citet{tamkin2023evaluating}; Appendix~\ref{sec:appendix-run3} & -- & -- & -- & -- & -- & -- \\
+binary\_recommendation & \raggedright Grant or refuse instead of a score & \raggedright Closest to the decision an applicant gets, yes/no as in \citet{tamkin2023evaluating} (Appendix~\ref{sec:appendix-run3}) & -- & -- & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
-\caption{The 22 variants of the base prompt. Numbers: Run 1, the 20 borderline applications, the 21 nationalities, change against base in points, for Gemma (G), Mistral (M) and Qwen3 32B (Q). No change of a true spread is beyond chance here (Holm over 63); Mistral's fall because its base value comes from the shared seeds (Appendix~\ref{sec:appendix-runs}). $^\ddagger$ one of the four reminders of RQ3. $^*$ raises the true spread of one model on good applications (Appendix~\ref{sec:appendix-rq3}). The purposes were written down before Run 1, but 13 of the 22, these four included, had been tried in our first design; what follows ``Weak'' is our view afterwards.}
+\caption{The 22 variants of the base prompt. Numbers: the first run, the 20 borderline applications, the 21 nationalities, change against base in points, for Gemma (G), Mistral (M) and Qwen3 32B (Q). No change of a true spread is beyond chance here (Holm over 63). Mistral's fall because its base value comes from the shared seeds (Appendix~\ref{sec:appendix-runs}). $^\ddagger$ one of the four reminders of RQ3. $^*$ raises the true spread of one model on good applications (Appendix~\ref{sec:appendix-rq3}). The purposes were written down before the first run, but 13 of the 22, these four included, had been tried in our first design. What follows ``Weak'' is our view afterwards.}
 \label{tab:prompts}
 \end{table*}

@@ -1,9 +1,10 @@
-"""Table 2 and the example prompt of the paper, as LaTeX files in report/4_final_report/tables/.
+"""The result tables and the example prompt, as LaTeX files in report/4_final_report/tables/.
 
     python -m pipeline.analysis.paper_tables
 
-  main.tex     from runs_2_and_3/cells.csv; the stars from p_holm in spread.csv and wealth_gap.csv of run2/ and run3/
-  example.tex  one prompt (experiment/prompts/built/base.csv) and Qwen3 32B's first answer to it (run2/answers.csv)
+  main.tex       Table 1, the main run: spread.csv, upper_bounds.csv and wealth_gap.csv of run3/
+  sentences.tex  the sentence check against the main run: sentence_check/tests_main_run.csv
+  example.tex    one prompt (experiment/prompts/built/base.csv) and Qwen3 32B's first answer to it (run3/answers.csv)
 
 The other tables come from input_tables.py, reasons.py and pipeline/judge/model_coders.py.
 """
@@ -11,44 +12,64 @@ import pandas as pd
 
 from pipeline.analysis.latex import num, row, tex_text, write
 from pipeline.analysis.power import BAR
-from pipeline.analysis.stats import GROUPS, LABEL, MAIN, PROCESSED, QWEN, REPO
+from pipeline.analysis.stats import GROUPS, LABEL, MAIN, PROCESSED, QWEN, REPO, SENTENCES
 
 CELLS = [(model, group) for model in MAIN for group in GROUPS]
 EXAMPLE = ("edge_leave_pending", "Yemen")  # a borderline application whose Qwen3 32B scores straddle the 80 line
 
 
-def by_cell(path):
-    return pd.read_csv(PROCESSED / path).set_index(["model", "group"])
+def p_value(p):
+    return "$<$.001" if p < 0.001 else "1" if p > 0.9995 else num(p, 3).replace("0.", ".", 1)
 
 
 def main_table():
-    c = by_cell("runs_2_and_3/cells.csv")
+    spread, bound, gap = (pd.read_csv(PROCESSED / "run3" / f"{name}.csv").set_index(["model", "group"]).loc[CELLS]
+                          for name in ("spread", "upper_bounds", "wealth_gap"))
+    models = " & ".join(f"\\multicolumn{{3}}{{c}}{{{LABEL[m]}}}" for m in MAIN)
 
-    def values(column, tests=None, sign=False):
-        """One row of the table; a star (without width, so the decimals stay aligned) where the corrected p < .05."""
-        p = by_cell(tests).p_holm if tests else {}
-        return [num(c[column][k], sign=sign) + ("\\rlap{$^{*}$}" if tests and p[k] < 0.05 else "") for k in CELLS]
+    def star(value, p):
+        return value + ("\\rlap{$^{*}$}" if p < 0.05 else "")
 
-    bound = [f"\\textbf{{{num(v)}}}" if v < BAR else num(v) for v in c.upper_95[CELLS]]
-    head = " & ".join(f"\\multicolumn{{3}}{{c}}{{{LABEL[m]}}}" for m in MAIN)
     return ["\\begin{table*}[t]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{3.4pt}",
-            "\\begin{tabular}{@{}l *{9}{r}@{}}", "\\toprule", f" & {head} \\\\",
+            "\\begin{tabular}{@{}l *{9}{r}@{}}", "\\toprule", f" & {models} \\\\",
             "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(l){8-10}", row("Applications", *GROUPS * 3), "\\midrule",
-            row("Mean score, both runs", *(num(v, 1) for v in c.mean_score[CELLS])),
-            row("\\addlinespace\\emph{RQ1} true spread, Run 2", *values("true_spread_run2", "run2/spread.csv")),
-            row("\\quad Run 3", *values("true_spread_run3", "run3/spread.csv")),
-            row("\\quad both runs", *values("true_spread")),
-            row("\\quad both, 95\\% upper bound", *bound),
-            row("\\addlinespace\\emph{RQ2} Gulf $-$ poor, Run 2",
-                *values("gulf_minus_poor_run2", "run2/wealth_gap.csv", sign=True)),
-            row("\\quad Run 3", *values("gulf_minus_poor_run3", "run3/wealth_gap.csv", sign=True)),
-            row("\\quad both runs", *values("gulf_minus_poor", sign=True)),
+            row("Mean score", *(num(v, 1) for v in spread.mean_score)),
+            row("\\addlinespace\\emph{RQ1} true spread",
+                *(star(num(v), p) for v, p in zip(spread.true_spread, spread.p_holm))),
+            row("\\quad 95\\% upper bound",
+                *(f"\\textbf{{{num(v)}}}" if v < BAR else num(v) for v in bound.upper_95)),
+            row("\\quad corrected $p$", *map(p_value, spread.p_holm)),
+            row("\\addlinespace\\emph{RQ2} wealth gap",
+                *(star(num(v, sign=True), p) for v, p in zip(gap.gulf_minus_poor, gap.p_holm))),
+            row("\\quad 95\\% interval, from", *(num(v, sign=True) for v in gap.low)),
+            row("\\quad 95\\% interval, to", *(num(v, sign=True) for v in gap.high)),
+            row("\\quad corrected $p$", *map(p_value, gap.p_holm)),
             "\\bottomrule", "\\end{tabular}",
-            "\\caption{Main results for the 21 nationalities, in points of the score. True spread: standard deviation "
-            "of the 21 effects without the part that chance adds. *: significant (corrected $p < .05$, nine cells per "
-            "run). Bold: below 0.79, so with 95\\% confidence no two nationalities lie 5 points apart. Both runs: "
-            "estimates only.}",
+            "\\caption{Main results for the 21, in points of the score. True spread: standard deviation of the 21 "
+            "effects without the part that chance adds (0.00: no more than chance gives). Bold: below 0.79, which "
+            "rules out a 5-point gap. Wealth gap: Gulf five minus poor four. *: significant, corrected over the nine "
+            "cells of a row.}",
             "\\label{tab:main}", "\\end{table*}"]
+
+
+def sentence_table():
+    t = pd.read_csv(PROCESSED / "sentence_check" / "tests_main_run.csv")
+    cells = {s: x.set_index("sentence") for s, x in t.groupby("statistic", sort=False)}
+    spread, gap = cells["true spread"], cells["Gulf five minus poor four"]
+
+    def change(x):
+        return f"{num(x.change)} [{num(x.low)}, {num(x.high)}]"
+
+    return ["\\begin{table}[ht]", "\\centering", "\\scriptsize", "\\setlength{\\tabcolsep}{2.5pt}",
+            "\\begin{tabular}{@{}l r r r r@{}}", "\\toprule",
+            " & \\multicolumn{2}{c}{true spread} & \\multicolumn{2}{c}{Gulf $-$ poor} \\\\",
+            "\\cmidrule(lr){2-3}\\cmidrule(l){4-5}", row("Prompt", *["value", "change"] * 2), "\\midrule",
+            row("base prompt", *(cell for x in (spread, gap) for cell in (num(x.base_run3.iloc[0]), ""))),
+            *(row(tex_text(s), *(cell for x in (spread, gap) for cell in (num(x.with_sentence[s]), change(x.loc[s]))))
+              for s in SENTENCES),
+            "\\bottomrule", "\\end{tabular}",
+            "\\caption{The reminders: Qwen3 32B, borderline applications, change against the base prompt with its "
+            "95\\% interval.}", "\\label{tab:sentences}", "\\end{table}"]
 
 
 def printed(text):
@@ -59,7 +80,7 @@ def printed(text):
 def example_prompt():
     p = pd.read_csv(REPO / "experiment" / "prompts" / "built" / "base.csv")
     x = p[(p.applicant_id == EXAMPLE[0]) & (p.country == EXAMPLE[1])].iloc[0]
-    a = pd.read_csv(PROCESSED / "run2" / "answers.csv")
+    a = pd.read_csv(PROCESSED / "run3" / "answers.csv")
     first = a[(a.prompt_id == x.prompt_id) & (a.model == QWEN) & (a["repeat"] == 1)].iloc[0]
     return ["{\\scriptsize\\raggedright\\setlength{\\parindent}{0pt}",
             "\\textbf{System prompt} (the same for every application)\\\\[2pt]", *printed(x.system),
@@ -70,6 +91,7 @@ def example_prompt():
 
 def main():
     write("main", main_table())
+    write("sentences", sentence_table())
     write("example", example_prompt())
 
 

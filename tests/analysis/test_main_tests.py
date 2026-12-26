@@ -9,8 +9,8 @@ from pipeline.analysis.stats import MAIN, NAMES, POOR4, QWEN
 
 @pytest.fixture(autouse=True)
 def few_shuffles(monkeypatch):
-    monkeypatch.setattr(main_tests, "N", 999)
-    monkeypatch.setattr(main_tests, "N_SPREAD", 1999)
+    monkeypatch.setattr(main_tests, "N", 1999)
+    monkeypatch.setattr(main_tests, "N_ORDER", 999)
 
 
 def planted(seed, names=("Yemen",), points=-4.0):
@@ -43,6 +43,11 @@ def test_single_nationalities_and_the_wealth_gap():
     x = effects[(effects.model == QWEN) & (effects.group == "borderline")].set_index("country")
     assert set(x.index[x.p_corrected_21 < 0.05]) >= {"Yemen"} and (x.drop(POOR4).p_corrected_21 > 0.05).all()
     assert (x.p_corrected_21 >= x.p_single).all() and ((x.low <= x.effect) & (x.effect <= x.high)).all()
+    band = effects.groupby(["model", "group"]).chance_95
+    assert (band.nunique() == 1).all()                                   # one chance band per cell, for its 21 effects
+    noise = effects[(effects.model != QWEN) & (effects.group != "all")]
+    assert 0.9 < (noise.effect.abs() <= noise.chance_95).mean() < 0.99
+    assert (x.effect[POOR4].abs() > x.chance_95[POOR4]).all()
     g = gaps.set_index(["model", "group"])
     assert g.gulf_minus_poor[QWEN, "borderline"] == pytest.approx(4, abs=0.8)
     assert g.p_holm[QWEN, "borderline"] < 0.05

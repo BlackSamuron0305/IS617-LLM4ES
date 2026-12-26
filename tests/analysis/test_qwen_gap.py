@@ -36,7 +36,8 @@ def test_where_on_the_scale_the_gap_sits():
     Y[0, POOR] = 90                                                       # 5 points above the line
     Y[1, POOR] = 75                                                       # 20 points across it
     Y[2] = 60                                                             # everyone below it
-    (_, _, same, _), (_, _, other, names) = qwen_gap.grant_line(Y, np.array(["w", "x", "y", "z"]))
+    (_, _, same, _), (_, _, other, names), (_, what, on_x, _) = qwen_gap.grant_line(Y, np.array(["w", "x", "y", "z"]))
+    assert "on x," in what and on_x["value"] == 1000
     assert (same["value"], same["n"]) == (5 / 4, 3) and (other["value"], other["n"], names) == (5, 1, "x")
     assert same["value"] + other["value"] == pytest.approx(gulf_minus_poor(prompt_dev(Y)).mean())
     below, top = (numbers["value"] for _, _, numbers, _ in qwen_gap.on_the_scale(Y, 199))

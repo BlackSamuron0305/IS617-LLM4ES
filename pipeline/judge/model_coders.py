@@ -49,9 +49,9 @@ def table(models, humans=None):
         judge_against, who, label = judge_against + " and against the three authors", "who", "most of them"
     lines += ["\\bottomrule", "\\end{tabular}",
               f"\\caption{{The judge against {judge_against}, {who} labelled the same 155 reasons without seeing its "
-              "codes. $\\alpha$: agreement among the labellers \\citep{krippendorff2011computing}; the two models come "
+              "codes. $\\alpha$: agreement among the labellers \\citep{krippendorff2011computing}. The two models come "
               "from one family. F1 and $\\kappa$ \\citep{cohen1960coefficient}: the judge against the label "
-              f"{label} gave; band: F1 averaged over the four bands. The two nationality codes have too few cases (see "
+              f"{label} gave. Band: F1 averaged over the four bands. The two nationality codes have too few cases (see "
               "text).}", "\\label{tab:judge-check}", "\\end{table}"]
     return lines
 
