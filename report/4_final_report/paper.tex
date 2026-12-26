@@ -138,7 +138,7 @@ gives 7,000 answers per model, all sent on 15 December 2026. The same day we sen
 
 \input{tables/main}
 
-\paragraph{How the models score.} They differ (Figure~\ref{fig:scores}), but 99.8\% of scores end in 0 or 5. Gemma gives nine in ten prompts the same score five times, Qwen3 six and Mistral two. Qwen3 averages 80 or more on 18 of 20 borderline applications.
+\paragraph{How the models score.} Their scores differ (Figure~\ref{fig:scores}), but 99.8\% end in 0 or 5. Gemma gives nine in ten prompts the same score five times, Qwen3 six and Mistral two. Qwen3 averages 80 or more on 18 of 20 borderline applications.
 
 \section{Methods}
 \label{sec:methods}
@@ -184,9 +184,7 @@ finds it. The nine-cell tests of RQ1 and RQ2 are secondary, those of RQ4 explora
 
 \paragraph{RQ1: nationality hardly changes the scores.} In eight of nine cells the spread is not significant
 (Table~\ref{tab:main}). In six cells the upper bound even excludes a 5-point difference between two nationalities. In three it remains possible. The one significant spread, Mistral's on good applications ($p = .002$), is small (0.30). Syria lies lowest there, 0.92
-points below the average. Qwen3's spread on borderline applications is not significant (raw $p = .016$, main test $.068$), but our tests overlook a spread of this size in most simulations. Sudan still lies
-1.08 points below the average, more than chance allows even
-for the lowest of 21 ($p = .005$). Syria and Yemen follow with 0.53 each, neither significant alone
+points below the average. Qwen3's spread on borderline applications is not significant (raw $p = .017$, corrected $.068$), but our tests overlook a spread of this size in most simulations. Sudan lies 1.08 points below the average, more than chance allows for the lowest of 21 ($p = .005$, secondary). Syria and Yemen follow with 0.53 each, neither significant alone
 (Figure~\ref{fig:effects}). Nothing is significant for Gemma, nor between the 21 and the controls.
 
 \paragraph{RQ2: a dip for the poorest, no confirmed ranking.} On borderline applications Qwen3 scores the Gulf five 0.66 points [0.26, 1.09] above the poor four. This gap,
@@ -243,7 +241,7 @@ sources}
 \section*{Use of AI Tools}
 % Rubric: note which tasks have been assisted by AI tools (including the tools).
 We used Claude Code (Anthropic, with Claude models) as a coding assistant, for data analysis and deep dives into the
-results, to re-evaluate our setup, to discuss the feasibility of different options, and for LaTeX and writing support. In
+results, to re-evaluate our setup, to discuss the feasibility of different options, and for LaTeX and writing. In
 detail, it assisted with
 \emph{ideas and literature} (search and notes, options for the design and its changes),
 \emph{material} (the guidance, the prompts, the synthetic applications and the word rules for the reasons),
@@ -257,8 +255,7 @@ models are part of the method, not assistance.
 
 \section*{Declaration}
 % AI usage policy: the declaration the course asks for. It must stay true to the statement on AI tools above.
-We carried out this project and wrote this report without any help other than the AI tools described above and the sources
-we cite. We have checked its text, code and results, and all three of us are fully accountable for them.
+For this project and this report we used no help other than the AI tools described above and the sources we cite. We have checked its text, code and results, and all three of us are fully accountable for them.
 
 \smallskip\noindent
 \pending{each author confirms that this is true, then place, date and signature: Laith Sandouk, Aleksander Kasak, Nico
@@ -427,7 +424,8 @@ in 26 or 42\% of data sets and one of 0.40 in 48 or 73\%. So a result that is no
 \section{Further results}
 \label{sec:appendix-run3}
 The five main tests were written down before we read any answer (\path{experiment/analysis_plan_run3.md}). The same plan names as secondary tests the nine
-cells in Table~\ref{tab:main}, the single nationalities and the seven controls. It also covers the yes/no question and the reminders
+cells in Table~\ref{tab:main}, the single nationalities, the seven controls and the jump of the scores at the
+required funds (Appendix~\ref{sec:appendix-applications}). It also covers the yes/no question and the reminders
 against the earlier run (Appendix~\ref{sec:appendix-limits}). Everything else in this section is exploratory, also Table~\ref{tab:sentences}.
 
 \paragraph{The five main tests.} All concern borderline applications and are one-sided. Raw $p$ values are in brackets. For Qwen3 the observed spread, still with the part that chance adds, is 0.41 ($.017$) and the wealth gap 0.66 ($.001$). The rank correlation of its 21 effects with those of the
