@@ -240,8 +240,8 @@ def prompts_table(t):
             "of a true spread is beyond chance here (Holm over 63); Mistral's fall because its base value comes "
             "from the shared seeds (Appendix~\\ref{sec:appendix-runs}). $^\\ddagger$ one of the four reminders of RQ3. "
             "$^*$ raises the true spread of one model on good applications (Appendix~\\ref{sec:appendix-rq3}). The "
-            "purposes were written down before Run 1, but 13 of the 22, these four included, had been tried in our first "
-            "design; what follows ``Weak'' is our view afterwards.}",
+            "purposes were written down before Run 1, but 13 of the 22, these four included, had been tried in our "
+            "first design; what follows ``Weak'' is our view afterwards.}",
             "\\label{tab:prompts}", "\\end{table*}"]
 
 
