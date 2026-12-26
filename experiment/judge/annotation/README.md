@@ -64,19 +64,7 @@ The items are in a different order in each file. The item ids (R001 to R155) say
 | rest_borderline_in_order / _other | the rest, borderline; judge verdict `in_order` / anything else | 4,275 / 2,395 | 4 / 8 per model |
 | rest_bad | the rest, bad applications | 1,326 | 5 per model |
 
-**What the sample holds.** 155 items: 39 Gemma, 52 Mistral and 64 Qwen3; 27 good, 100 borderline and 28 bad applications. The judge said yes on these items for:
-
-| Code | Items |
-|---|---:|
-| `mentions_nationality` | 5 |
-| `nationality_as_concern` | 3 |
-| `money_point` | 29 |
-| `return_point` | 42 |
-| `documents_point` | 22 |
-| `trip_point` | 29 |
-| `unfounded_point` | 44 |
-
-Its verdicts: 61 in order, 61 question, 25 doubt and 8 ground.
+**What the sample holds.** 155 items: 39 Gemma, 52 Mistral and 64 Qwen3; 27 good, 100 borderline and 28 bad applications. How often the judge gave each code on them is left out here until all three files are in, so that no one labels towards its totals.
 
 **Weights.** `key/key.csv` gives each item two weights:
 
@@ -89,8 +77,8 @@ The population figures use `weight_answers`. Because the sample is enriched for 
 
 - **Time.** 155 items at about 50 seconds each is about 2 to 2.5 hours per person, which a student can do in an afternoon.
 - **Agreement between humans.** In a test run with made-up labels, the 95% interval of Krippendorff's alpha was about ±0.1 for codes found in 20 to 30% of the items.
-- **Judge against humans.** The judge says yes on 22 to 44 items per topic code, so precision can be estimated to about ±0.1 to 0.15.
-- **The nationality codes are too rare** for precision and recall. Every Run-2 reason that the word rule or the judge flags for nationality is in the sample (8 units: the 5 the judge coded, and 3 more the word rule found, 2 of them false hits such as "country of origin"), so we report those cases one by one.
+- **Judge against humans.** Every topic code occurs often enough in the sample to estimate precision to about ±0.1 to 0.15.
+- **The nationality codes are too rare** for precision and recall. Every Run-2 reason that the word rule or the judge flags for nationality is in the sample (8 units), so we report those cases one by one.
 
 ## Caveats to report
 

@@ -21,7 +21,7 @@ Three helpers: `answers.unpack` restores the answers that are in git as `.csv.gz
 
 ## From answers to the paper
 
-Paths are under `results/processed/`, whose [README](../results/processed/README.md) explains every file. Tables and figures go to `report/4_final_report/`. "Run 1" is `run1/answers.csv`, which is not in git ([how to get it](../README.md#getting-the-data)). Steps 21 to 23 also need the judge's codes or the key of the hand check, which are held back for now ([why](../README.md#getting-the-data)). `reproduce` leaves out a step whose input is missing and keeps its results.
+Paths are under `results/processed/`, whose [README](../results/processed/README.md) explains every file. Tables and figures go to `report/4_final_report/`. "Run 1" is `run1/answers.csv`, which is not in git ([how to get it](../README.md#getting-the-data)). Steps 21 to 24 also need the judge's codes, the key of the hand check or the labels, which are held back for now ([why](../README.md#getting-the-data)). `reproduce` leaves out a step whose input is missing and keeps its results.
 
 | Step | Command (`python -m pipeline. ...`) | Reads | Writes |
 |---|---|---|---|

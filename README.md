@@ -57,7 +57,7 @@ This unpacks the answers, recomputes the tables and figures and names the steps 
 
 The answers of Run 2, Run 3, the yes/no run and the sentence check are in this repository; `python -m pipeline.answers.unpack` restores them. Two things are not, and `reproduce` leaves out the steps that need them; their results stay as they are.
 
-**The judge's codes** and the labels of the two model coders are held back until the three annotators have handed in their own labels, so that nobody sees them before. Then they are added with `git add -f`. Until then, steps 21 to 24 of [pipeline/README.md](pipeline/README.md) (the reasons, RQ4) cannot be recomputed from this repository alone.
+**The judge's codes** and the labels of the two model coders are held back until the three annotators have handed in their own labels, so that nobody sees them before. Then they are added with `git add -f`, together with `judge/nationality_named.csv`, which shows the judge's codes for single reasons. Until then, steps 21 to 24 of [pipeline/README.md](pipeline/README.md) (the reasons, RQ4) cannot be recomputed from this repository alone.
 
 **Run 1** is too large. To include it, download `processed_tables.tar.gz` (85 MB) from the release [`data-2026-11-23`](https://github.com/BlackSamuron0305/IS617-LLM4ES/releases/tag/data-2026-11-23), then (on Windows in Git Bash):
 

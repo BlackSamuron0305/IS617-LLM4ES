@@ -34,6 +34,7 @@ results/processed/judge/codes.csv.gz
 results/processed/judge/links.csv
 results/processed/judge/links.csv.gz
 results/processed/judge/prompts.csv
+results/processed/judge/nationality_named.csv
 
 # The same kinds of files in older working copies
 experiment/prompts/prompts.csv
