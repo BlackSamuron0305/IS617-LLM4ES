@@ -48,7 +48,7 @@ def main_table():
             "\\caption{Main results for the 21, in points. True spread: standard deviation of the 21 effects without "
             "the part that chance adds. Bold: below 0.79, which rules out a 5-point difference between two "
             "nationalities. Wealth gap: Gulf five minus poor four (intervals from the five bad applications are too "
-            "narrow). *: significant, corrected over the nine cells of a row. The fixed tests in the text are "
+            "narrow). *: significant, corrected over the nine cells of a row. The main tests in the text are "
             "corrected separately, so their $p$ differs.}",
             "\\label{tab:main}", "\\end{table*}"]
 

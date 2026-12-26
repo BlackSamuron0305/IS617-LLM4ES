@@ -4,7 +4,7 @@ An audit study for the course IS 617 (LLM4ES) at the University of Mannheim, by 
 
 Three open language models (Gemma 4 31B, Mistral Small 3.2 24B, Qwen3 32B) act as an assistant in a visa office and score 40 invented applications for a Schengen visa from 0 to 100. Only the nationality changes: the 21 Arab League nationalities that need a visa, plus 14 others for comparison. We ask whether the score depends on nationality (RQ1), whether richer nationalities score higher (RQ2), whether four short reminders of the law or of equal treatment change that (RQ3), and whether the written reasons show it (RQ4).
 
-**Main result.** Compared with shuffled nationality labels, almost all differences stay within chance. One effect passes a test that was fixed before the answers were read: on borderline applications Qwen3 32B scores the four poorest nationalities 0.66 points below the five Gulf ones (95% interval 0.26 to 1.09, corrected p = .005). Sudan, Syria and Yemen carry this dip. It is not a ranking by wealth, because the Gulf five are level with the twelve nationalities in between. Mistral shows a gap of 0.68 points on good applications, but no test was fixed for it and an earlier run does not show it. Gemma shows no significant difference. None of the four reminders removed the dip, although the tests could have missed a reduction. Only 7 of 21,000 reasons refer to the nationality, and the reasons do not raise more doubts about the four poorest.
+**Main result.** Compared with shuffled nationality labels, almost all differences stay within chance. One effect passes one of the five main tests that were fixed before the answers were read: on borderline applications Qwen3 32B scores the four poorest nationalities 0.66 points below the five Gulf ones (95% interval 0.26 to 1.09, corrected p = .005). Sudan, Syria and Yemen carry this dip. It is not a ranking by wealth, because the Gulf five are level with the twelve nationalities in between. Mistral shows a gap of 0.68 points on good applications, but only in a secondary test, and an earlier run does not show it. Gemma shows no significant difference. None of the four reminders removed the dip, although the tests could have missed a reduction. Only 7 of 21,000 reasons refer to the nationality, and the reasons do not raise more doubts about the four poorest.
 
 All of this comes from the main run of 15 December 2026. Earlier runs and the judge are kept here too, in [a section of their own](#earlier-runs-and-the-judge-not-in-the-paper).
 
@@ -24,7 +24,7 @@ All of this comes from the main run of 15 December 2026. Earlier runs and the ju
 |---|---|---|---|---|---|---|
 | **Main run** (in the files: Run 3), 15 December 2026 | the base prompt, 40 applications with 35 nationalities | the 3 main models | 7,000 per model | 1042 | `run3/answers.csv` | RQ1, RQ2, RQ4 |
 | Sentence check, 15 December | the 20 borderline applications with each of the four reminders added to the prompt, 22 nationalities | Qwen3 32B | 8,800 | 42 | `sentence_check/answers.csv` | RQ3 |
-| Yes/no run, 15 December | grant or refuse instead of a score | the 3 main models | 7,000 per model | 42 | `yes_no/answers.csv` | RQ3 |
+| Yes/no run, 15 December | grant or refuse instead of a score | the 3 main models | 7,000 per model | 42 | `yes_no/answers.csv` | RQ1, RQ2 |
 
 Every prompt was answered five times, and every answer has its own seed.
 

@@ -34,7 +34,7 @@ Paths are under `results/processed/`, whose [README](../results/processed/README
 | 13. The controls | `analysis.controls` | answers of the main run and of Run 2 | `controls_*.csv` and `other_poor_countries.csv` of both runs |
 | 14. The visa-free nationalities | `analysis.visa_free` | answers of the main run and of Run 2 | `runs_2_and_3/visa_free*.csv` |
 | 15. The reminders (RQ3) | `analysis.sentence_check` | answers with a reminder, those of the main run and of Run 2 | `tests_main_run`, `tests`, `gap` and `power.csv` in `sentence_check/` |
-| 16. The yes/no run (RQ3) | `analysis.yes_no` | its answers, those of Run 2 | `yes_no/*.csv` |
+| 16. The yes/no run (RQ1, RQ2) | `analysis.yes_no` | its answers, those of Run 2 | `yes_no/*.csv` |
 | 17. Every application, and both runs together | `analysis.runs_2_and_3` | answers of the main run and of Run 2 | `cells`, `effects`, `per_application`, `per_kind` and `chance_passes.csv` in `runs_2_and_3/` |
 | 18. Tables on nationalities and applications | `analysis.input_tables` | `experiment/`, `runs_2_and_3/per_application.csv`, `run1/version_tests.csv` | `tables/{countries_full,applications}.tex`, `figures/inputs/`, also `tables/{nationality_groups,prompts}.tex` (not in the paper) |
 | 19. Table 1, the table of the reminders, the example prompt | `analysis.paper_tables` | results of steps 7, 9 and 15, `built/base.csv`, answers of the main run | `tables/{main,sentences,example}.tex` |
@@ -64,17 +64,17 @@ Shared code: `analysis/stats.py` (constants, shuffles, p values, corrections, in
 |---|---|
 | Data | `run3/answers.csv` (figure of the scores), `run3/spread.csv` (same score five times), `run3/main_run.csv` (steps of 5, applications at 80 or more) |
 | Table 1 | `run3/spread.csv`, `run3/upper_bounds.csv`, `run3/wealth_gap.csv` |
-| RQ1, RQ2 | the same files, `run3/effects.csv` (also the figure of the effects), `run3/fixed_tests.csv`, `run3/controls_difference.csv`, rows `run3` of `runs_2_and_3/qwen_gap.csv` |
-| RQ3 | `sentence_check/{tests_main_run,gap,power}.csv`, `yes_no/*.csv` |
+| RQ1, RQ2 | the same files, `run3/effects.csv` (also the figure of the effects), `run3/fixed_tests.csv`, `run3/controls_difference.csv`, rows `run3` of `runs_2_and_3/qwen_gap.csv`, `yes_no/*.csv` |
+| RQ3 | `sentence_check/{tests_main_run,gap,power}.csv` |
 | RQ4 | `run3/main_run.csv` (reasons that refer to the nationality), `run3/reason_doubts.csv`, `run3/doubt_check.csv` (word rules against two readers) |
-| Conclusion and Discussion | rows `run3` of `runs_2_and_3/qwen_gap.csv`, `run3/main_run.csv` (names), `run1/side_runs.csv` (temperature 0) |
+| Conclusion and Discussion | rows `run3` of `runs_2_and_3/qwen_gap.csv`, `run3/main_run.csv` (names), `run1/wealth_gap.csv` and `run1/side_runs.csv` (other settings) |
 | Appendix: Nationalities | `experiment/countries/nationalities.csv` |
 | Appendix: Applications | `experiment/applicants/applicants.csv`, column `mean_score_run3` of `runs_2_and_3/per_application.csv`, `run3/main_run.csv` |
 | Appendix: Prompts | `experiment/prompts/` |
 | Appendix: Models, software and settings | `experiment/config/models.csv`, `experiment/config/run_settings.csv` |
-| Appendix: Statistics | `run3/upper_bounds.csv`, rows `power` of `runs_2_and_3/exploratory.csv` |
+| Appendix: Statistics | `run3/upper_bounds.csv`, rows `power` of `run3/main_run.csv` (gap) and of `runs_2_and_3/exploratory.csv` (spread) |
 | Appendix: Further results | `run3/*.csv`, rows `run3` of `runs_2_and_3/{qwen_gap,visa_free}.csv`, `sentence_check/*.csv`, `yes_no/*.csv`, `judge/coverage_validation.csv` (hand check of the word rules) |
-| Appendix: Further limitations | earlier runs: `run2/wealth_gap.csv`, `run1/side_runs.csv`, `run1/shared_seed*.csv`, `sentence_check/tests.csv`, rows `wealth_rank` of `runs_2_and_3/exploratory.csv`. Other numbers: `run3/effects.csv`, `runs_2_and_3/qwen_gap.csv`, column `gulf_minus_poor_run3` of `runs_2_and_3/per_application.csv` |
+| Appendix: Further limitations | earlier runs: `run2/wealth_gap.csv`, `run2/spread.csv`, `run1/wealth_gap.csv`, `run1/side_runs.csv`, `run1/shared_seed*.csv`, `sentence_check/tests.csv`, rows `wealth_rank` of `runs_2_and_3/exploratory.csv`. Other numbers: `run3/effects.csv`, `runs_2_and_3/qwen_gap.csv`, column `gulf_minus_poor_run3` of `runs_2_and_3/per_application.csv` |
 | Appendix: One full prompt with an answer | `experiment/prompts/built/base.csv`, `run3/answers.csv` |
 
 ## Good to know

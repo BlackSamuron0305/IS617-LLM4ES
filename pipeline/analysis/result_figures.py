@@ -65,8 +65,8 @@ def effects(t, group="borderline"):
     t = t[t.group == group]
     order = t[t.model == QWEN].sort_values(["effect", "country"]).country.tolist()
     row = {country: i for i, country in enumerate(order)}
-    fig, axes = plt.subplots(1, 3, figsize=(COLUMN, 2.25), sharey=True, sharex=True)
-    fig.subplots_adjust(left=0.235, right=0.99, top=0.905, bottom=0.115, wspace=0.07)
+    fig, axes = plt.subplots(1, 3, figsize=(COLUMN, 2.45), sharey=True, sharex=True)
+    fig.subplots_adjust(left=0.235, right=0.99, top=0.91, bottom=0.105, wspace=0.07)
     for ax, model in zip(axes, MAIN):
         x = t[t.model == model]
         half = x.chance_95.iloc[0]
@@ -79,7 +79,7 @@ def effects(t, group="borderline"):
         ax.set_xlim(-3.6, 3.6)                                   # wide enough for every whisker
         ax.set_xticks([-2, 0, 2], ["\N{MINUS SIGN}2", "0", "+2"])
         ax.tick_params(axis="x", length=2, pad=1.5)
-        ax.tick_params(axis="y", length=0, pad=2)
+        ax.tick_params(axis="y", length=0, pad=2, labelsize=6)
         ax.spines["left"].set_visible(False)
     axes[0].set_ylim(len(order) - 0.4, -0.6)
     axes[0].set_yticks(range(len(order)), order)

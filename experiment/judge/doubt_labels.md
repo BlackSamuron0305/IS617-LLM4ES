@@ -6,6 +6,8 @@ The paper counts doubts in the reasons with fixed word rules (`pipeline/judge/co
 - **Readers.** Two Claude models, started from Claude Code (reader 1: Claude Opus 5.6, reader 2: Claude Sonnet 5.6). No person has labelled these reasons. The readers saw only the masked reasons in random order, not the model, the application, the nationality, the result of the word rules or each other's labels.
 - **Labels.** `results/processed/run3/doubt_labels.csv`, one row per answer. `pipeline/analysis/main_run.py` compares them with the word rules and writes `results/processed/run3/doubt_check.csv`.
 
+- **For a person.** `doubt_sheet.csv` holds the first 40 of these reasons in the same order as `doubt_labels.csv`, with an empty column `doubt`. Whoever fills it in should not look at `doubt_labels.csv` before. It is not filled in yet.
+
 What the readers were asked:
 
 > For each item answer one question: does the reason raise at least one doubt about the application?
