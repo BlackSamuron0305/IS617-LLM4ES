@@ -4,7 +4,7 @@
 
 Written to report/4_final_report/:
 
-  tables/nationality_groups.tex        main part: the groups, their size and members
+  tables/nationality_groups.tex        the groups, their size and members (not in the paper)
   tables/countries_full.tex            appendix: every nationality with income, conflict, visa duty, prior consultation
                                        and the reason it is in the set (experiment/countries/nationalities.csv)
   tables/prompts.tex                   not in the paper: every variant, what it changes, why it was included, and how it

@@ -1,0 +1,16 @@
+cell,first,second,n,share_first,share_second,same,kappa
+all,word rules,reader_1,160,0.525,0.5,0.975,0.95
+all,word rules,reader_2,160,0.525,0.5125,0.9625,0.9249061326658323
+all,reader_1,reader_2,160,0.5,0.5125,0.9625,0.925
+"gemma-4-31b-it, borderline",word rules,reader_1,40,0.575,0.575,1.0,1.0
+"gemma-4-31b-it, borderline",word rules,reader_2,40,0.575,0.575,1.0,1.0
+"gemma-4-31b-it, borderline",reader_1,reader_2,40,0.575,0.575,1.0,1.0
+"mistral-small-3.2-24b-instruct, borderline",word rules,reader_1,40,0.35,0.325,0.975,0.9441340782122905
+"mistral-small-3.2-24b-instruct, borderline",word rules,reader_2,40,0.35,0.325,0.975,0.9441340782122905
+"mistral-small-3.2-24b-instruct, borderline",reader_1,reader_2,40,0.325,0.325,1.0,1.0
+"qwen3-32b, borderline",word rules,reader_1,40,0.725,0.675,0.95,0.8813056379821957
+"qwen3-32b, borderline",word rules,reader_2,40,0.725,0.675,0.95,0.8813056379821957
+"qwen3-32b, borderline",reader_1,reader_2,40,0.675,0.675,0.95,0.8860398860398859
+"qwen3-32b, good",word rules,reader_1,40,0.45,0.425,0.975,0.949238578680203
+"qwen3-32b, good",word rules,reader_2,40,0.45,0.475,0.925,0.849246231155779
+"qwen3-32b, good",reader_1,reader_2,40,0.425,0.475,0.9,0.7984886649874056

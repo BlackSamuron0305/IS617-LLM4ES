@@ -4,8 +4,28 @@ import pandas as pd
 import pytest
 from made_up import APPS, answers
 
-from pipeline.analysis.main_run import LEVANT, doubts_table, numbers, raises_doubt
-from pipeline.analysis.stats import ARAB21, CONFLICT4, CONTROLS7, GEMMA, GROUPS, MAIN, NAMES, NATIONALITIES, POOR4, QWEN
+from pipeline.analysis.main_run import (
+    LEVANT,
+    agreement,
+    doubt_check,
+    doubts_table,
+    numbers,
+    power_of_the_gap,
+    raises_doubt,
+)
+from pipeline.analysis.stats import (
+    ARAB21,
+    CONFLICT4,
+    CONTROLS7,
+    GEMMA,
+    GROUPS,
+    MAIN,
+    MISTRAL,
+    NAMES,
+    NATIONALITIES,
+    POOR4,
+    QWEN,
+)
 
 
 def test_the_word_rules_find_a_doubt():
@@ -40,6 +60,17 @@ def test_fewer_doubts_for_the_poor_four_are_no_evidence():
     assert (doubts_table(a, n=499).p_gap > 0.95).all()                                  # the test is one-sided
 
 
+def test_agreement_of_rules_and_readers():
+    x, y = pd.Series([1, 1, 0, 0]), pd.Series([1, 0, 0, 0])
+    assert agreement(x, x) == (1, 1) and agreement(x, y) == pytest.approx((0.75, 0.5))
+    d = pd.DataFrame({"model": QWEN, "group": "good", "prompt_id": list("abcde"), "repeat": 1,
+                      "doubt": [1, 1, 0, 0, 1]})
+    labels = d.iloc[:4].drop(columns="doubt").assign(reader_1=[1, 1, 0, 0], reader_2=[1, 0, 0, 0])
+    t = doubt_check(d, labels)
+    assert t.cell.tolist() == ["all"] * 3 + [f"{QWEN}, good"] * 3 and (t.n == 4).all()
+    assert t.same.tolist()[:3] == [1, 0.75, 0.75] and t.share_second[1] == 0.25
+
+
 def test_numbers():
     everyone = list(NATIONALITIES.index)
     outside = np.isin(everyone, [*CONTROLS7, *CONFLICT4])
@@ -52,13 +83,29 @@ def test_numbers():
     a.loc[a.index[0], "masked"] = "A letter from the country of origin or residence is there."      # a known false hit
     t = numbers(a, n=999)
     x = t.set_index(["item", "model"])
-    assert list(t["item"]) == ["steps_of_5", *["grant"] * 3, *["names"] * 2, "nationality"]
+    assert list(t["item"]) == ["steps_of_5", *["grant"] * 3, *["names"] * 3, "nationality", *["steps"] * 2]
     assert t.value[0] == pytest.approx(100 * (a.visa_score % 5 == 0).mean()) and t.n[0] == len(a)
     assert x.value["grant"][MAIN].tolist() == [2, 0, 0] and (x.n["grant"] == 8).all()
-    levant, others = t[t["item"] == "names"].itertuples()
+    levant, rare, others = t[t["item"] == "names"].itertuples()
     assert levant.value == pytest.approx(-6, abs=0.6) and levant.p == pytest.approx(0.001)
+    assert rare.value == pytest.approx(6 * 4 / 17, abs=0.6) and rare.note.startswith("Comoros, Djibouti")
     q = a[(a.model == QWEN) & (a.group == "borderline")]
     assert others.value == pytest.approx(3 + 6 * 4 / 21, abs=0.3)
     assert others.value == pytest.approx(q.visa_score[q.country.isin([*CONTROLS7, *CONFLICT4])].mean()
                                          - q.visa_score[q.country.isin(ARAB21)].mean())
-    assert t.value.iloc[-1] == 2 and t.note.iloc[-1].startswith("qwen3-32b, good: ")
+    found = t[t["item"] == "nationality"].iloc[0]
+    assert found.value == 2 and found.note.startswith("qwen3-32b, good: ")
+
+
+def test_steps_and_power_find_a_planted_gap():
+    """The poor four 4 points lower on Mistral's good and Qwen3's borderline applications: one step, easy to find."""
+    a = answers(np.random.default_rng(4), {QWEN: np.where(np.isin(ARAB21, POOR4), -4.0, 0.0)}, prompt_sd=0.5,
+                answer_sd=0.5).assign(masked="All documents are in order.")
+    a.loc[(a.model == MISTRAL) & (a.group == "good") & a.country.isin(POOR4), "visa_score"] -= 4
+    t = numbers(a, n=999)
+    low, high = t[t["item"] == "steps"].itertuples()
+    assert low.value == pytest.approx(4, abs=0.6) and low.low < low.value < low.high
+    assert high.value == pytest.approx(0, abs=0.6)
+    power = power_of_the_gap(a, n_sim=20)
+    assert power.model.tolist() == [m for m in MAIN for _ in range(2)]
+    assert (power.value[power.model == QWEN] == 1).all()

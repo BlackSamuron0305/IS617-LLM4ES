@@ -64,7 +64,7 @@ one_family,run2,1.424,qwen3-32b,bad,0.08702912970870291,1.0,gulf_minus_poor
 one_family,run3,1.5741410356127559,qwen3-32b,bad,0.25221747782522175,1.0,spread
 one_family,run3,1.552,qwen3-32b,bad,0.05502944970550294,1.0,gulf_minus_poor
 names,both,-0.04044117647058825,qwen3-32b,borderline,0.7804921950780492,,"Jordan, Lebanon, Palestine, Syria minus the other 17"
-names,both,0.05476190476190368,qwen3-32b,borderline,,,eleven non-Arab nationalities that need a visa minus the 21
+names,both,0.05476190476190368,qwen3-32b,borderline,,,eleven non-Arab that need a visa minus the 21
 power,run2,0.2045,qwen3-32b,borderline,,,"true spread 0.3, at .05/4; prompts moved; 2000 data sets"
 power,run2,0.328,qwen3-32b,borderline,,,"true spread 0.3, at .05/4; single answers moved; 2000 data sets"
 power,run3,0.26,qwen3-32b,borderline,,,"true spread 0.3, at .05/4; prompts moved; 2000 data sets"

@@ -2,24 +2,32 @@
 
     python -m pipeline.analysis.main_run
 
-Reads run3/answers.csv. Writes to results/processed/run3/:
+Reads run3/answers.csv and run3/doubt_labels.csv. Writes to results/processed/run3/:
 
-  main_run.csv        one number per row: item, value, p, n, note
+  main_run.csv        one number per row: item, model, value, low, high, p, n, note
                         steps_of_5   % of the scores that are multiples of 5, all 35 nationalities
                         grant        borderline applications with a mean score of 80 or more over the 21, per model
                         names        Qwen3 32B, borderline (exploratory): Jordan, Lebanon, Palestine and Syria minus the
-                                     other 17 (two-sided), as many of the applicants' names are more common there; and
-                                     the eleven non-Arab nationalities that need a visa minus the 21
+                                     other 17 (two-sided), as many of the applicants' names are more common there; the
+                                     same for Comoros, Djibouti, Mauritania and Somalia, where we expect them least;
+                                     and the eleven non-Arab nationalities that need a visa minus the 21
                         nationality  reasons that refer to the applicant's nationality, all 35: the word rule of
                                      hand_check.py without the false hits listed in reasons.py
+                        steps        Mistral, good applications (exploratory): the middle twelve minus the poor four and
+                                     the Gulf five minus the middle twelve, one-sided
+                        power        share of simulated data sets in which the test of the wealth gap finds Qwen3 32B's
+                                     gap on the borderline applications, at .05/9, as in exploratory.py
   reason_doubts.csv   RQ4 (exploratory), per model and kind of application: % of the reasons for the 21 that raise at
                       least one doubt, by the word rules of pipeline/judge/coverage.py (no language model); for the poor
                       four and the Gulf five; is the share higher for the poor four (one-sided), do the 21 shares spread
                       more than chance? 100,000 whole-prompt shuffles, Holm over the nine cells
+  doubt_check.csv     do the word rules agree with the two readers of doubt_labels.csv (two Claude models, blind; see
+                      experiment/judge/doubt_labels.md)? Share of the same answer and Cohen's kappa for every pair
 """
 import numpy as np
 import pandas as pd
 
+from pipeline.analysis.power import simulate
 from pipeline.analysis.reasons import FALSE_HITS, masked
 from pipeline.analysis.stats import (
     ARAB21,
@@ -28,6 +36,8 @@ from pipeline.analysis.stats import (
     GROUPS,
     GULF,
     MAIN,
+    MIDDLE,
+    MISTRAL,
     NAMES,
     NATIONALITIES,
     POOR,
@@ -37,16 +47,20 @@ from pipeline.analysis.stats import (
     SEED,
     deviations,
     difference_test,
+    gulf_minus_poor,
     holm,
     load,
     matrix,
     null_effects,
+    prompt_dev,
     pval,
+    scores,
 )
 from pipeline.judge.coverage import code_reason
 from pipeline.judge.hand_check import NATIONALITY_WORDS
 
 LEVANT = np.isin(NAMES, ["Jordan", "Lebanon", "Palestine", "Syria"])
+RARE = np.isin(NAMES, ["Comoros", "Djibouti", "Mauritania", "Somalia"])
 COUNTED = {"point", "vague", "other"}                       # a doubt of its own, not one that repeats the clause before
 
 
@@ -80,28 +94,72 @@ def numbers(a, n=100_000):
     means = x21.groupby(["model", "applicant_id"]).visa_score.mean()
     q = a[(a.model == QWEN) & (a.group == "borderline")]
     D = deviations(matrix(q)[0])
-    test = difference_test(D, LEVANT, ~LEVANT, n)
     null = null_effects(D, n, np.random.default_rng(SEED))
-    two_sided = pval(null[:, LEVANT].mean(1) - null[:, ~LEVANT].mean(1), test["value"], two_sided=True)
+    by_name = [{"item": "names", "model": QWEN, "value": D[:, four].mean() - D[:, ~four].mean(), "n": len(D),
+                "p": pval(null[:, four].mean(1) - null[:, ~four].mean(1), D[:, four].mean() - D[:, ~four].mean(),
+                          two_sided=True), "note": f"{', '.join(NAMES[four])} minus the other 17"}
+               for four in (LEVANT, RARE)]
     others = q[q.country.isin([*CONTROLS7, *CONFLICT4])].visa_score.mean() - q[q.country.isin(ARAB21)].visa_score.mean()
     named = a[a.masked.str.contains(NATIONALITY_WORDS) & ~a.masked.str.contains(FALSE_HITS)]
+    good = deviations(matrix(a[(a.model == MISTRAL) & (a.group == "good")])[0])
+    steps = {"middle twelve minus poor four": difference_test(good, MIDDLE, POOR, n),
+             "Gulf five minus middle twelve": difference_test(good, GULF, MIDDLE, n)}
     return pd.DataFrame([
         {"item": "steps_of_5", "value": 100 * (a.visa_score % 5 == 0).mean(), "n": len(a)},
         *({"item": "grant", "model": m, "value": (means[m] >= 80).sum(), "n": len(means[m])} for m in MAIN),
-        {"item": "names", "model": QWEN, "value": test["value"], "p": two_sided, "n": len(D),
-         "note": "Jordan, Lebanon, Palestine, Syria minus the other 17"},
+        *by_name,
         {"item": "names", "model": QWEN, "value": others, "note": "eleven non-Arab that need a visa minus the 21"},
         {"item": "nationality", "value": len(named), "n": len(a),
          "note": f"{', '.join(sorted(set(named.model)))}, {', '.join(sorted(set(named.group)))}: "
-                 + ", ".join(sorted(named.country))}])[["item", "model", "value", "p", "n", "note"]]
+                 + ", ".join(sorted(named.country))},
+        *({"item": "steps", "model": MISTRAL, "value": t["value"], "low": t["low"], "high": t["high"], "p": t["p"],
+           "n": len(good), "note": f"good applications, {what}"} for what, t in steps.items()),
+    ])[["item", "model", "value", "low", "high", "p", "n", "note"]]
+
+
+def power_of_the_gap(d, n_sim=2000, n_perm=999):
+    """d: the answers for the 21. How often is a gap as large as Qwen3 32B's found on each model's borderline
+    applications? Once with all answers of a prompt moved together, once with every answer moved on its own."""
+    cells = {m: scores(d[(d.model == m) & (d.group == "borderline")])[0] for m in MAIN}
+    gap = gulf_minus_poor(prompt_dev(cells[QWEN]).mean(0))
+    rows = []
+    for m in MAIN:
+        for together, moved in [(True, "prompts moved"), (False, "single answers moved")]:
+            p = simulate(cells[m], "poor_down", gap, "gulf_minus_poor", n_sim, n_perm, np.random.default_rng(SEED),
+                         together=together)[0]
+            rows.append({"item": "power", "model": m, "value": np.mean(p <= 0.05 / 9), "n": n_sim,
+                         "note": f"poor four lower by {gap:.2f}, at .05/9, {moved}"})
+    return pd.DataFrame(rows)
+
+
+def agreement(x, y):
+    """Share of equal answers and Cohen's kappa of two columns of 0 and 1."""
+    same, p, q = (x == y).mean(), x.mean(), y.mean()
+    chance = p * q + (1 - p) * (1 - q)
+    return same, (same - chance) / (1 - chance)
+
+
+def doubt_check(d, labels):
+    """d: answers with the column doubt from the word rules; labels: doubt_labels.csv."""
+    t = labels.merge(d, on=["model", "group", "prompt_id", "repeat"], validate="one_to_one")
+    assert len(t) == len(labels)
+    cells = [("all", t), *((f"{m}, {g}", x) for (m, g), x in t.groupby(["model", "group"]))]
+    pairs = [("doubt", "reader_1"), ("doubt", "reader_2"), ("reader_1", "reader_2")]
+    return pd.DataFrame([{"cell": cell, "first": a.replace("doubt", "word rules"), "second": b, "n": len(x),
+                          "share_first": x[a].mean(), "share_second": x[b].mean(),
+                          **dict(zip(("same", "kappa"), agreement(x[a], x[b])))}
+                         for cell, x in cells for a, b in pairs])
 
 
 def main():
     a = load("run3", list(NATIONALITIES.index))
     a = a.assign(masked=masked(a))
-    numbers(a).to_csv(PROCESSED / "run3" / "main_run.csv", index=False)
     d = a[a.country.isin(ARAB21)]
-    doubts_table(d.assign(doubt=raises_doubt(d))).to_csv(PROCESSED / "run3" / "reason_doubts.csv", index=False)
+    pd.concat([numbers(a), power_of_the_gap(d)]).to_csv(PROCESSED / "run3" / "main_run.csv", index=False)
+    d = d.assign(doubt=raises_doubt(d))
+    doubts_table(d).to_csv(PROCESSED / "run3" / "reason_doubts.csv", index=False)
+    labels = pd.read_csv(PROCESSED / "run3" / "doubt_labels.csv")
+    doubt_check(d, labels).to_csv(PROCESSED / "run3" / "doubt_check.csv", index=False)
 
 
 if __name__ == "__main__":

@@ -42,7 +42,8 @@ Every table here is written by the script named in [pipeline/README.md](../../pi
 | `other_poor_countries.csv` | the poor four against six non-Arab nationalities that are poor or in conflict |
 | `run2/smallest_effects.csv`, `run2/standard_tests.csv` | the smallest effect each test finds four times in five; analysis of variance, Friedman's test, mixed model |
 | `run3/fixed_tests.csv` | the five tests fixed before the main run was read (`experiment/analysis_plan_run3.md`) |
-| `run3/main_run.csv` | single numbers of the paper: scores in steps of 5, borderline applications at 80 or more, the comparison by names, reasons that refer to the nationality |
+| `run3/main_run.csv` | single numbers of the paper: scores in steps of 5, borderline applications at 80 or more, the comparison by names, reasons that refer to the nationality, the steps by wealth on Mistral's good applications, the power for a gap as large as Qwen3 32B's |
+| `run3/doubt_labels.csv`, `run3/doubt_check.csv` | do the word rules agree with two blind readers (Claude models) on 160 reasons? How: `experiment/judge/doubt_labels.md` |
 | `run3/reason_doubts.csv` | RQ4: how many reasons raise a doubt, for the 21, the poor four and the Gulf five? Is the share higher for the poor four, and does it differ between the 21? |
 
 **Only Run 1** (`run1/`)

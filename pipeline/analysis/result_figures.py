@@ -31,7 +31,7 @@ BANDS = [(0, 20, "refuse"), (20, 50, "close\nexamination"), (50, 80, "normal\nex
 def scores(a):
     """Share of the answers to one group of applications at each score, per model."""
     use(TEXT)
-    fig, axes = plt.subplots(3, 1, figsize=(COLUMN, 1.55), sharex=True)
+    fig, axes = plt.subplots(3, 1, figsize=(COLUMN, 1.5), sharex=True)
     fig.subplots_adjust(left=0.135, right=0.99, top=0.865, bottom=0.165, hspace=0.2)
     values = np.arange(0, 101, 5)
     for ax, model in zip(axes, MAIN):
@@ -65,7 +65,7 @@ def effects(t, group="borderline"):
     t = t[t.group == group]
     order = t[t.model == QWEN].sort_values(["effect", "country"]).country.tolist()
     row = {country: i for i, country in enumerate(order)}
-    fig, axes = plt.subplots(1, 3, figsize=(COLUMN, 2.5), sharey=True, sharex=True)
+    fig, axes = plt.subplots(1, 3, figsize=(COLUMN, 2.25), sharey=True, sharex=True)
     fig.subplots_adjust(left=0.235, right=0.99, top=0.905, bottom=0.115, wspace=0.07)
     for ax, model in zip(axes, MAIN):
         x = t[t.model == model]

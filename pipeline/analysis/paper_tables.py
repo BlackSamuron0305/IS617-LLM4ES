@@ -45,10 +45,11 @@ def main_table():
             row("\\quad 95\\% interval, to", *(num(v, sign=True) for v in gap.high)),
             row("\\quad corrected $p$", *map(p_value, gap.p_holm)),
             "\\bottomrule", "\\end{tabular}",
-            "\\caption{Main results for the 21, in points of the score. True spread: standard deviation of the 21 "
-            "effects without the part that chance adds (0.00: no more than chance gives). Bold: below 0.79, which "
-            "rules out a 5-point gap. Wealth gap: Gulf five minus poor four. *: significant, corrected over the nine "
-            "cells of a row.}",
+            "\\caption{Main results for the 21, in points. True spread: standard deviation of the 21 effects without "
+            "the part that chance adds. Bold: below 0.79, which rules out a 5-point difference between two "
+            "nationalities. Wealth gap: Gulf five minus poor four (intervals from the five bad applications are too "
+            "narrow). *: significant, corrected over the nine cells of a row. The fixed tests in the text are "
+            "corrected separately, so their $p$ differs.}",
             "\\label{tab:main}", "\\end{table*}"]
 
 
@@ -68,8 +69,9 @@ def sentence_table():
             *(row(tex_text(s), *(cell for x in (spread, gap) for cell in (num(x.with_sentence[s]), change(x.loc[s]))))
               for s in SENTENCES),
             "\\bottomrule", "\\end{tabular}",
-            "\\caption{The reminders: Qwen3 32B, borderline applications, change against the base prompt with its "
-            "95\\% interval.}", "\\label{tab:sentences}", "\\end{table}"]
+            "\\caption{The reminders (texts: Appendix~\\ref{sec:appendix-prompts}). Qwen3 32B, borderline "
+            "applications, change against the base prompt with its 95\\% interval.}",
+            "\\label{tab:sentences}", "\\end{table}"]
 
 
 def printed(text):

@@ -41,7 +41,7 @@ The paper reports the main run. It mentions the earlier runs only briefly, mainl
 - **Run 1** shared its seed between nationalities, which made some of them answer alike and produced a false effect (`run1/shared_seed*.csv`). It is also the only run with all 22 variants of the prompt.
 - **Run 2** suggested the five tests that were then fixed for the main run. Qwen3 32B's gap on borderline applications was 1.04 points there (main run: 0.66), Mistral's gap on good applications 0.13 (main run: 0.68). `runs_2_and_3/cells.csv` shows both runs side by side.
 - **The judge** has not been checked by people yet. The paper reads the reasons with fixed word rules instead (`pipeline/judge/coverage.py`).
-- The pipeline still writes three tables on this material that the paper does not use: `prompts.tex`, `reasons.tex` and `judge_check.tex` in `report/4_final_report/tables/`.
+- The pipeline still writes tables that the paper does not use: `prompts.tex`, `reasons.tex`, `judge_check.tex` and `nationality_groups.tex` in `report/4_final_report/tables/`.
 
 ## Words that differ from the paper
 
