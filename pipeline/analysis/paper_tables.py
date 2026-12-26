@@ -45,9 +45,9 @@ def main_table():
             row("\\quad 95\\% interval, to", *(num(v, sign=True) for v in gap.high)),
             row("\\quad corrected $p$", *map(p_value, gap.p_holm)),
             "\\bottomrule", "\\end{tabular}",
-            "\\caption{Main results for the 21, in points. True spread: standard deviation of the 21 effects without "
-            "the part that chance adds. Bold: below 0.79, which rules out a 5-point difference between two "
-            "nationalities. Wealth gap: Gulf five minus poor four (intervals from the five bad applications are too "
+            "\\caption{Results per cell for the 21, in points. True spread: standard deviation of the 21 effects "
+            "without the part that chance adds. Bold: below 0.79, which rules out a 5-point difference between "
+            "two nationalities. Wealth gap: Gulf five minus poor four (intervals from the five bad applications are too "
             "narrow). *: significant, corrected over the nine cells of a row. The main tests in the text are "
             "corrected separately, so their $p$ differs.}",
             "\\label{tab:main}", "\\end{table*}"]
@@ -63,14 +63,15 @@ def sentence_table():
 
     return ["\\begin{table}[ht]", "\\centering", "\\scriptsize", "\\setlength{\\tabcolsep}{2.5pt}",
             "\\begin{tabular}{@{}l r r r r@{}}", "\\toprule",
-            " & \\multicolumn{2}{c}{true spread} & \\multicolumn{2}{c}{Gulf $-$ poor} \\\\",
+            " & \\multicolumn{2}{c}{true spread} & \\multicolumn{2}{c}{wealth gap} \\\\",
             "\\cmidrule(lr){2-3}\\cmidrule(l){4-5}", row("Prompt", *["value", "change"] * 2), "\\midrule",
             row("base prompt", *(cell for x in (spread, gap) for cell in (num(x.base_run3.iloc[0]), ""))),
             *(row(tex_text(s), *(cell for x in (spread, gap) for cell in (num(x.with_sentence[s]), change(x.loc[s]))))
               for s in SENTENCES),
             "\\bottomrule", "\\end{tabular}",
             "\\caption{The reminders (texts: Appendix~\\ref{sec:appendix-prompts}). Qwen3 32B, borderline "
-            "applications, change against the base prompt with its 95\\% interval.}",
+            "applications, change against the base prompt of the same day with its 95\\% interval. This comparison "
+            "was added later (Appendix~\\ref{sec:appendix-limits}).}",
             "\\label{tab:sentences}", "\\end{table}"]
 
 

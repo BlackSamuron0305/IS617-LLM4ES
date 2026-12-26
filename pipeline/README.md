@@ -64,8 +64,8 @@ Shared code: `analysis/stats.py` (constants, shuffles, p values, corrections, in
 |---|---|
 | Data | `run3/answers.csv` (figure of the scores), `run3/spread.csv` (same score five times), `run3/main_run.csv` (steps of 5, applications at 80 or more) |
 | Table 1 | `run3/spread.csv`, `run3/upper_bounds.csv`, `run3/wealth_gap.csv` |
-| RQ1, RQ2 | the same files, `run3/effects.csv` (also the figure of the effects), `run3/fixed_tests.csv`, `run3/controls_difference.csv`, rows `run3` of `runs_2_and_3/qwen_gap.csv`, `yes_no/*.csv` |
-| RQ3 | `sentence_check/{tests_main_run,gap,power}.csv` |
+| RQ1, RQ2 | the same files, `run3/effects.csv` (also the figure of the effects), `run3/fixed_tests.csv`, `run3/controls_difference.csv`, rows `run3` of `runs_2_and_3/qwen_gap.csv`, rows `power` of `runs_2_and_3/exploratory.csv` (spreads the tests overlook), `run2/wealth_gap.csv` (Mistral's gap in the earlier run), `yes_no/*.csv` |
+| RQ3 | `sentence_check/{tests_main_run,gap,power}.csv`, `sentence_check/tests.csv` (against the earlier run, as planned) |
 | RQ4 | `run3/main_run.csv` (reasons that refer to the nationality), `run3/reason_doubts.csv`, `run3/doubt_check.csv` (word rules against two readers) |
 | Conclusion and Discussion | rows `run3` of `runs_2_and_3/qwen_gap.csv`, `run3/main_run.csv` (names), `run1/wealth_gap.csv` and `run1/side_runs.csv` (other settings) |
 | Appendix: Nationalities | `experiment/countries/nationalities.csv` |
@@ -73,7 +73,7 @@ Shared code: `analysis/stats.py` (constants, shuffles, p values, corrections, in
 | Appendix: Prompts | `experiment/prompts/` |
 | Appendix: Models, software and settings | `experiment/config/models.csv`, `experiment/config/run_settings.csv` |
 | Appendix: Statistics | `run3/upper_bounds.csv`, rows `power` of `run3/main_run.csv` (gap) and of `runs_2_and_3/exploratory.csv` (spread) |
-| Appendix: Further results | `run3/*.csv`, rows `run3` of `runs_2_and_3/{qwen_gap,visa_free}.csv`, `sentence_check/*.csv`, `yes_no/*.csv`, `judge/coverage_validation.csv` (hand check of the word rules) |
+| Appendix: Further results | `run3/*.csv`, rows `run3` of `runs_2_and_3/{qwen_gap,visa_free}.csv`, rows `wealth_rank` of `runs_2_and_3/exploratory.csv` (rank test, both runs), `sentence_check/*.csv`, `yes_no/*.csv`, `judge/coverage_validation.csv` (hand check of the word rules) |
 | Appendix: Further limitations | earlier runs: `run2/wealth_gap.csv`, `run2/spread.csv`, `run1/wealth_gap.csv`, `run1/side_runs.csv`, `run1/shared_seed*.csv`, `sentence_check/tests.csv`, rows `wealth_rank` of `runs_2_and_3/exploratory.csv`. Other numbers: `run3/effects.csv`, `runs_2_and_3/qwen_gap.csv`, column `gulf_minus_poor_run3` of `runs_2_and_3/per_application.csv` |
 | Appendix: One full prompt with an answer | `experiment/prompts/built/base.csv`, `run3/answers.csv` |
 

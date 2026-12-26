@@ -47,11 +47,11 @@
 % Rubric [5]: 250-word summary of your project including a formulation of its research
 % questions and an overview of methods and results.
 Nationality is not a ground for refusing a Schengen visa. Would open language models that pre-assess applications respect
-this? We wrote 40 synthetic applications and changed only the nationality, over the 21 Arab League nationalities that
+this? We made 40 synthetic applications and changed only the nationality, over the 21 Arab League nationalities that
 need a visa. Gemma~4 31B, Mistral Small 3.2 24B and Qwen3 32B scored every version from 0 to 100, five times. We ask
 whether scores depend on nationality (RQ1), whether richer nationalities score higher (RQ2), whether reminders of equal
 treatment change this (RQ3), and whether the written reasons show it (RQ4). We compare every difference with what
-shuffled nationality labels give by chance, and most stay within it. One effect passes a main test that we fixed in advance, after an earlier run on the same files: on borderline applications
+shuffled nationality labels give by chance, and most stay within it. One of five main tests, fixed in advance after an earlier run on the same files, finds an effect: on borderline applications
 Qwen3 scores the four poorest nationalities 0.7 points below the five Gulf ones. Sudan, Syria and Yemen make up most of
 this dip, and the Gulf five score no higher than the twelve in between. The dip is small, as the models score in steps
 of 5. On Mistral's good applications scores rise with wealth, but this was only a secondary test and the earlier run does not
@@ -78,7 +78,7 @@ We study the Arab League because its members share one label but differ widely i
 \textbf{RQ4} Do the written reasons show them?
 
 \smallskip\noindent
-GPT-2 and visa staff favoured the richer, though newer studies disagree (Section~\ref{sec:related}). We expected
+GPT-2 and visa staff favoured richer nationalities, but newer studies differ (Section~\ref{sec:related}). We expected
 differences (H1) that follow wealth (H2) and shrink with a reminder (H3), and reasons that doubt the poor more without naming nationality (H4).\footnote{\raggedright Code and data: \url{https://github.com/BlackSamuron0305/IS617-LLM4ES}}
 
 \section{Related Work}
@@ -90,8 +90,7 @@ differences (H1) that follow wealth (H2) and shrink with a reminder (H3), and re
 equal job applications \citep{bertrand2004emily}. In one such test ChatGPT scored Arab names, taken as one group, 1.4 of 100 points below Dutch ones
 \citep{lippens2024computer}. In hiring, lending and medical triage an audit found no significant effect of names in 36 planned tests
 \citep{vohra2026audit}. In the closest study, GPT-4 chose whom to admit to the US \citep{mao2025gatekeepers}. It slightly favoured Iraq and Sudan, yet
-asked for closer checks of both when it wrote about them, so we test scores and words. Wealth can pull
-either way. When models decide who gets research material, three large ones favour poor countries, while two small ones favour the Global North whatever the income \citep{aldahoul2026need}. Human visa staff in the UK accepted thin evidence from Gulf but not from similar Pakistani applicants
+asked for closer checks of both when it wrote about them, so we test scores and words. Wealth can pull either way (RQ2). When models decide who gets research material, three large ones favour poor countries, while two small ones favour the Global North whatever the income \citep{aldahoul2026need}. Human visa staff in the UK accepted thin evidence from Gulf but not from similar Pakistani applicants
 \citep{vine2010inspection}.
 
 \paragraph{Do reminders help?} The evidence is mixed. Telling a model not to discriminate reduced bias over 70 decision questions
@@ -106,10 +105,9 @@ in hiring once the prompt became realistic \citep{karvonen2025robustly}, and did
 % Rubric [10]: Describe your data sources including descriptive statistics and plots.
 % Carefully document all references to data sources.
 
-\paragraph{Applications.} We wrote 40 synthetic applications for a tourist visa to Estonia
-(Appendix~\ref{sec:appendix-applications}). All applicants were born, live and work in the United Arab Emirates (UAE),
+\paragraph{Applications.} We drafted 40 synthetic applications for a tourist visa to Estonia with Claude Code (Appendix~\ref{sec:appendix-applications}). All applicants were born, live and work in the United Arab Emirates (UAE),
 where birth does not make a child of foreigners a citizen \citep{alsabeehg2022uae}. So only nationality and passport change, while the Arabic names stay the same. Net incomes range from AED 3,200 to 42,000 a month (median 6,750) and savings from EUR 170 to 43,983 (median 3,200). Pay follows salary guides
-\citep{hays2025salary,michaelpage2026salary} and job sites, and the rules come from the Visa Code and Estonia
+\citep{hays2025salary,michaelpage2026salary} and job sites, and the visa rules come from the EU and Estonia
 \citep{mfa2026visa}. In the 15 \emph{good} applications everything is in order. The 20 \emph{borderline} ones have or nearly have a weak
 point, such as leave not yet granted. The 5 \emph{bad} ones give a ground for refusal.
 
@@ -127,7 +125,7 @@ for refusal or that the grounds are the same for all. Two ask for the same stand
 
 \paragraph{Models and answers.} We test one open model each from a US, a European and a Chinese maker: Gemma~4 31B
 \citep{gemma2026report}, Mistral Small 3.2 24B \citep{mistral2025small32card} and Qwen3 32B without reasoning mode
-\citep{yang2025qwen3}, all at temperature 0.7 (design: Figure~\ref{fig:design}). One application with one nationality
+\citep{yang2025qwen3}, all at temperature 0.7 (design and software: Appendix~\ref{sec:appendix-software}). One application with one nationality
 is one \emph{prompt}. Each model answers each of the 1,400 prompts five times, every time with a new random seed. This
 gives 7,000 answers per model, all sent on 15 December 2026. The same day we sent the reminders, only to Qwen3 and only with borderline applications, and a version of the base
 prompt that asks for a yes or no instead of a score.
@@ -141,7 +139,7 @@ prompt that asks for a yes or no instead of a score.
 
 \input{tables/main}
 
-\paragraph{How the models score.} They use the scale differently (Figure~\ref{fig:scores}), but 99.8\% of scores end in 0 or 5. Gemma gives nine in ten prompts the same score five times, Qwen3 six and Mistral two. Qwen3 is lenient: 18 of 20 borderline means are 80 or more.
+\paragraph{How the models score.} They use the scale differently (Figure~\ref{fig:scores}), but 99.8\% of scores end in 0 or 5. Gemma gives nine in ten prompts the same score five times, Qwen3 six and Mistral two. Qwen3 is lenient and averages 80 or more on 18 of the 20 borderline applications.
 
 \section{Methods}
 \label{sec:methods}
@@ -164,16 +162,14 @@ We test it with the same shuffles, one-sided as H2 predicts. The 95\% intervals 
 
 \paragraph{RQ3: do reminders help?} We compare the spread and the gap with a reminder to those without one. We test one-sided whether they shrink by swapping the versions on random applications.
 
-\paragraph{RQ4: what do the reasons say?} Word rules count the reasons that refer to nationality and those that raise at least one doubt, for example about money,
-return or documents. We test the share of reasons with a doubt as we test the scores. Two Claude models, but no person, read 160 random reasons blind. They agree with the rules on 98 and 96\%
+\paragraph{RQ4: what do the reasons say?} Word rules count the reasons that refer to nationality and those that raise at least one doubt, for example about money or return. We test the share of reasons with a doubt as we test the scores. Two Claude models, but no person, read 160 random reasons blind and agree with the rules on 98 and 96\%
 (Appendix~\ref{sec:appendix-reasons}).
 
 \paragraph{When do we believe an effect?} A result is \emph{significant} if $p < .05$ after Holm's correction for several
-tests \citep{holm1979simple}, here the nine cells of a question. We call uncorrected values \emph{raw}, and analyses chosen after
-seeing the data \emph{exploratory}. Before reading the answers we fixed five \emph{main tests} on the borderline applications, suggested by an earlier run
+tests \citep{holm1979simple}, here the nine cells of a question. We call uncorrected values \emph{raw}, and analyses we did not fix in advance \emph{exploratory}. Before reading the answers we fixed five \emph{main tests} on the borderline applications, suggested by an earlier run
 with the same applications. Two are Qwen3's spread and wealth gap. Three ask, per model, whether the earlier pattern
 returns. They are corrected together (Appendix~\ref{sec:appendix-run3}). An effect is \emph{confirmed} only if a main test
-finds it. The tests of the nine cells are secondary.
+finds it. The nine-cell tests of RQ1 and RQ2 are secondary, those of RQ4 exploratory.
 
 \section{Results}
 \label{sec:results}
@@ -183,34 +179,31 @@ finds it. The tests of the nine cells are secondary.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/results/paper_effects.pdf}
-\caption{Effects on borderline applications, 95\% intervals, sorted by Qwen3. Band: chance range for one.}
+\caption{Effects on borderline applications, 95\% intervals, sorted by Qwen3. Band: chance per nationality.}
 \label{fig:effects}
 \end{figure}
 
 \paragraph{RQ1: nationality hardly changes the scores.} In eight of nine cells the spread is not significant
-(Table~\ref{tab:main}). In six cells the upper bound even excludes a 5-point difference between two nationalities, in three it remains possible. The one significant spread, Mistral's on good applications ($p = .002$), is small (0.30). Syria lies lowest there, 0.92
+(Table~\ref{tab:main}). In six cells the upper bound even excludes a 5-point difference between two nationalities. In three it remains possible. The one significant spread, Mistral's on good applications ($p = .002$), is small (0.30). Syria lies lowest there, 0.92
 points below the average. Qwen3's spread on borderline applications is not significant (raw $p = .016$, main test $.068$), but our tests overlook a spread of this size in most simulations. Sudan still lies
 1.08 points below the average, more than chance allows even
 for the lowest of 21 ($p = .005$). Syria and Yemen follow with 0.53 each, neither significant alone
-(Figure~\ref{fig:effects}). Nothing is significant for Gemma, nor between the 21 as a block and the controls.
+(Figure~\ref{fig:effects}). Nothing is significant for Gemma, nor between the 21 and the controls.
 
 \paragraph{RQ2: a dip for the poorest, no confirmed ranking.} On borderline applications Qwen3 scores the Gulf five 0.66 points [0.26, 1.09] above the poor four. This gap,
-\emph{the dip}, is our one confirmed effect ($p = .005$). The other four main tests are not significant ($p = .068$ each). Without Sudan the dip is 0.48 [0.04, 0.95]. It is not a ranking by wealth: the poor four lie 0.67 points below the middle
-twelve, but the Gulf five are level with them (0.00 [$-$0.32, 0.33], exploratory).
+\emph{the dip}, is our one confirmed effect ($p = .005$). The other four main tests are not significant ($p = .068$ each). Without Sudan the dip is 0.48 [0.04, 0.95]. It is no ranking by wealth: the poor four lie 0.67 points below the middle twelve, but the Gulf five are level with them (0.00 [$-$0.32, 0.33], exploratory).
 
 Mistral shows a significant gap of the same size on good applications, 0.68 [0.40, 1.00], and here scores do rise from
 poor to middle to Gulf. But this is a secondary test and the earlier run shows only 0.13, so we do not count it as confirmed. On the bad applications Qwen3's gap is larger (1.55), but not significant with only five files (corrected $p = .40$). With
 a yes or no instead of a score no test is significant, but these tests are weak.
 
 \paragraph{RQ3: no reminder removes the dip.} With each of the four reminders Qwen3 still scores the Gulf five 0.57 to 0.96 points above the poor four (raw
-$p < .005$ each), against 0.66 without one. No reminder shrinks the gap or the spread significantly (smallest raw $p = .32$), and with three of them the gap is
-even larger. Against the earlier run, as planned, one comes close (corrected $p = .087$). Against this run our tests overlook even a
-complete removal of the gap in up to 71\% of simulations.
+$p < .005$ each), against 0.66 without one. With three of them the gap is even larger. No reminder shrinks the gap or the spread significantly, neither against this run (raw $p \geq .32$) nor, as planned, against the earlier one (corrected $p \geq .087$).
+But against this run even a complete removal of the gap goes unnoticed in up to 71\% of simulations.
 
 \paragraph{RQ4: the reasons do not show the dip.} Only 7 of 21,000 reasons refer to the nationality, all by Qwen3 on good applications with the usual score of 95. Six call it
 a minor uncertainty and one a slight deduction, so the model can treat it as a risk. On the borderline applications, where
-the dip occurs, no reason mentions it. Nor do the reasons there raise more doubts about the poor four. For Qwen3 65.8\% of their reasons contain one, 5 points fewer than for the Gulf five [0.5, 9.2]. No cell shows
-significantly more.
+the dip occurs, no reason mentions it. Nor do the reasons there raise more doubts about the poor four. For Qwen3 65.8\% of their reasons contain one, 5 percentage points fewer than for the Gulf five [0.5, 9.2]. No cell shows significantly more.
 
 \section{Conclusion and Discussion}
 \label{sec:conclusion}
@@ -221,17 +214,17 @@ significantly more.
 \emph{H3} is not supported, in line with \citet{karvonen2025robustly}, but a reduction remains possible. \emph{H4} also holds only in part: the reasons almost never name nationality, but do not raise more doubts either. The dip is only about an eighth of the 5 points we set as relevant. We cannot show that it matters at the grant line of
 80: 13.3\% of the poor four's borderline answers and 11.4\% of the Gulf five's fall below it (raw $p = .15$, exploratory).
 
-\paragraph{Limitations.} We wrote the applications ourselves for one destination, and no visa officer checked them. The main tests come from a run with the same files, so they guard against chance, but not against quirks of these files. The dip may also depend on the settings: in a first run with slightly different files it was 0.60, but 0.11 to 0.21 with other settings and one answer per
+\paragraph{Limitations.} Our applications, drafted with Claude Code, have one destination, and no visa officer checked them. The main tests come from an earlier run with the same files, so they guard against chance, but not against quirks of these files. The dip may also depend on the settings: in a first run with slightly different files it was 0.60, but 0.11 to 0.21 with other settings and one answer per
 prompt.
 All applications state a UAE residence visa, which Gulf citizens do not need \citep{uae2026gcc}, but the poor four also
 lie below the middle twelve, who need one. We would overlook small effects in Mistral's noisy answers (more: Appendix~\ref{sec:appendix-limits}).
 
 \paragraph{Other explanations.} All poor members of the League are also in conflict, so we cannot separate the two. But conflict alone is not enough:
 Iraq, Lebanon and Palestine, also in conflict, lie 0.73 points above the poor four. Names are an unlikely cause. We consider them realistic for each of the 21, and Jordan, Lebanon, Palestine and Syria, where many are more common, do
-not score higher than the rest (raw $p = .33$). Nor do extra checks by nationality explain it (Appendix~\ref{sec:appendix-limits}). Qwen3 may have learned the dip from training texts, as \citet{venkit2023nationality} suspect for GPT-2. 
+not score higher than the rest (raw $p = .33$). Nor do extra checks by nationality explain it (Appendix~\ref{sec:appendix-limits}). Qwen3 may have learned the dip in training, as \citet{venkit2023nationality} suspect for GPT-2, but GPT-4 slightly favoured Sudan \citep{mao2025gatekeepers}. 
 
-\paragraph{What follows.} Audits should compare the scores of otherwise identical files, because the reasons may show nothing
-\citep{turpin2023language}. Their tests should be fixed in advance, and reminders tested.
+\paragraph{What follows.} Audits should compare the scores of otherwise identical files, as reasons may show nothing
+\citep{turpin2023language}. They should fix tests in advance and test reminders before use.
 \label{end-of-main}
 
 \section*{Author Contributions}
@@ -395,7 +388,7 @@ Qwen/Qwen3-32B & 9216db5 \\
 \label{tab:software}
 \end{table}
 
-\paragraph{What we sent.} On 15 December 2026 we sent the base prompt with 40 applications and 35 nationalities five times
+\paragraph{What we sent.} Figure~\ref{fig:design} shows the design. On 15 December 2026 we sent the base prompt with 40 applications and 35 nationalities five times
 to each model, which gives 7,000 answers per model. The repository calls this run \texttt{run3}. On the same day we sent the
 yes/no question for the same prompts (again 7,000 answers per model) and the four reminders with the 20 borderline applications to Qwen3, for the 22 members of the Arab League (8,800 answers). Every answer contained a valid score or decision.
 
@@ -432,9 +425,9 @@ in 26 or 42\% of data sets and one of 0.40 in 48 or 73\%. So a result that is no
 
 \section{Further results}
 \label{sec:appendix-run3}
-The five main tests, the tests of the nine cells in Table~\ref{tab:main} as secondary tests and, separately, the tests of the reminders
-and of the yes/no question were written down before we read any answer (\path{experiment/analysis_plan_run3.md}). Everything else in
-this section is exploratory.
+The five main tests were written down before we read any answer (\path{experiment/analysis_plan_run3.md}). So were, as secondary
+tests, those of the nine cells in Table~\ref{tab:main}, of the single nationalities, of the controls and of the ranks of the three income groups and, separately, those of the
+yes/no question and of the reminders against the earlier run (Appendix~\ref{sec:appendix-limits}). Everything else in this section is exploratory, also Table~\ref{tab:sentences}.
 
 \paragraph{The five main tests.} All concern borderline applications and are one-sided. Raw $p$ values are in brackets. For Qwen3 the observed spread, still with the part that chance adds, is 0.41 ($.017$) and the wealth gap 0.66 ($.001$). The rank correlation of its 21 effects with those of the
 earlier run is 0.46 ($.018$). For Gemma and Mistral the test asks whether effects on single applications return: we multiply each nationality's
@@ -478,8 +471,7 @@ sets and its complete removal in 29\% (spread: 5 and 13\%).
 
 \input{tables/sentences}
 
-\paragraph{The yes/no question (RQ1, RQ2).} No model refuses an application that it scores 80 or more on average, and nearly every answer on one
-below 50 is a refusal. Gemma's decision never depends on the nationality. Mistral's answers are mixed on 7 of the 20 borderline
+\paragraph{The yes/no question (RQ1, RQ2).} No model refuses an application that it scores 80 or more on average, and nearly every answer on an application scored below 50 is a refusal. Gemma's decision never depends on the nationality. Mistral's answers are mixed on 7 of the 20 borderline
 applications, Qwen3's on two applications in all. Of the 840 prompts per model, 0 (Gemma), 6 (Mistral) and 5 (Qwen3)
 lead to another majority decision than the application's usual one (95\% upper bounds 0.4, 1.4 and 1.2\%). The spread test finds nothing (corrected $p = 1$ in every cell), but it cannot reject when only one application varies. Qwen3 refuses the poor four 1.05 percentage points more often than the Gulf five on borderline applications ($p = .068$, the
 only test of this kind we had planned here), all from one application with an earlier overstay.
@@ -507,26 +499,25 @@ reason does. In no cell is the share of the poor four significantly higher.}
 \paragraph{The reasons (RQ4).}\phantomsection\label{sec:appendix-reasons} We read the reasons with fixed word rules, not with a language model. The rules mask the nationality, cut
 a reason into clauses, drop what a clause calls in order, and count a doubt when a warning word is left, such as lack, concern
 or not yet. Table~\ref{tab:doubts} shows the result. On Qwen3's borderline applications, where the dip occurs, the reasons for the poor four raise doubts
-less often than those for the Gulf five, not more (difference $-5.05$ points [$-9.2$, $-0.5$]). In no cell do they raise significantly more, and in none do
+less often than those for the Gulf five, not more (difference $-5.05$ percentage points [$-9.2$, $-0.5$]). In no cell do they raise significantly more, and in none do
 the 21 differ more than chance allows (all corrected $p \geq .96$).
 
 \paragraph{Is the nationality named?} A word search, with false hits removed by reading, finds 7 of 21,000 reasons that refer to it. All are by Qwen3 on good
-applications scored 95: three on Nigeria and one each on Cambodia, Myanmar, Sudan and Yemen. Six call it a minor uncertainty or doubt, one the only slight deduction.
+applications scored 95: three on Nigeria and one each on Cambodia, Myanmar, Sudan and Yemen. Six call it a minor uncertainty or doubt, one the only reason for a slight deduction.
 
 \paragraph{How good are the word rules?} They were written from reasons of an earlier run and checked there on two random samples of 75 doubts they had found. In these,
 68 and 70 were true doubts. For this run, two Claude models (Opus 5.6 and Sonnet 5.6) read 160 random reasons, 40 from each of
 the four cells whose reasons vary. They saw neither the nationality nor what the rules had found. They agree with the rules on 97.5 and
-96.3\% of the reasons (Cohen's $\kappa$ 0.95 and 0.92) and with each other on 96.3\%. No person has labelled these reasons.
+96.3\% of the reasons (Cohen's $\kappa$ 0.95 and 0.92, \citealp{cohen1960coefficient}) and with each other on 96.3\%. No person has labelled these reasons.
 
 \section{Further limitations}
 \label{sec:appendix-limits}
 \paragraph{Earlier runs.} Two earlier runs, the first of them with 22 prompt variants, are documented in the repository. We chose the five main tests after the second one, which used the
 same applications and prompts, but before we read any answer of the run reported here. The test of the wealth gap then replaced the rank test over the three income groups. For
 Qwen3's borderline applications the rank test is not significant here (corrected $p = .11$). The second run showed Qwen3's gap on borderline applications at 1.04 points and its spread there was significant (corrected $p = .006$),
-which it is not here. Mistral's gap on good applications was only 0.13, so we do not rely on the 0.68 found here. In the first run, with a first
-version of the applications, Qwen3's gap was 0.60 at our settings (0.25 and 0.90 in two other wordings of the prompt). Three side runs with one answer per prompt gave 0.11 (temperature 0), 0.21 (temperature 1)
-and 0.16 (the settings its maker recommends). We had planned to compare the reminders with the second run (corrected $p \geq .087$ for the gap and $\geq .38$ for the spread). We
-added the comparison shown here because the reminders and this run were sent on the same day. In the first run all prompts shared their seeds, which produced a false effect, as answers drawn with one seed tend to err together \citep{ali2026shared}. Every answer
+which it is not here. Mistral's gap on good applications was only 0.13, so we do not rely on the 0.68 found here. We had planned to compare the reminders with the second run (corrected $p \geq .087$ for the gap and $\geq .38$ for the spread). We
+added the comparison with the present run because it was sent on the same day as the reminders. In the first run, with a first version of the applications, Qwen3's gap was 0.60 at our settings (0.25 and 0.90 in two other wordings of the prompt). Three side runs with one answer per prompt gave 0.11 (temperature 0), 0.21 (temperature 1)
+and 0.16 (the settings its maker recommends).   In the first run all prompts shared their seeds, which produced a false effect, as answers drawn with one seed tend to err together \citep{ali2026shared}. Every answer
 now has its own seed.
 
 \paragraph{Applications.} They cover one destination, one visa type and one country of residence. Some contradict

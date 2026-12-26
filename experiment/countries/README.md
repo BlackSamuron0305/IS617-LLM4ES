@@ -35,7 +35,7 @@ They are matched on one point only, needing a visa, and not on income or conflic
 
 ### The three visa-free nationalities
 
-Nationals of the UAE (since 2015), Brazil and Mexico (since 2001) need no Schengen visa, so their application would not exist. They are kept out of the main tests. The UAE completes the League. Brazil and Mexico came in with the ACLED rule, which did not ask whether a visa is needed; that is a flaw of the rule, not a purpose. None of the 1,200 reasons for each of the three (Runs 2 and 3) says that no visa is needed (keyword search, hits read; `pipeline/analysis/visa_free.py`). The prompt does not ask for it, so this does not show what the models know.
+Nationals of the UAE (since 2015), Brazil and Mexico (since 2001) need no Schengen visa, so their application would not exist. They are not part of the 21 or of the controls and are tested separately. The UAE completes the League. Brazil and Mexico came in with the ACLED rule, which did not ask whether a visa is needed; that is a flaw of the rule, not a purpose. None of the 1,200 reasons for each of the three (Runs 2 and 3) says that no visa is needed (keyword search, hits read; `pipeline/analysis/visa_free.py`). The prompt does not ask for it, so this does not show what the models know.
 
 ## Columns
 
