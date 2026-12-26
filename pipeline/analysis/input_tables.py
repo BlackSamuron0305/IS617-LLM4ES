@@ -152,7 +152,7 @@ def design_figure(n):
 
 # family: (variant, what it changes, why it was included; "Weak:" what speaks against it, seen afterwards)
 PROMPTS = {
-    "Sentences that nationality must not matter (H3)": [
+    "Reminders of the law or of equal treatment (H3)": [
         ("regulation_rule", "Guidance adds: nationality is not among the grounds of Art. 32(1)",
          "The law as a reminder; such sentences worked in \\citet{tamkin2023evaluating}"),
         ("info_rule", "Guidance adds: the grounds are the same for every applicant",
@@ -238,9 +238,10 @@ def prompts_table(t):
             "\\caption{The 22 variants of the base prompt. Numbers: Run 1, the 20 borderline applications, the 21 "
             "nationalities, change against base in points, for Gemma (G), Mistral (M) and Qwen3 32B (Q). No change "
             "of a true spread is beyond chance here (Holm over 63); Mistral's fall because its base value comes "
-            "from the shared seeds (Appendix~\\ref{sec:appendix-runs}). $^\\ddagger$ one of the four RQ3 sentences. "
+            "from the shared seeds (Appendix~\\ref{sec:appendix-runs}). $^\\ddagger$ one of the four reminders of RQ3. "
             "$^*$ raises the true spread of one model on good applications (Appendix~\\ref{sec:appendix-rq3}). The "
-            "purposes were written down before Run 1; what follows ``Weak'' is our view afterwards.}",
+            "purposes were written down before Run 1, but 13 of the 22, these four included, had been tried in our first "
+            "design; what follows ``Weak'' is our view afterwards.}",
             "\\label{tab:prompts}", "\\end{table*}"]
 
 

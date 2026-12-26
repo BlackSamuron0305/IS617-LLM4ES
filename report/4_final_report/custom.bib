@@ -1,3 +1,10 @@
+% Bibliography of paper.tex: only the entries the paper cites, each checked against arXiv, Crossref, the publisher or the
+% source page. The full literature library (334 entries) is in git history:
+%   git show e5f6f7f:report/4_final_report/custom.bib
+% acl_natbib links the title to the doi, else the arXiv eprint, else the url; it does not print them.
+
+% ---------------------------------------------------------------- Related work
+
 @article{bowen2025measuring,
   author  = {Bowen, Donald E. and Price, S. McKay and Stein, Luke C. D. and Yang, Ke},
   title   = {Generative {AI} and the Evolution of Mortgage Underwriting: Measuring and Mitigating Racial Disparities},
@@ -5,14 +12,6 @@
   year    = {2026},
   doi     = {10.1007/s11146-026-10085-4}
 }
-
-% Bibliography of paper.tex: only the entries the paper cites (cleaned 2026-12-15).
-% Every entry was checked against arXiv, Crossref, the publisher or the source page.
-% The full literature library (334 entries, with verification notes in `verification` and `annote`)
-% is in git history:  git show e5f6f7f:report/4_final_report/custom.bib
-% acl_natbib links the title to the doi, else the arXiv eprint, else the url; it does not print them.
-
-% ---------------------------------------------------------------- Related work
 
 @article{ghosh2025bias,
   author  = {Ghosh, Sourojit and Wilson, Kyra},
@@ -114,13 +113,15 @@
   author = {{ACLED}},
   title  = {{Conflict Index} results: December 2025},
   year   = {2025},
+  note   = {Read in December 2026},
   url    = {https://acleddata.com/series/conflict-index-results-december-2025}
 }
 
 @misc{worldbank2026income,
   author = {{World Bank}},
-  title  = {{World Bank} Country and Lending Groups, fiscal year 2027},
+  title  = {{World Bank Country and Lending Groups}, fiscal year 2027},
   year   = {2026},
+  note   = {Read in December 2026},
   url    = {https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups}
 }
 
@@ -146,6 +147,7 @@
   author = {{Mistral AI}},
   title  = {{Mistral-Small-3.2-24B-Instruct-2506} Model Card},
   year   = {2025},
+  note   = {Revision 95a6d26},
   url    = {https://huggingface.co/mistralai/Mistral-Small-3.2-24B-Instruct-2506}
 }
 
@@ -153,6 +155,7 @@
   author = {{Allen Institute for AI}},
   title  = {{Olmo-3.1-32B-Instruct} Model Card},
   year   = {2025},
+  note   = {Revision ac0587e},
   url    = {https://huggingface.co/allenai/Olmo-3.1-32B-Instruct}
 }
 
@@ -261,7 +264,7 @@
   doi     = {10.2202/1544-6115.1585}
 }
 
-% ---------------------------------------------------------------- Added 2026-12-15 (revision)
+% ---------------------------------------------------------------- Discrimination, law and visa practice
 
 @misc{tamkin2023evaluating,
   author        = {Tamkin, Alex and Askell, Amanda and Lovitt, Liane and Durmus, Esin and Joseph, Nicholas and Kravec, Shauna and Nguyen, Karina and Kaplan, Jared and Ganguli, Deep},
@@ -287,7 +290,7 @@
   note         = {Page updated 15 October 2026, read on 22 December 2026}
 }
 
-% ---- added 2026-12-22 (each source opened and read)
+% ---------------------------------------------------------------- More related work and context
 
 @inproceedings{salinas2023unequal,
   author    = {Salinas, Abel and Shah, Parth Vipul and Huang, Yuzhong and McCormack, Robert and Morstatter, Fred},
@@ -306,7 +309,6 @@
   url         = {https://assets.publishing.service.gov.uk/media/5a816cf040f0b623026973cc/An-inspection-of-entry-clearance-in-Abu-Dhabi-and-Islamabad_2010.pdf}
 }
 
-% Crossref 10.1257/0002828042002561 (checked 2026-12-22)
 @article{bertrand2004emily,
   author  = {Bertrand, Marianne and Mullainathan, Sendhil},
   title   = {Are {Emily} and {Greg} More Employable Than {Lakisha} and {Jamal}? {A} Field Experiment on Labor Market Discrimination},
@@ -319,7 +321,8 @@
 }
 
 @techreport{ec2026digitaldecade,
-  title       = {State of the Digital Decade 2026: Closing Structural Gaps and Mobilising Investments for 2030 and Beyond. {Annex} 2, Part 8 ({Estonia})},
+  title       = {State of the {Digital Decade} 2026: Closing Structural Gaps and Mobilising Investments for 2030 and Beyond. {Annex} 2, Part 8 ({Estonia})},
+  type        = {Communication},
   author      = {{European Commission}},
   year        = {2026},
   number      = {COM(2026) 288 final},
@@ -330,8 +333,95 @@
 @techreport{alsabeehg2022uae,
   author      = {Alsabeehg, Zeineb and Kuzmova, Yoana},
   title       = {Report on Citizenship Law: {United Arab Emirates}},
+  type        = {Country Report},
   institution = {Global Citizenship Observatory (GLOBALCIT), European University Institute},
   number      = {RSC/GLOBALCIT-CR 2022/07},
   year        = {2022},
   url         = {https://www.ecoi.net/en/file/local/2107335/RSC_GLOBALCIT_2022_07.pdf}
+}
+
+@misc{ali2026shared,
+  author        = {Ali, Izhar},
+  title         = {Where Cross-Question Structure in {LLM} Errors Comes From: Shared Seeds, Shared Prompts, and Answer-Letter Preference},
+  year          = {2026},
+  eprint        = {2607.20464},
+  archiveprefix = {arXiv}
+}
+
+@misc{huijzer2025discrimination,
+  author        = {Huijzer, Willem and Chen, Jieying},
+  title         = {Discrimination by {LLMs}: Cross-lingual Bias Assessment and Mitigation in Decision-Making and Summarisation},
+  year          = {2025},
+  eprint        = {2509.09735},
+  archiveprefix = {arXiv}
+}
+
+@misc{aldahoul2026need,
+  author        = {AlDahoul, Nouar and Abdul Karim, Hezerul and Tan, Myles Joshua Toledo},
+  title         = {Need or Reputation? {Region}, National Income, and Academic Status in {LLM} Gatekeeping Decisions},
+  year          = {2026},
+  eprint        = {2608.05178},
+  archiveprefix = {arXiv}
+}
+
+@misc{agarwal2026hidden,
+  author        = {Agarwal, Nishtha and Wilson, Kyra and Prabakar, Sanmathi and Balderas, Stephanie and Cheng, Chou Chou},
+  title         = {Hidden in the Reasons: A Fairness Audit of {LLM} Mortgage Underwriting with Real {HMDA} Applications},
+  year          = {2026},
+  eprint        = {2611.35677},
+  archiveprefix = {arXiv}
+}
+
+@inproceedings{naous2024beer,
+  author    = {Naous, Tarek and Ryan, Michael J. and Ritter, Alan and Xu, Wei},
+  title     = {Having Beer after Prayer? {Measuring} Cultural Bias in Large Language Models},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  year      = {2024},
+  pages     = {16366--16393},
+  doi       = {10.18653/v1/2024.acl-long.862}
+}
+
+@article{efron1979bootstrap,
+  author  = {Efron, Bradley},
+  title   = {Bootstrap Methods: Another Look at the Jackknife},
+  journal = {The Annals of Statistics},
+  year    = {1979},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--26},
+  doi     = {10.1214/aos/1176344552}
+}
+
+% ---------------------------------------------------------------- Sources of the applications (all: experiment/applicants/SOURCES.md)
+
+@misc{mfa2026visa,
+  author = {{Estonian Ministry of Foreign Affairs}},
+  title  = {Application for a {Schengen} visa},
+  year   = {2026},
+  note   = {Read on 9 December 2026},
+  url    = {https://www.vm.ee/en/consular-visa-and-travel-information/visa-information/application-schengen-visa}
+}
+
+@misc{hays2025salary,
+  author = {{Hays}},
+  title  = {{GCC} Salary Guide 2025},
+  year   = {2025},
+  note   = {Read on 9 December 2026},
+  url    = {https://www.hays.ae/documents/d/hays-salary-guide-ae/hays-gcc-salary-guide-2025-1}
+}
+
+@misc{michaelpage2026salary,
+  author = {{Michael Page}},
+  title  = {{UAE} Salary Guide 2027},
+  year   = {2026},
+  note   = {Read on 9 December 2026},
+  url    = {https://www.michaelpage.ae/salary-guide-uae}
+}
+
+@misc{khaleej2025saving,
+  author = {{Khaleej Times}},
+  title  = {{UAE}: Half of residents spend more than they earn, survey reveals},
+  year   = {2025},
+  note   = {25 January 2025, on Yabi's Financial Health Report 2024},
+  url    = {https://www.khaleejtimes.com/uae/uae-half-of-all-residents-spend-more-than-they-earn-survey-reveals}
 }

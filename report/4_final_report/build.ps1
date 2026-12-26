@@ -74,8 +74,10 @@ if (-not (Get-Command latexmk -ErrorAction SilentlyContinue)) {
 
 Write-Host "Compiling $Main.tex ..." -ForegroundColor Cyan
 
+$ErrorActionPreference = 'Continue'   # Windows PowerShell 5.1 would stop at latexmk's first note on stderr
 $output = & latexmk -pdf -interaction=nonstopmode -halt-on-error "$Main.tex" 2>&1
 $compiled = ($LASTEXITCODE -eq 0)
+$ErrorActionPreference = 'Stop'
 
 if (-not $compiled) {
     Write-Host ''
@@ -92,7 +94,7 @@ if (-not $compiled) {
 # --- report before the log is deleted ---------------------------------
 
 $pages = $null
-$written = $output | Select-String -Pattern 'Output written on .*\((\d+) pages?' | Select-Object -Last 1
+$written = Select-String -LiteralPath "$Main.log" -Pattern 'Output written on .*\((\d+) pages?' | Select-Object -Last 1
 if ($written) { $pages = [int]$written.Matches[0].Groups[1].Value }
 
 Write-Host "Built $Main.pdf" -ForegroundColor Green

@@ -44,10 +44,9 @@ def main_table():
             row("\\quad Run 3", *values("gulf_minus_poor_run3", "run3/wealth_gap.csv", sign=True)),
             row("\\quad both runs", *values("gulf_minus_poor", sign=True)),
             "\\bottomrule", "\\end{tabular}",
-            "\\caption{Main results in points of the score, for the 21 nationalities. True spread: how far they lie "
-            "apart without the chance part. *: more than chance (corrected $p < .05$, nine cells per run). "
-            "Bold: below 0.79, so no two nationalities lie 5 points apart on average. Both runs together: "
-            "estimates, not tested in advance.}",
+            "\\caption{Main results for the 21 nationalities, in points of the score. True spread: standard deviation of "
+            "the 21 effects without the part that chance adds. *: significant (corrected $p < .05$, nine cells per run). "
+            "Bold: below 0.79, so with 95\\% confidence no two nationalities lie 5 points apart. Both runs: estimates only.}",
             "\\label{tab:main}", "\\end{table*}"]
 
 
