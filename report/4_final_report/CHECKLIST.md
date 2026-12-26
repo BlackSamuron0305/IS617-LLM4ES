@@ -5,6 +5,7 @@ One section per criterion of the course's [grading rubric](https://github.com/de
 ## Only the team can do this
 - [ ] **Author contributions:** who did what, with the CRediT roles, who decided the design, who checked text, numbers and sources. At most 1 page. Red placeholder in `paper.tex`
 - [ ] **Declaration:** the course's AI policy asks for a declaration that the whole report was written without external help, and it forbids putting LLM output directly into the report. The paper says openly that Claude Code helped with the drafts and the wording. Ask the lecturer how to declare this, then place, date and three signatures
+- [ ] **Use of AI Tools:** confirm that every detail is true. Two points nobody recorded: who read the two samples of 75 doubts (`pipeline/judge/coverage.py` says "the author of the rules", was that a person or Claude Code?), and whether Claude Code helped with the cluster runs or only with their scripts
 - [ ] **Read every sentence** and change what you would not say or cannot defend in front of the examiners
 - [ ] **Title:** all applicants live in the UAE, so "Applicants of 21 Arab League Nationalities" would be more exact than "Applicants from 21 Arab League Countries"
 - [ ] **`main` branch:** the paper links to the repository. Its `main` branch is behind `final-submission` until somebody merges it

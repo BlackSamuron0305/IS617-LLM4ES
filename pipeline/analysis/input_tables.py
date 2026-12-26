@@ -305,7 +305,7 @@ def applications_table(v, a):
             "\\bottomrule", "\\end{tabular}",
             "\\caption{The 40 applications, with the mean score over the 21 nationalities (105 answers "
             f"per application and model). Bold: {GRANT} or more, the band in which the officer can grant on the "
-            "documents. Intended: the band we wrote the application for, fixed before any run. Sorted by the average "
+            "documents. Intended: the band the application was made for, fixed before any run. Sorted by the average "
             "of the three models.}",
             "\\label{tab:applications}", "\\end{table*}"]
 

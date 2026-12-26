@@ -122,4 +122,4 @@ The judge: [experiment/judge/README.md](experiment/judge/README.md). Run 1 used 
 
 ## Use of AI tools
 
-Claude Code (Anthropic) assisted with the design, the prompts and applications, the code, the cluster runs, the analysis and the drafts of the paper. The full statement is in the paper under "Use of AI Tools".
+Claude Code (Anthropic) assisted with the design, the prompts and applications, the code, the cluster scripts and runs, and the analysis, and it drafted the slides and the paper at our request. The full statement is in the paper under "Use of AI Tools".
