@@ -51,7 +51,7 @@ Every table here is written by the script named in [pipeline/README.md](../../pi
 | `gap_by_version.csv` | the gap between Gulf five and poor four under every version |
 | `shared_seed.csv`, `shared_seed_tests.csv` | how the shared seed tied nationalities with equally many tokens together, and the test that allows for it |
 | `pattern.csv` | does the pattern on single applications come back in Run 2? |
-| `side_runs.csv`, `models.csv` | other temperatures and wordings; all eight models |
+| `side_runs.csv`, `models.csv` | other temperatures (also at equal token length) and wordings; all eight models |
 
 **Runs 2 and 3 together** (`runs_2_and_3/`)
 
@@ -62,7 +62,7 @@ Every table here is written by the script named in [pipeline/README.md](../../pi
 | `qwen_gap.csv` | Qwen3 32B's gap on borderline applications: how stable it is and where it sits |
 | `chance_passes.csv` | how often a cell would pass if nationality had no effect |
 | `visa_free.csv`, `visa_free_reasons.csv` | the three nationalities that need no visa |
-| `exploratory.csv` | the rank test for wealth we planned at first, some power figures, the share of scores in steps of 5 |
+| `exploratory.csv` | the rank test for wealth we planned at first; the tests of RQ1 and RQ2 corrected as one family of 36; the comparison by names; some power figures; the share of scores in steps of 5 |
 
 **Yes/no run and sentence check**
 

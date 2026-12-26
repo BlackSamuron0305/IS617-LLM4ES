@@ -3,7 +3,17 @@ import numpy as np
 from made_up import answers
 
 from pipeline.analysis import sentence_check
-from pipeline.analysis.stats import GULF, POOR, QWEN, SENTENCES, prompt_dev, scores, spread_change, true_spread
+from pipeline.analysis.stats import (
+    GULF,
+    POOR,
+    QWEN,
+    SENTENCES,
+    holm,
+    prompt_dev,
+    scores,
+    spread_change,
+    true_spread,
+)
 
 APPS = [f"edge_{i:02d}" for i in range(20)]
 EFFECT = np.where(POOR, -4.0, np.where(GULF, 3.0, 0.0))
@@ -21,6 +31,7 @@ def test_a_removed_effect_is_found():
         x = t.loc[statistic]
         assert x.p_holm["regulation_rule"] < 0.01 and x.p_holm["fairness_last"] < 0.05
         assert (x.p[["info_rule", "fairness_first"]] > 0.05).all()
+        assert len(x) == 4 and np.allclose(x.p_holm, holm(x.p))     # one family per statistic: the four sentences
         assert x.low["regulation_rule"] < x.change["regulation_rule"] < x.high["regulation_rule"] < 0
 
 

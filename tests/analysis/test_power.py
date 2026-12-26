@@ -35,6 +35,14 @@ def test_inject_moves_whole_prompts_in_steps_of_five():
     assert inject(np.full((10, 2, 1, 5), 100.0), np.array([[5.0]] * 10), rng).max() == 100
 
 
+def test_inject_can_move_every_answer_on_its_own():
+    rng = np.random.default_rng(7)
+    out = inject(np.full((4000, 3, 2, 5), 50.0), np.array([[-1.5, 7.0]] * 4000), rng, together=False)
+    assert set(np.unique(out[:, :, 0])) == {45.0, 50.0} and set(np.unique(out[:, :, 1])) == {55.0, 60.0}
+    assert np.allclose(out.mean((0, 1, 3)), [48.5, 57.0], atol=0.1)
+    assert (out.std(-1) > 0).mean() > 0.5                       # the answers of a prompt no longer move together
+
+
 def test_simulated_data_sets_pass_by_chance_at_the_right_rate_and_more_with_an_effect():
     Y = cell()
     share = [np.mean(simulate(Y, "gulf_poor", size, "gulf_minus_poor", 200, 199, np.random.default_rng(1))[0] <= 0.05)

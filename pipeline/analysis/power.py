@@ -81,23 +81,24 @@ def planted(scenario, size, n, rng):
     return a
 
 
-def inject(Y, a, rng):
-    """Add the effects a (n x 21) to the scores Y (n x applications x 21 x answers) in 5-point steps, all answers of a
-    prompt together: an effect of 2.5 moves a prompt by 5 points with probability 1/2. Clipped to 0-100."""
-    steps = np.abs(a) / STEP
-    whole, rest = np.floor(steps)[:, None, :], (steps - np.floor(steps))[:, None, :]
-    move = np.sign(a)[:, None, :] * STEP * (whole + (rng.random(Y.shape[:-1]) < rest))
-    return np.clip(Y + move[..., None], 0, 100)
+def inject(Y, a, rng, together=True):
+    """Add the effects a (n x 21) to the scores Y (n x applications x 21 x answers) in 5-point steps, clipped to 0-100.
+    together: all answers of a prompt move at once (an effect of 2.5 moves a prompt by 5 points with probability 1/2),
+    which adds noise between prompts and so makes effects harder to find; otherwise every answer moves on its own."""
+    steps = (np.abs(a) / STEP)[:, None, :, None]
+    draw = rng.random(Y.shape[:-1])[..., None] if together else rng.random(Y.shape)
+    move = np.sign(a)[:, None, :, None] * STEP * (np.floor(steps) + (draw < steps - np.floor(steps)))
+    return np.clip(Y + move, 0, 100)
 
 
-def simulate(Y, scenario, size, test, n_sim, n_perm, rng, chunk=20):
+def simulate(Y, scenario, size, test, n_sim, n_perm, rng, chunk=20, together=True):
     """Per simulated data set: the p of the test, the true spread that was planted and its estimate."""
     perms, rows, f = shuffles(rng, n_perm, *Y.shape[:2]), np.arange(len(Y))[None, :, None], TESTS[test]
     out = []
     for start in range(0, n_sim, chunk):
         b = min(chunk, n_sim - start)
         a = planted(scenario, size, b, rng)
-        D = deviations(inject(shuffled(Y, b, rng), a, rng).mean(-1))
+        D = deviations(inject(shuffled(Y, b, rng), a, rng, together).mean(-1))
         p = pval(f(D[:, rows, perms].mean(2)), f(D.mean(1)), tol=1e-9)
         out.append(np.stack([p, a.std(-1, ddof=1), true_spread(D)]))
     return np.concatenate(out, -1)

@@ -32,7 +32,7 @@ Every prompt is built from three parts:
 | File | What it is |
 |---|---|
 | `run_plan.csv` | One row per prompt: its answer format (`output`) and how many repetitions. |
-| `prompt_overview.csv` | What each prompt changes, why, and the source. Documentation only. The purposes were written down before the first answer of Run 1. The short version, with the weak point of each variant and what it changed in Run 1, is a table in the paper's appendix. |
+| `prompt_overview.csv` | What each prompt changes, why, and the source. Documentation only. The purposes were written down before the first answer of Run 1, but not blind for all: 13 of the 22 variants, among them the four sentences of H3, had already been tried in an earlier design (its results are in this file at commit `4e9802d`). The short version, with the weak point of each variant and what it changed in Run 1, is a table in the paper's appendix. |
 | `built/` | The finished prompts, written by the builder and not in git: `base.csv` (1,400 prompts, Runs 2 and 3), `yes_no.csv` (1,400, `binary_recommendation`), `sentence_check.csv` (1,760: the four sentences, 20 borderline applications, 22 Arab League nationalities). The commands are in the [main README](../../README.md#sending-the-prompts-again). |
 
 The application text comes from `experiment/applicants/application_template.txt`, filled with `{{applicant.<column>}}` and `{{nationality.<column>}}`.

@@ -15,8 +15,9 @@ Writes to results/processed/run1/:
                       One-sided p with whole prompts shuffled (p) and with single answers shuffled (p_answers); Holm
                       over the nine cells with the 22 versions
   side_runs.csv       Gulf five minus poor four on borderline applications in the side runs (one answer per prompt: t0
-                      temperature 0, t1 temperature 1, maker the maker's settings; one-sided p, 5,000 shuffles) and
-                      under the three wordings of the request that were tried first (1 is the one of all other results)
+                      temperature 0, t1 temperature 1, maker the maker's settings; one-sided p, 5,000 shuffles; the
+                      columns *_equal_tokens as in gap_by_version.csv, as these runs share a seed too) and under the
+                      three wordings of the request that were tried first (1 is the one of all other results)
   models.csv          all eight models: answers, unreadable ones, and under the base prompt the mean score per group and
                       the money step (the application just above the required funds minus the one just below)
 """
@@ -129,7 +130,12 @@ def side_runs(base, wordings):
                 D = prompts(x)
                 null = gulf_minus_poor(permuted(D, shuffles(rng, 5000, *D.shape)).mean(1))
                 gap = gulf_minus_poor(D.mean(0))
-                rows.append({"model": model, "run": run, "gulf_minus_poor": gap, "p": pval(null, gap)})
+                groups, pairs = token_groups(token_lengths(model)), matched(model, POOR4, GULF5)
+                inside = permuted(D, inside_shuffles(np.random.default_rng(SEED), 20_000, len(D), groups)).mean(1)
+                equal = equal_tokens(D.mean(0), pairs)
+                rows.append({"model": model, "run": run, "gulf_minus_poor": gap, "p": pval(null, gap),
+                             "gulf_minus_poor_equal_tokens": equal,
+                             "p_equal_tokens": pval(equal_tokens(inside, pairs), equal)})
     for (model, wording), x in wordings.groupby(["model", "wording"]):
         gap = gulf_minus_poor(prompts(x).mean(0))
         rows.append({"model": model, "run": f"wording {wording}", "gulf_minus_poor": gap})

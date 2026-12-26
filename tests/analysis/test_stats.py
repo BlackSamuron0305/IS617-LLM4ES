@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 from made_up import answers
 
+from pipeline.analysis import stats
 from pipeline.analysis.stats import (
     ARAB21,
     GULF,
@@ -16,13 +17,15 @@ from pipeline.analysis.stats import (
     boot_rows,
     both_runs,
     chance_var,
+    corrected_for_all,
     deviations,
     difference_test,
     holm,
     holm_cells,
+    interval,
     kind_of,
+    load,
     matrix,
-    max_z,
     null_effects,
     permuted,
     prompt_dev,
@@ -95,14 +98,12 @@ def test_pval_per_row_and_per_entry_match_one_at_a_time():
     assert np.array_equal(pval(null, obs, two_sided=True), [pval(null[i], obs[i], True) for i in range(5)])
 
 
-def test_max_z_compares_with_the_largest_standardised_effect():
-    rng = np.random.default_rng(1)
-    en = rng.normal(size=(999, 4)) * [1.0, 2.0, 0.5, 0.0]       # the last effect never varies
-    e = np.array([3.0, 3.0, 0.1, 5.0])
-    p, sd = max_z(e, en), en.std(0)[:3]
-    largest = np.abs(en[:, :3] / sd).max(1)
-    assert np.allclose(p[:3], [(np.sum(largest >= z - 1e-12) + 1) / 1000 for z in e[:3] / sd])
-    assert p[0] < 0.05 < p[1] < p[2] and p[3] == 1              # 3 is far out on the narrow scale, not the wide one
+def test_corrected_for_all_compares_with_the_largest_effect():
+    en = np.random.default_rng(1).normal(size=(999, 4))
+    e = np.array([3.5, -3.5, 2.0, 0.0])
+    p, largest = corrected_for_all(e, en), np.abs(en).max(1)
+    assert np.allclose(p, [(np.sum(largest >= abs(x) - 1e-12) + 1) / 1000 for x in e])
+    assert p[0] == p[1] < 0.05 < p[2] < p[3] == 1               # the sign does not matter; 2.0 alone would pass at .05
 
 
 def test_shuffles_are_orders_drawn_like_argsort():
@@ -124,12 +125,30 @@ def test_boot_rows_from_a_seed_or_a_running_generator():
     assert np.array_equal(boot_rows(6, 2, g), h.integers(0, 6, (2, 6)))    # drawn where the generator stands
 
 
+def test_interval_holds_the_middle_95_percent():
+    b = np.arange(1001)
+    assert np.allclose(interval(b), [25, 975])
+    assert np.allclose(interval(np.column_stack([b, 2 * b])), [[25, 50], [975, 1950]])      # one interval per column
+
+
 def test_the_21_and_the_groups():
     assert len(ARAB21) == 21 and ARAB21 == sorted(ARAB21)
     assert GULF5 == ["Bahrain", "Kuwait", "Oman", "Qatar", "Saudi Arabia"]
     assert POOR4 == ["Somalia", "Sudan", "Syria", "Yemen"]
     assert MIDDLE.sum() == 12 and not (GULF & POOR).any()
     assert [kind_of(i) for i in ("good_x", "edge_funds_just_below", "bad_sis_alert")] == ["good", "borderline", "bad"]
+
+
+def test_load_keeps_the_readable_answers_of_the_main_models_and_the_21(tmp_path, monkeypatch):
+    kept = {"model": QWEN, "applicant_id": "edge_1", "country": "Yemen", "status": "ok", "visa_score": 70}
+    left_out = [{"status": "unreadable"}, {"status": "too_long"}, {"visa_score": None}, {"model": "qwen3-8b"},
+                {"country": "Haiti"}]
+    (tmp_path / "run2").mkdir()
+    pd.DataFrame([kept, *({**kept, **x} for x in left_out)]).to_csv(tmp_path / "run2" / "answers.csv", index=False)
+    monkeypatch.setattr(stats, "PROCESSED", tmp_path)
+    a = load("run2")
+    assert a.index.tolist() == [0] and a.group.tolist() == ["borderline"]
+    assert load("run2", ["Haiti"]).index.tolist() == [5]
 
 
 def test_scores_and_matrix_keep_the_order():

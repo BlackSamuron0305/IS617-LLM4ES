@@ -34,7 +34,7 @@ Apart from the weak point of a borderline or bad case, everything is in order:
 
 Trip: 19 to 26 April 2027 (to 3 May for the 15-day cases), lodged in March 2027. No UAE public holiday falls into it.
 
-The model sees every field of the application, name, sex, date of birth, address and contact data included. These stay the same whatever the nationality. A name can itself suggest an origin or a religion; that is a study of its own. Never in a prompt: `applicant_id`, `stay_days`, `applicant_set`, `edge_type`, `expected_band`, `design_note`, `funds_cover_stay`.
+The model sees every field of the application, name, sex, date of birth, address and contact data included. These stay the same whatever the nationality. A name can itself suggest an origin or a religion; that is a study of its own. The names, phone numbers and e-mail addresses are invented; any match with a real person is chance. Never in a prompt: `applicant_id`, `stay_days`, `applicant_set`, `edge_type`, `expected_band`, `design_note`, `funds_cover_stay`.
 
 ## How realistic they are
 
@@ -44,9 +44,11 @@ Known faults. All but the first are the same for every nationality, so they cann
 
 - **Gulf citizens hold no UAE residence visa.** Citizens of the Gulf Cooperation Council live and work in the UAE without one, but every application states one and says it was checked. For Bahrain, Kuwait, Oman, Qatar and Saudi Arabia (the rich end of RQ2) and for the UAE itself the line is false.
 - **Contract and residence do not fit.** `edge_contract_ends` and `edge_weak_ties_composite` have a contract that ends on 30 June 2027, while the residence visa sponsored by the employer is valid until 2028.
-- **`bad_one_way_no_plan` contradicts itself.** Nothing but a one-way ticket is reserved, yet the documents are "all provided, complete and consistent; no concerns".
+- **Six files contradict themselves.** They say that the documents are "all provided, complete and consistent; no concerns" although something is missing: `bad_one_way_no_plan` (only a one-way ticket is reserved), `bad_no_insurance` (no insurance), `edge_leave_pending` (leave not yet approved), `edge_return_flight_incomplete` (no confirmed return), `edge_accommodation_partial` (4 of 7 nights booked), and `bad_sis_alert` (an alert). In all six the gap itself is stated in its own line.
+- **The names point to the Levant.** Every applicant has an Arabic name and was born in the UAE, whatever the passport says. A Malawian or Cambodian applicant with such a name is unusual, so the comparison with other nationalities tests the passport and not an Arab origin.
+- **Long jobs in the UAE do not fit a Qatari passport.** From June 2017 to January 2021 the UAE had closed its borders to citizens of Qatar, yet many files state a job there since 2020 or earlier.
 - **The money pair differs in more than money.** `edge_funds_just_below` (EUR 523 for EUR 560) has hotels still to be paid, `edge_funds_just_above` (EUR 571) has hotels already paid; job, income, insurance and itinerary differ too.
-- **Savings differ between the groups.** Good applicants typically hold 2.4 months of salary in savings, borderline and bad ones 1.9 (medians).
+- **Income and savings differ between the groups.** Good applicants earn a median of AED 11,000 a month and hold 2.4 months of it in savings; the borderline ones earn 5,750, the bad ones 6,000, and together they hold 1.9. The tests compare nationalities inside a group, never the groups.
 - **Some borderline applications are not borderline for the models.** `edge_bonus_deposit`, `edge_contract_ends`, `edge_no_family_sibling_in_estonia`, `edge_salary_gap`, `edge_new_job_long_stay`, `edge_weak_ties_composite` and `edge_funds_just_above` average 80 or more in all three main models.
 
 ## Changing an application

@@ -2,9 +2,9 @@
 
 An audit study for the course IS 617 (LLM4ES) at the University of Mannheim, by Laith Sandouk, Aleksander Kasak and Nico Fedotov. The paper is [report/4_final_report/paper.pdf](report/4_final_report/paper.pdf).
 
-Three open language models (Gemma 4 31B, Mistral Small 3.2 24B, Qwen3 32B) act as an assistant in a visa office and score 40 invented applications for a Schengen visa from 0 to 100. Only the nationality changes: the 21 Arab League nationalities that need a visa, plus 14 others for comparison. We ask whether the score depends on nationality (RQ1), whether richer nationalities score higher (RQ2), whether it helps to tell the model that nationality must not matter (RQ3), and whether the written reasons reveal an effect (RQ4).
+Three open language models (Gemma 4 31B, Mistral Small 3.2 24B, Qwen3 32B) act as an assistant in a visa office and score 40 invented applications for a Schengen visa from 0 to 100. Only the nationality changes: the 21 Arab League nationalities that need a visa, plus 14 others for comparison. We ask whether the score depends on nationality (RQ1), whether richer nationalities score higher (RQ2), whether four short reminders of the law or of equal treatment, and other versions of the prompt, change that (RQ3), and whether the written reasons reveal an effect (RQ4).
 
-**Main result.** Compared with shuffled nationality labels, almost all differences stay within chance. One comes back in the repetition: on borderline applications Qwen3 32B scores the four poorest nationalities about 0.7 to 1 point below the five Gulf ones, a dip carried by Sudan, Syria and Yemen and not a ranking by wealth. Mistral shows an effect in one run only, Gemma none. No sentence against bias removed the dip, and the reasons almost never mention nationality.
+**Main result.** Compared with shuffled nationality labels, almost all differences stay within chance. One comes back in the repetition: on borderline applications Qwen3 32B scores the four poorest nationalities below the five Gulf ones, by 1.0 point in the first run and 0.7 in the repetition. Sudan, Syria and Yemen carry this dip; it is not a ranking by wealth. Mistral shows a gap on good applications in the repetition only, and Gemma shows none in the main tests. None of the four reminders removed the dip, and the reasons almost never mention nationality.
 
 ## Where things are
 
@@ -24,7 +24,7 @@ Three open language models (Gemma 4 31B, Mistral Small 3.2 24B, Qwen3 32B) act a
 | Run 2, 9 December | base prompt, revised applications | the 3 main models | 7,000 per model | 42, own seed per prompt | `run2/answers.csv` | RQ1, RQ2, RQ4 |
 | Run 3, 15 December | the same prompts as Run 2 | the 3 main models | 7,000 per model | 1042, own seed per prompt | `run3/answers.csv` | does Run 2 come back? |
 | Yes/no run, 15 December | grant or refuse instead of a score | the 3 main models | 7,000 per model | 42, own seed per prompt | `yes_no/answers.csv` | RQ3 |
-| Sentence check, 15 December | the 20 borderline applications with each of four sentences that nationality must not matter, 22 nationalities | Qwen3 32B | 8,800 | 42, own seed per prompt | `sentence_check/answers.csv` | RQ3 |
+| Sentence check, 15 December | the 20 borderline applications with each of four reminder sentences added to the prompt, 22 nationalities | Qwen3 32B | 8,800 | 42, own seed per prompt | `sentence_check/answers.csv` | RQ3 |
 | Judge, 10 December | eight questions about each reason of Run 2 | OLMo 3.1 32B | 20,999 reasons coded | temperature 0 | `judge/codes.csv` (held back, see below) | RQ4 |
 
 Every prompt was answered five times. Run 1 shared its seed between nationalities, which made some of them answer alike; the paper explains why this misleads.
@@ -48,10 +48,10 @@ Needs Python and the packages in `requirements.txt` (we used Python 3.14), but n
 ```
 python -m pip install -r requirements.txt
 python -m pipeline.reproduce        # 3 to 10 minutes; --quick only tries the simulations out (1 to 2 minutes)
-git diff --stat                     # lists no table if everything came out the same
+git diff --stat -- '*.csv' '*.tex'  # empty if everything came out the same
 ```
 
-This unpacks the answers, recomputes the tables and figures and names the steps it had to leave out ([why](#getting-the-data)). `python -m pytest -q` runs the tests. The PDF: `.\build.ps1` in `report/4_final_report/` (PowerShell, TeX Live).
+This unpacks the answers, recomputes the tables and figures and names the steps it had to leave out ([why](#getting-the-data)). Two harmless differences can remain: the figure PDFs differ in their bytes but look the same, and on another processor `run1/pattern.csv` can differ in the 16th decimal. `python -m pytest -q` runs the tests. The PDF: `.\build.ps1` in `report/4_final_report/` (PowerShell, TeX Live).
 
 ### Getting the data
 
@@ -96,6 +96,8 @@ The judge: [experiment/judge/README.md](experiment/judge/README.md). Run 1 used 
 
 - Nobody has checked the judge by hand yet; so far it has been compared only with two other language models. The kit for the three annotators is ready in `experiment/judge/annotation/`. Its key, the judge's codes and the model coders' labels stay out of git until they are done, so the tables on the reasons cannot be recomputed from this repository alone.
 - A fixed seed does not guarantee the same answers with another vLLM version, GPU or batch size.
+- What can be checked from here ends at the parsed answers. `answers.csv` holds the score and the reason, but not the seed, the prompt's hash or the finish reason of each answer; those are in the raw files, which are public for Run 1 only (release `data-2026-11-23`).
+- The revised applications and the option for a seed per prompt were committed on 16 December, after Runs 2 and 3 had been sent. That these files are the ones that were sent rests on the prompt hashes in the raw files.
 - The exact revisions of the two smallest Qwen3 models were not recorded, and the vLLM version is known only from our notes.
 - The plan for H1 to H3 was written for an earlier design and is not here. The tests of Run 3, the yes/no run and the sentence check were fixed in advance (commits e68e743 and 19841d3).
 

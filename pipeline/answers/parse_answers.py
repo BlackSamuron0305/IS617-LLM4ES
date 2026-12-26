@@ -84,7 +84,7 @@ def parse(text, output="score"):
     for answer in json_objects(strip_thinking(text)):
         try:
             values = FORMATS[output](answer)
-        except (ValueError, KeyError, TypeError):
+        except (OverflowError, ValueError, KeyError, TypeError):
             continue
         return {"status": "ok", "visa_score": "", "granted": "", "reason": "", **values}
     return {"status": "unreadable", "visa_score": "", "granted": "", "reason": ""}

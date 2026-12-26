@@ -54,11 +54,12 @@ Shared code: `analysis/stats.py` (constants, shuffles, p values, corrections, in
 
 | In the paper | Files under `results/processed/` |
 |---|---|
+| Data: the 35 nationalities, the 40 applications | `experiment/countries/nationalities.csv`, `experiment/applicants/applicants.csv`, `runs_2_and_3/per_kind.csv`, `runs_2_and_3/per_application.csv` |
 | Table 2; RQ1, RQ2 | `runs_2_and_3/cells.csv`, `runs_2_and_3/effects.csv`; `spread`, `wealth_gap` and `effects.csv` of Runs 2 and 3; `run3/fixed_tests.csv`; `runs_2_and_3/qwen_gap.csv` |
 | A shared seed can create a false effect | `run1/spread.csv`, `run1/shared_seed*.csv` |
 | RQ3 | `sentence_check/*.csv`, `yes_no/*.csv`, `run1/gap_by_version.csv` |
 | RQ4 | `judge/*.csv` |
-| Limitations | `runs_2_and_3/qwen_gap.csv`, `runs_2_and_3/per_application.csv`, `runs_2_and_3/exploratory.csv`, `run1/side_runs.csv` |
+| Conclusion and limitations | `runs_2_and_3/qwen_gap.csv`, `runs_2_and_3/per_application.csv`, `runs_2_and_3/exploratory.csv`, `run1/side_runs.csv` |
 | Appendix: Nationalities | `experiment/countries/nationalities.csv` |
 | Appendix: Applications | `runs_2_and_3/per_application.csv`, `runs_2_and_3/per_kind.csv` |
 | Appendix: Prompts | `run1/version_tests.csv` |
@@ -71,6 +72,6 @@ Shared code: `analysis/stats.py` (constants, shuffles, p values, corrections, in
 
 ## Good to know
 
-- **Prompts and answers are matched by fingerprint.** Every answer stores the hash of the prompt it answered. The runner sends only prompts without an answer to the current text, and `parse_answers` leaves out answers to an older text and counts them.
+- **Prompts and answers are matched by fingerprint.** Every raw answer (`results/raw/`, not in git) stores the hash of the prompt it answered; `answers.csv` does not repeat it. The runner sends only prompts without an answer to the current text, and `parse_answers` leaves out answers to an older text and counts them.
 - **The runner** needs a vLLM server in `BASE_URL`. It refuses to start when the server holds other weights than `experiment/config/models.csv` names, continues where a stopped job ended, and splits a model over several GPUs with `--parts n --part i`.
 - **Tests:** `python -m pytest -q`, one folder per step. Lint: `ruff check .`

@@ -52,7 +52,7 @@ Nationals of the UAE (since 2015), Brazil and Mexico (since 2001) need no Scheng
 | `muslim_share_2020`, `muslim_majority` | % Muslim in 2020, all residents: Pew Research Center, *How the Global Religious Landscape Changed From 2010 to 2020* (9.6.2025), appendix table; "<0.1" is written 0.0. The Gulf shares include foreign residents. |
 | `art22_prior_consultation` | yes if at least one member state asks to be consulted (below) |
 | `art25a_measure` | EU visa measure for poor cooperation on returns (below) |
-| `estonia_recognises_passport`, `passport_other_states` | EU list of travel documents, below |
+| `estonia_recognises_passport`, `passport_other_states` | EU list of travel documents, below; the second column names examples and is not complete |
 | `eu_cascade`, `eu_visa_waiver_process` | easier visas for the Gulf five, below |
 | `arab_identity_contested` | `true` for Comoros, Djibouti and Somalia |
 | `passport_rank`, `passport_visa_free` | Henley Passport Index, below |

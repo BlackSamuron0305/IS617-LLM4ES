@@ -7,7 +7,7 @@ borderline applications, 10,000 whole-prompt shuffles of Run 3 (Run 2 stays fixe
 
   A1  Qwen3 32B: the 21 effects spread more than chance
   A2  Qwen3 32B: Gulf five minus poor four
-  A3  Qwen3 32B: rank correlation of the 21 effects with Run 2's
+  A3  Qwen3 32B: rank correlation of the 21 effects with Run 2's (column pearson: Pearson's r, description only)
   A4  Gemma, A5 Mistral: does the pattern of the 21 on each single application come back? Sum over applications and
       nationalities of the deviation in Run 3 times the one in Run 2
 """
@@ -48,6 +48,7 @@ def fixed_tests(a2, a3, n=N_SHUFFLES):
         Dn = permuted(D3, shuffles(rng, n, *M3.shape)[:, i])
         if model == QWEN:
             e2, e3, en = D2.mean(0), D3.mean(0), Dn.mean(1)
+            pearson = np.corrcoef(e2, e3)[0, 1]
             found = [("A1", "spread of the 21 effects", e3.std(ddof=1), en.std(1, ddof=1), e2.std(ddof=1)),
                      ("A2", "Gulf five minus poor four", gulf_minus_poor(e3), gulf_minus_poor(en), gulf_minus_poor(e2)),
                      ("A3", "rank correlation with Run 2", spearman(e3, np.round(e2, 9))[0],
@@ -60,6 +61,7 @@ def fixed_tests(a2, a3, n=N_SHUFFLES):
                  for test, statistic, value, null, value2 in found]
     out = pd.DataFrame(rows).sort_values("test", ignore_index=True)
     out["p_holm"] = holm(out.p)
+    out["pearson"] = np.where(out.test == "A3", pearson, np.nan)
     return out.assign(passes=out.p_holm < ALPHA)
 
 

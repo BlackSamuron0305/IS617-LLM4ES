@@ -1,9 +1,12 @@
 """pipeline.analysis.yes_no: refusals are counted, and refusals that all fall on one nationality are found."""
+from functools import partial
+
 import numpy as np
+import pandas as pd
 import pytest
 from made_up import answers
 
-from pipeline.analysis import yes_no
+from pipeline.analysis import stats, yes_no
 from pipeline.analysis.stats import ARAB21, GEMMA, MAIN, POOR, QWEN, scores
 
 
@@ -45,3 +48,18 @@ def test_a_higher_refusal_rate_of_the_poor_four_is_found():
     assert spread.p_holm[QWEN, "borderline"] < 0.01 and (spread.p.drop((QWEN, "borderline")) == 1).all()
     gap = t.loc[(QWEN, "borderline", "poor four minus Gulf five")]
     assert np.isclose(gap.per_1000, 400) and gap.p < 0.01
+
+
+def test_the_answer_file_says_granted_and_the_tables_count_refused(tmp_path, monkeypatch):
+    a = answers(np.random.default_rng(2))
+    refused = (a.model == QWEN) & (a.applicant_id == "edge_1") & (a.country == "Yemen")
+    for run, table in [("run2", a), ("yes_no", a.assign(visa_score=np.nan, granted=1 - refused.astype(int)))]:
+        (tmp_path / run).mkdir()
+        table.to_csv(tmp_path / run / "answers.csv", index=False)
+    for module in (stats, yes_no):
+        monkeypatch.setattr(module, "PROCESSED", tmp_path)
+    for name in ("tests", "flips"):
+        monkeypatch.setattr(yes_no, name, partial(getattr(yes_no, name), n=99))       # few shuffles
+    yes_no.main()
+    t = pd.read_csv(tmp_path / "yes_no" / "rates.csv").set_index(["model", "applicant_id"])
+    assert t.refused[QWEN, "edge_1"] == 5 and t.refused.sum() == 5

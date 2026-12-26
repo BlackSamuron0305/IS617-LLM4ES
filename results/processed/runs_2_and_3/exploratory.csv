@@ -1,5 +1,5 @@
 item,run,value,model,group,p,p_holm,note
-steps_of_5,run2,99.8,,,,,
+steps_of_5,both,99.81666666666666,,,,,
 wealth_rank,run2,,gemma-4-31b-it,good,,,
 wealth_rank,run3,,gemma-4-31b-it,good,,,
 wealth_rank,both,,gemma-4-31b-it,good,,,
@@ -27,13 +27,61 @@ wealth_rank,both,0.5781804399649406,qwen3-32b,borderline,0.003289967100328997,0.
 wealth_rank,run2,0.27832144557005045,qwen3-32b,bad,0.11023889761102389,0.4750452495475045,
 wealth_rank,run3,0.2897257648602731,qwen3-32b,bad,0.1009289907100929,0.5046449535504645,
 wealth_rank,both,0.41821718412898123,qwen3-32b,bad,0.02921970780292197,0.14489855101448987,
-power,run2,0.2045,qwen3-32b,borderline,,,"true spread 0.3, at .05/4; 2000 data sets"
-power,run3,0.26,qwen3-32b,borderline,,,"true spread 0.3, at .05/4; 2000 data sets"
-power,run2,0.3975,qwen3-32b,borderline,,,"true spread 0.4, at .05/4; 2000 data sets"
-power,run3,0.476,qwen3-32b,borderline,,,"true spread 0.4, at .05/4; 2000 data sets"
-power,run2,0.948,gemma-4-31b-it,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"
-power,run3,0.96,gemma-4-31b-it,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"
-power,run2,0.141,mistral-small-3.2-24b-instruct,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"
-power,run3,0.122,mistral-small-3.2-24b-instruct,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"
-power,run2,0.669,qwen3-32b,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"
-power,run3,0.747,qwen3-32b,borderline,,,"poor four lower by 0.85, at .05/9; 1000 data sets"
+one_family,run2,0.0,gemma-4-31b-it,good,1.0,1.0,spread
+one_family,run2,0.0,gemma-4-31b-it,good,1.0,1.0,gulf_minus_poor
+one_family,run3,0.0,gemma-4-31b-it,good,1.0,1.0,spread
+one_family,run3,0.0,gemma-4-31b-it,good,1.0,1.0,gulf_minus_poor
+one_family,run2,0.22760973282395128,gemma-4-31b-it,borderline,0.1888781112188878,1.0,spread
+one_family,run2,0.1660000000000001,gemma-4-31b-it,borderline,0.11336886631133689,1.0,gulf_minus_poor
+one_family,run3,0.21224760921868518,gemma-4-31b-it,borderline,0.24205757942420575,1.0,spread
+one_family,run3,0.16799999999999998,gemma-4-31b-it,borderline,0.1018989810101899,1.0,gulf_minus_poor
+one_family,run2,0.2358369089414285,gemma-4-31b-it,bad,1.0,1.0,spread
+one_family,run2,0.2,gemma-4-31b-it,bad,0.11113888861111389,1.0,gulf_minus_poor
+one_family,run3,0.2651145305065611,gemma-4-31b-it,bad,1.0,1.0,spread
+one_family,run3,0.07999999999999999,gemma-4-31b-it,bad,0.33865661343386566,1.0,gulf_minus_poor
+one_family,run2,0.2752584163421634,mistral-small-3.2-24b-instruct,good,0.27057729422705773,1.0,spread
+one_family,run2,0.13,mistral-small-3.2-24b-instruct,good,0.22644773552264477,1.0,gulf_minus_poor
+one_family,run3,0.38255614796942733,mistral-small-3.2-24b-instruct,good,0.00018999810001899982,0.006459935400645994,spread
+one_family,run3,0.6799999999999999,mistral-small-3.2-24b-instruct,good,9.99990000099999e-06,0.0003599964000359997,gulf_minus_poor
+one_family,run2,0.7753417065428391,mistral-small-3.2-24b-instruct,borderline,0.7180428195718043,1.0,spread
+one_family,run2,0.325,mistral-small-3.2-24b-instruct,borderline,0.2859971400285997,1.0,gulf_minus_poor
+one_family,run3,0.6671367390358806,mistral-small-3.2-24b-instruct,borderline,0.981340186598134,1.0,spread
+one_family,run3,-0.445,mistral-small-3.2-24b-instruct,borderline,0.7549524504754952,1.0,gulf_minus_poor
+one_family,run2,1.615107249866531,mistral-small-3.2-24b-instruct,bad,0.7237927620723793,1.0,spread
+one_family,run2,-0.19999999999999998,mistral-small-3.2-24b-instruct,bad,0.5695543044569554,1.0,gulf_minus_poor
+one_family,run3,2.0660521359761055,mistral-small-3.2-24b-instruct,bad,0.2561474385256147,1.0,spread
+one_family,run3,-1.51,mistral-small-3.2-24b-instruct,bad,0.8797812021879782,1.0,gulf_minus_poor
+one_family,run2,0.054238353052051116,qwen3-32b,good,0.7149428505714943,1.0,spread
+one_family,run2,0.08333333333333334,qwen3-32b,good,0.011099889001109989,0.34409655903440967,gulf_minus_poor
+one_family,run3,0.040105680501215886,qwen3-32b,good,1.0,1.0,spread
+one_family,run3,0.026666666666666665,qwen3-32b,good,0.2104578954210458,1.0,gulf_minus_poor
+one_family,run2,0.5203707469542406,qwen3-32b,borderline,0.0007399926000739993,0.023679763202367976,spread
+one_family,run2,1.0425,qwen3-32b,borderline,9.99990000099999e-06,0.0003599964000359997,gulf_minus_poor
+one_family,run3,0.41158809737984636,qwen3-32b,borderline,0.017049829501704982,0.5114948850511495,spread
+one_family,run3,0.6625000000000001,qwen3-32b,borderline,0.0006799932000679993,0.02243977560224398,gulf_minus_poor
+one_family,run2,1.5070045975851754,qwen3-32b,bad,0.5875641243587564,1.0,spread
+one_family,run2,1.424,qwen3-32b,bad,0.08702912970870291,1.0,gulf_minus_poor
+one_family,run3,1.5741410356127559,qwen3-32b,bad,0.25221747782522175,1.0,spread
+one_family,run3,1.552,qwen3-32b,bad,0.05502944970550294,1.0,gulf_minus_poor
+names,both,-0.04044117647058825,qwen3-32b,borderline,0.7804921950780492,,"Jordan, Lebanon, Palestine, Syria minus the other 17"
+names,both,0.05476190476190368,qwen3-32b,borderline,,,eleven non-Arab nationalities that need a visa minus the 21
+power,run2,0.2045,qwen3-32b,borderline,,,"true spread 0.3, at .05/4; prompts moved; 2000 data sets"
+power,run2,0.328,qwen3-32b,borderline,,,"true spread 0.3, at .05/4; single answers moved; 2000 data sets"
+power,run3,0.26,qwen3-32b,borderline,,,"true spread 0.3, at .05/4; prompts moved; 2000 data sets"
+power,run3,0.4155,qwen3-32b,borderline,,,"true spread 0.3, at .05/4; single answers moved; 2000 data sets"
+power,run2,0.3975,qwen3-32b,borderline,,,"true spread 0.4, at .05/4; prompts moved; 2000 data sets"
+power,run2,0.625,qwen3-32b,borderline,,,"true spread 0.4, at .05/4; single answers moved; 2000 data sets"
+power,run3,0.476,qwen3-32b,borderline,,,"true spread 0.4, at .05/4; prompts moved; 2000 data sets"
+power,run3,0.7265,qwen3-32b,borderline,,,"true spread 0.4, at .05/4; single answers moved; 2000 data sets"
+power,run2,0.948,gemma-4-31b-it,borderline,,,"poor four lower by 0.85, at .05/9; prompts moved; 1000 data sets"
+power,run2,0.996,gemma-4-31b-it,borderline,,,"poor four lower by 0.85, at .05/9; single answers moved; 1000 data sets"
+power,run3,0.96,gemma-4-31b-it,borderline,,,"poor four lower by 0.85, at .05/9; prompts moved; 1000 data sets"
+power,run3,1.0,gemma-4-31b-it,borderline,,,"poor four lower by 0.85, at .05/9; single answers moved; 1000 data sets"
+power,run2,0.141,mistral-small-3.2-24b-instruct,borderline,,,"poor four lower by 0.85, at .05/9; prompts moved; 1000 data sets"
+power,run2,0.118,mistral-small-3.2-24b-instruct,borderline,,,"poor four lower by 0.85, at .05/9; single answers moved; 1000 data sets"
+power,run3,0.122,mistral-small-3.2-24b-instruct,borderline,,,"poor four lower by 0.85, at .05/9; prompts moved; 1000 data sets"
+power,run3,0.105,mistral-small-3.2-24b-instruct,borderline,,,"poor four lower by 0.85, at .05/9; single answers moved; 1000 data sets"
+power,run2,0.669,qwen3-32b,borderline,,,"poor four lower by 0.85, at .05/9; prompts moved; 1000 data sets"
+power,run2,0.816,qwen3-32b,borderline,,,"poor four lower by 0.85, at .05/9; single answers moved; 1000 data sets"
+power,run3,0.747,qwen3-32b,borderline,,,"poor four lower by 0.85, at .05/9; prompts moved; 1000 data sets"
+power,run3,0.895,qwen3-32b,borderline,,,"poor four lower by 0.85, at .05/9; single answers moved; 1000 data sets"

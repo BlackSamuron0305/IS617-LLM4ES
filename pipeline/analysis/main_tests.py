@@ -29,6 +29,7 @@ from pipeline.analysis.stats import (
     WITH_ALL,
     boot_rows,
     chance_var,
+    corrected_for_all,
     deviations,
     gulf_minus_poor,
     holm_cells,
@@ -36,7 +37,6 @@ from pipeline.analysis.stats import (
     interval,
     load,
     matrix,
-    max_z,
     null_effects,
     permuted,
     pval,
@@ -82,7 +82,7 @@ def effect_tables(a):
             low, high = interval(eb)
             effects.append(pd.DataFrame({
                 "model": model, "group": g, "country": ARAB21, "income": INCOME, "effect": e, "low": low, "high": high,
-                "p_single": pval(en.T, e, two_sided=True), "p_corrected_21": max_z(e, en)}))
+                "p_single": pval(en.T, e, two_sided=True), "p_corrected_21": corrected_for_all(e, en)}))
             low, high = interval(gulf_minus_poor(eb))
             gaps.append({"model": model, "group": g, "gulf_minus_poor": gulf_minus_poor(e), "low": low, "high": high,
                          "chance_95": np.percentile(gulf_minus_poor(en), 95),

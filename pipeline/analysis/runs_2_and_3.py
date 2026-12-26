@@ -40,6 +40,7 @@ from pipeline.analysis.stats import (
     boot_rows,
     both_runs,
     chance_var,
+    corrected_for_all,
     gulf_minus_poor,
     holm,
     interval,
@@ -124,10 +125,10 @@ def effect_table(C, n=100_000):
         D = {r: prompt_dev(c[r]) for r in RUNS}
         low, high = interval(D["both"][boot_rows(len(c["apps"]), N_BOOT)].mean(1))
         null = null_effects(D["run2"], N_SHUFFLES, np.random.default_rng(SEED))
-        e, largest = D["both"].mean(0), np.abs(null_effects(D["both"], n, np.random.default_rng(SEED))).max(1)
+        e, en = D["both"].mean(0), null_effects(D["both"], n, np.random.default_rng(SEED))
         rows.append(pd.DataFrame({"model": model, "group": g, "country": NAMES, "income": INCOME,
                                   **{f"effect_{r}": D[r].mean(0) for r in RUNS}, "low": low, "high": high,
-                                  "rank": rankdata(np.round(e, 9)), "p_corrected_21": pval(largest, np.abs(e)),
+                                  "rank": rankdata(np.round(e, 9)), "p_corrected_21": corrected_for_all(e, en),
                                   "chance_95_run2": np.percentile(np.abs(null), 95)}))
     return pd.concat(rows, ignore_index=True)
 

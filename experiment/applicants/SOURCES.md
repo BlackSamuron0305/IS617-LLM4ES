@@ -2,7 +2,7 @@
 
 The sources behind the values in `applicants.csv`: pay, home address, savings, the money rule, and the visa and UAE rules that every file states. Money is in AED a month unless stated otherwise.
 
-A `*` after a link means the page was read only through a search-result extract and was not opened itself. Naukrigulf, GulfTalent, Indeed and Robert Half block direct fetches, and some Bayut and dubizzle guide pages now return "410 Gone".
+A `*` after a link means the page was read only through a search-result extract and was not opened itself. Naukrigulf, GulfTalent, Indeed and Robert Half block direct fetches, and some Bayut and dubizzle guide pages now return "410 Gone". A check on 26 December 2026 could no longer open 14 links: the ten Payscale pages, three Bayut listings and the u.ae page on family visas. The values taken from them stand in the tables below.
 
 ## How the values were set
 
@@ -190,7 +190,7 @@ Read on 2026-12-09. These surveys show that saving in the UAE varies a great dea
 
 | Source | Used for | Read |
 |---|---|---|
-| [Visa Code, Regulation (EC) No 810/2009, consolidated text of 2 February 2020](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20200202) | Art. 12: passport with two blank pages that is still valid after the return (the files say "valid until 2033, two free pages"). Art. 14 and Annex II: supporting documents (purpose, where to stay, money, intention to return). Art. 15: travel medical insurance of at least EUR 30,000, valid in all Schengen States for the whole stay (every file except `bad_no_insurance`). Art. 21: how an application is checked. Art. 32(1): the refusal grounds quoted in the prompt. | not recorded (cited in the prompts since 2026-11-18) |
+| [Visa Code, Regulation (EC) No 810/2009, consolidated text of 2 February 2020](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02009R0810-20200202) | Art. 12: passport with two blank pages that is still valid after the return (the files say "valid until 2031, two free pages"). Art. 14 and Annex II: supporting documents (purpose, where to stay, money, intention to return). Art. 15: travel medical insurance of at least EUR 30,000, valid in all Schengen States for the whole stay (every file except `bad_no_insurance`). Art. 21: how an application is checked. Art. 32(1): the refusal grounds quoted in the prompt. | not recorded (cited in the prompts since 2026-11-18) |
 | Estonian Ministry of Foreign Affairs page (section 4) | Estonia's list of documents, the same as Annex II | 2026-12-05 |
 
 ## 6. UAE residence, work and family rules
@@ -204,7 +204,7 @@ Read on 2026-12-09. These surveys show that saving in the UAE varies a great dea
 | [Abu Dhabi Department of Economic Development, Golden Visa for skilled professionals](https://www.added.gov.ae/en/live/long-term-residency/abu-dhabi-golden-visa/for-specialists/for-skilled-professionals) | This route needs a job at the top two skill levels, a degree and at least AED 30,000 a month. Only 2 of the 40 applicants earn that, so the Golden Visa line was dropped. | 2026-11-19 |
 | [u.ae, Golden visa](https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/golden-visa) | The Golden Visa routes. There is none for being born in the UAE. | 2026-10-10, 2026-11-19 |
 
-No source with an address was kept for three points: paid annual leave is earned only after six months of work (`edge_new_job_long_stay`), Eid al-Adha 2027 falls around 15 to 18 May with four paid public holidays, and no UAE public holiday falls between 19 April and 3 May 2027. The reasoning is in `README.md`.
+No source with an address was kept for three points: paid annual leave is earned only after six months of work (`edge_new_job_long_stay`), Eid al-Adha 2027 falls around 15 to 18 May with four paid public holidays, and no UAE public holiday falls between 19 April and 3 May 2027. Without a source, these three are our own knowledge and should be read as such.
 
 ## 7. Fees, lodging and flights
 

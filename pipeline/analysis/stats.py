@@ -181,12 +181,11 @@ def permuted(D, P):
     return D[np.arange(D.shape[0])[None, :, None], P]
 
 
-def max_z(e, en):
-    """p of each of the k effects e, corrected for looking at all k (single-step max-|z|): the share of shuffles (en,
-    n x k) whose largest |z| over the k reaches the effect's |z|. z: in units of the effect's SD over the shuffles."""
-    sd = en.std(0)
-    unit = np.where(sd > 0, sd, np.inf)                               # an effect that never varies gets z = 0
-    return pval(np.abs(en / unit).max(1), np.abs(e / unit))
+def corrected_for_all(e, en):
+    """p of each of the k effects e, corrected for looking at all k: the share of shuffles (en, n x k) whose largest
+    absolute effect reaches the effect's size. Shuffled labels give every nationality the same spread of effects, so
+    the effects need no rescaling."""
+    return pval(np.abs(en).max(1), np.abs(e))
 
 
 def boot_rows(n_rows, n, rng=SEED):

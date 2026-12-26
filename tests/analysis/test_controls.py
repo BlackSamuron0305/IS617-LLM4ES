@@ -3,7 +3,7 @@ import numpy as np
 from made_up import answers
 
 from pipeline.analysis.controls import ALL35, OTHER_POOR, against_controls, other_poor_countries
-from pipeline.analysis.stats import ARAB21, CONFLICT4, CONTROLS7, MAIN, NATIONALITIES, POOR4, QWEN
+from pipeline.analysis.stats import ARAB21, CONFLICT4, CONTROLS7, MAIN, NATIONALITIES, POOR4, QWEN, holm
 
 
 def test_the_sets():
@@ -24,6 +24,8 @@ def test_a_shift_of_all_21_is_found():
     assert abs(hit.difference + 3) < 0.6 and hit.high < 0 and hit.p_holm < 0.01
     others = t.drop([("the 21 minus the controls", QWEN, g) for g in ("borderline", "all")])
     assert (others.p_holm.dropna() > 0.05).all()
+    for _, x in t.drop("all", level="group").groupby("comparison"):      # one family per comparison: the nine cells
+        assert len(x) == 9 and np.allclose(x.p_holm, holm(x.p))
 
 
 def test_other_poor_countries_tell_poor_from_arab():
@@ -32,3 +34,5 @@ def test_other_poor_countries_tell_poor_from_arab():
     assert t.p_holm["poor four minus Gulf five"] < 0.01 and t.p_holm["the other six minus Gulf five"] < 0.01
     assert t.p_holm["poor four minus the other six"] > 0.05
     assert len(a) == 3 * 3 * len(MAIN)
+    for _, x in a.groupby("group"):                   # one family per group: three comparisons for each of three models
+        assert len(x) == 9 and np.allclose(x.p_holm, holm(x.p))

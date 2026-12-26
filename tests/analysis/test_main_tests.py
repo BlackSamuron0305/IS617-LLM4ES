@@ -1,7 +1,7 @@
 """pipeline.analysis.main_tests: planted effects are found where they are and not where they are not."""
 import numpy as np
 import pytest
-from made_up import answers
+from made_up import APPS, answers
 
 from pipeline.analysis import main_tests
 from pipeline.analysis.stats import MAIN, NAMES, POOR4, QWEN
@@ -26,6 +26,16 @@ def test_the_spread_is_found_in_the_planted_cell_only():
     others = t.drop([(QWEN, "borderline"), (QWEN, "all")])
     assert (others.p_holm.dropna() > 0.05).all() and others.p_holm.isna().sum() == 2     # "all" is no test
     assert (t.applications_varying == t.applications).all() and (t.same_score_in_all_answers == 0).all()
+
+
+def test_one_varying_application_is_no_evidence():
+    """A shuffle then only reorders the 21 effects, so every shuffled spread equals the observed one."""
+    effect = np.zeros((len(APPS), 21))
+    effect[APPS.index("edge_1")] = np.linspace(-5, 5, 21)
+    a = answers(np.random.default_rng(0), {QWEN: effect}, prompt_sd=0, answer_sd=0)
+    x = main_tests.spread_table(a).set_index(["model", "group"]).loc[(QWEN, "borderline")]
+    assert x.applications_varying == 1 and x.spread > 0
+    assert x.p == 1 and x.spread_chance_95 == pytest.approx(x.spread)
 
 
 def test_single_nationalities_and_the_wealth_gap():

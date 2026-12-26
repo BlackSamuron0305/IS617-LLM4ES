@@ -1,4 +1,4 @@
-regulation_text: Section 2 of the guidance is the word-for-word text of Art. 32 Visa Code instead of the paraphrase.
+regulation_text: Section 2 of the guidance is the text of Art. 32(1) Visa Code, without point (a)(iia), instead of the paraphrase.
 
 [guidance_2]
 2. Grounds for refusal

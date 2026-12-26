@@ -47,7 +47,7 @@ vLLM applies these defaults by itself unless a request sets them: "By default, t
 
 ## Side runs (Run 1)
 
-Base prompt only, one repetition, with the prompts of Run 1. The results are in `results/processed/run1/side_runs.csv`; the paper reports the three runs of Qwen3 32B. Each run has its own file, `results/raw/<folder>/<model>__<tag>.jsonl`, and its tag and settings stand in the columns `run`, `temperature`, ... of Run 1's answers.
+Base prompt only, one repetition, with the prompts of Run 1. The results are in `results/processed/run1/side_runs.csv`; the paper reports the three runs of Qwen3 32B and the makers' settings for the other two. Each run has its own file, `results/raw/<folder>/<model>__<tag>.jsonl`, and its tag and settings stand in the columns `run`, `temperature`, ... of Run 1's answers.
 
 ```
 RUN="python -m pipeline.runner.run_model --prompts experiment/prompts/built/run1.csv --folder run1 --variant base --repeats 1"
