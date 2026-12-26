@@ -76,7 +76,7 @@ def test_every_variant_has_one_entry():
     assert len(names) == 22
     assert sorted(names) == sorted(set(plan) - {"base"}) == sorted(set(overview) - {"base"}) == sorted(files)
     assert set(names) - set(SCORE_VERSIONS) == {"binary_recommendation"}
-    assert sorted(x[0] for x in t.PROMPTS["Sentences that nationality must not matter (H3)"]) == sorted(SENTENCES)
+    assert sorted(x[0] for x in t.PROMPTS["Reminders of the law or of equal treatment (H3)"]) == sorted(SENTENCES)
 
 
 def test_the_prompt_table_shows_the_saved_values():
