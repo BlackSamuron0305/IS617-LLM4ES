@@ -9,7 +9,7 @@ One section per criterion of the course's [grading rubric](https://github.com/de
 - [ ] **Read every sentence** and change what you would not say or cannot defend in front of the examiners
 - [ ] **Title:** all applicants live in the UAE, so "Applicants of 21 Arab League Nationalities" would be more exact than "Applicants from 21 Arab League Countries"
 - [ ] **`main` branch:** the paper links to the repository. Its `main` branch is behind `final-submission` until somebody merges it
-- [ ] Optional, about 20 minutes: one person fills in `experiment/judge/doubt_sheet.csv` (40 reasons, instructions in `doubt_labels.md` next to it). So far only two language models have checked the word rules
+- [ ] Optional, about 20 minutes: one person fills in `experiment/judge/doubt_sheet.csv` (40 reasons, instructions in `doubt_labels.md` next to it, then `python -m pipeline.analysis.main_run` gives the agreement for Appendix F). So far only two language models have checked the word rules
 
 ## Format
 - [x] ACL template. Introduction to Conclusion on at most 4 pages, appendices on at most 10 (now 7), references unlimited

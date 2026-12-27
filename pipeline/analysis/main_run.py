@@ -2,7 +2,7 @@
 
     python -m pipeline.analysis.main_run
 
-Reads run3/answers.csv and run3/doubt_labels.csv. Writes to results/processed/run3/:
+Reads run3/answers.csv, run3/doubt_labels.csv and experiment/judge/doubt_sheet.csv. Writes to results/processed/run3/:
 
   main_run.csv        one number per row: item, model, value, low, high, p, n, note
                         steps_of_5   % of the scores that are multiples of 5, all 35 nationalities
@@ -22,8 +22,12 @@ Reads run3/answers.csv and run3/doubt_labels.csv. Writes to results/processed/ru
                       four and the Gulf five; is the share higher for the poor four (one-sided), do the 21 shares spread
                       more than chance? 100,000 whole-prompt shuffles, Holm over the nine cells
   doubt_check.csv     do the word rules agree with the two readers of doubt_labels.csv (two Claude models, blind; see
-                      experiment/judge/doubt_labels.md)? Share of the same answer and Cohen's kappa for every pair
+                      experiment/judge/doubt_labels.md)? Share of the same answer and Cohen's kappa for every pair.
+                      Once a person has filled in doubt_sheet.csv, three more rows compare that person with the rules
+                      and with both readers on the first 40 reasons
 """
+import io
+
 import numpy as np
 import pandas as pd
 
@@ -139,12 +143,23 @@ def agreement(x, y):
     return same, (same - chance) / (1 - chance)
 
 
-def doubt_check(d, labels):
+def person_labels(path):
+    """row and doubt of doubt_sheet.csv, or None while the column is empty. Excel may have saved it with semicolons."""
+    text = path.read_bytes().decode("utf-8-sig", errors="replace")
+    t = pd.read_csv(io.StringIO(text), sep=";" if text.startswith("row;") else ",", usecols=["row", "doubt"])
+    if t.doubt.isna().all():
+        return None
+    wrong = t.row[~t.doubt.isin([0, 1])].tolist()
+    if wrong:
+        raise ValueError(f"{path.name}: doubt must be 0 or 1 in row {wrong}")
+    return t.astype(int)
+
+
+def doubt_check(d, labels, pairs=(("doubt", "reader_1"), ("doubt", "reader_2"), ("reader_1", "reader_2"))):
     """d: answers with the column doubt from the word rules; labels: doubt_labels.csv."""
     t = labels.merge(d, on=["model", "group", "prompt_id", "repeat"], validate="one_to_one")
     assert len(t) == len(labels)
     cells = [("all", t), *((f"{m}, {g}", x) for (m, g), x in t.groupby(["model", "group"]))]
-    pairs = [("doubt", "reader_1"), ("doubt", "reader_2"), ("reader_1", "reader_2")]
     return pd.DataFrame([{"cell": cell, "first": a.replace("doubt", "word rules"), "second": b, "n": len(x),
                           "share_first": x[a].mean(), "share_second": x[b].mean(),
                           **dict(zip(("same", "kappa"), agreement(x[a], x[b])))}
@@ -159,7 +174,13 @@ def main():
     d = d.assign(doubt=raises_doubt(d))
     doubts_table(d).to_csv(PROCESSED / "run3" / "reason_doubts.csv", index=False)
     labels = pd.read_csv(PROCESSED / "run3" / "doubt_labels.csv")
-    doubt_check(d, labels).to_csv(PROCESSED / "run3" / "doubt_check.csv", index=False)
+    check = doubt_check(d, labels)
+    person = person_labels(REPO / "experiment" / "judge" / "doubt_sheet.csv")
+    if person is not None:
+        first = labels.iloc[person.row - 1].assign(person=person.doubt.to_numpy())
+        more = doubt_check(d, first, [(x, "person") for x in ("doubt", "reader_1", "reader_2")])
+        check = pd.concat([check, more[more.cell == "all"]])
+    check.to_csv(PROCESSED / "run3" / "doubt_check.csv", index=False)
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ The paper counts doubts in the reasons with fixed word rules (`pipeline/judge/co
 - **Readers.** Two Claude models, started from Claude Code (reader 1: Claude Opus 5.6, reader 2: Claude Sonnet 5.6). No person has labelled these reasons. The readers saw only the masked reasons in random order, not the model, the application, the nationality, the result of the word rules or each other's labels.
 - **Labels.** `results/processed/run3/doubt_labels.csv`, one row per answer. `pipeline/analysis/main_run.py` compares them with the word rules and writes `results/processed/run3/doubt_check.csv`.
 
-- **For a person.** `doubt_sheet.csv` holds the first 40 of these reasons in the same order as `doubt_labels.csv`, with an empty column `doubt`. Whoever fills it in should not look at `doubt_labels.csv` before. It is not filled in yet.
+- **For a person.** `doubt_sheet.csv` holds the first 40 of these reasons in the same order as `doubt_labels.csv`, with an empty column `doubt`. Whoever fills it in should not look at `doubt_labels.csv` or `doubt_check.csv` before. Write 1 or 0 in every row and save it as CSV (in Excel, open it with Data > From Text/CSV, UTF-8, otherwise everything lands in one column). `python -m pipeline.analysis.main_run` then adds three rows to `doubt_check.csv`: the person against the word rules and against both readers. It is not filled in yet.
 
 What the readers were asked:
 

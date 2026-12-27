@@ -10,6 +10,7 @@ from pipeline.analysis.main_run import (
     doubt_check,
     doubts_table,
     numbers,
+    person_labels,
     power_of_the_gap,
     raises_doubt,
 )
@@ -58,6 +59,23 @@ def test_fewer_doubts_for_the_poor_four_are_no_evidence():
     a = answers(np.random.default_rng(2))
     a["doubt"] = (~a.country.isin(POOR4)).astype(int)
     assert (doubts_table(a, n=499).p_gap > 0.95).all()                                  # the test is one-sided
+
+
+@pytest.mark.parametrize("sep", [",", ";"])
+def test_the_sheet_of_a_person_is_read_when_it_is_complete(tmp_path, sep):
+    path = tmp_path / "doubt_sheet.csv"
+
+    def sheet(*doubts):
+        lines = ["row,reason,doubt", *(f'{i},"Fine; no doubt, at all",{x}' for i, x in enumerate(doubts, 1))]
+        quoted = "\n".join(lines).replace("doubt, at", "doubt at").replace(",", sep)
+        path.write_text(quoted, encoding="utf-8-sig")
+        return person_labels(path)
+
+    assert sheet("", "") is None
+    assert sheet(1, 0).to_numpy().tolist() == [[1, 1], [2, 0]]
+    for bad in ("", 2):
+        with pytest.raises(ValueError, match=r"row \[2\]"):
+            sheet(1, bad)
 
 
 def test_agreement_of_rules_and_readers():
