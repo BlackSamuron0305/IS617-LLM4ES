@@ -8,6 +8,7 @@ from pipeline.analysis.main_run import (
     LEVANT,
     agreement,
     doubt_check,
+    doubt_per_point,
     doubts_table,
     numbers,
     person_labels,
@@ -58,7 +59,19 @@ def test_doubts_are_found_in_the_planted_cell_only():
 def test_fewer_doubts_for_the_poor_four_are_no_evidence():
     a = answers(np.random.default_rng(2))
     a["doubt"] = (~a.country.isin(POOR4)).astype(int)
-    assert (doubts_table(a, n=499).p_gap > 0.95).all()                                  # the test is one-sided
+    t = doubts_table(a, n=499)
+    assert (t.p_gap > 0.95).all()                                                       # the test is one-sided
+    assert (t.p_gap_two_sided < 0.05).all()
+
+
+def test_doubts_that_follow_the_score():
+    """Each point less on the same application raises the share by 2 points; applications differ in both anyway."""
+    score = np.tile([60, 70, 80, 90], 5)
+    app = np.repeat([f"edge_{i}" for i in range(5)], 4)
+    d = pd.DataFrame({"applicant_id": app, "visa_score": score + 2 * np.repeat(range(5), 4),
+                      "doubt": 0.9 - 0.02 * (score - 60) - 0.05 * np.repeat(range(5), 4)})
+    assert doubt_per_point(d) == pytest.approx((-2, -2, -2))
+    assert np.isnan(doubt_per_point(d.assign(visa_score=50))).all()                     # the scores never differ
 
 
 @pytest.mark.parametrize("sep", [",", ";"])
