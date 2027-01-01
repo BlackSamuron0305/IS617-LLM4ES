@@ -46,7 +46,8 @@ STEPS = {
     "model_coders": ("pipeline.judge.model_coders", ["unpack"], KEY),
     "input_tables": (A + "input_tables", ["prompt_versions", "runs_2_and_3"], None),
     "paper_tables": (A + "paper_tables", ["prompts", "power", "main_tests", "sentence_check"], None),
-    "result_figures": (A + "result_figures", ["main_tests"], None),
+    "result_figures": (A + "result_figures", ["power", "sentence_check", "runs_2_and_3", "main_tests", "yes_no",
+                                              "qwen_gap"], None),
 }
 SIMULATIONS = ["power", "exploratory", "sentence_check", "runs_2_and_3"]             # these have an option --quick
 

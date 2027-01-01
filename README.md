@@ -30,7 +30,7 @@ Every prompt was answered five times, and every answer has its own seed.
 
 ## Earlier runs and the judge: not in the paper
 
-The paper reports the main run. It mentions the earlier runs only briefly, mainly in its limitations, and does not use the judge. Their code, data and results stay in this repository, so that anyone can see what was tried before.
+The paper reports the main run. Of the earlier runs it shows the gap between Gulf five and poor four (Figure 3), names the models of Run 1 and adds a short passage in its limitations. The five smaller Qwen3 models are not reported, because they were not run again after Run 1. It does not use the judge. Their code, data and results stay in this repository, so that anyone can see what was tried before.
 
 | Run | What was asked | Models | Answers | Base seed | Answers in `results/processed/` |
 |---|---|---|---|---|---|

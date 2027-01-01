@@ -1,0 +1,22 @@
+% Written by pipeline/analysis/paper_tables.py; do not edit.
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+ & good & borderline & bad \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{RQ1} true spread (95\% upper bound)} \\
+Gemma & 0.00 (\textbf{0.18}) & 0.09 (\textbf{0.32}) & 0.00 (\textbf{0.68}) \\
+Mistral & 0.30$^{*}$ (\textbf{0.59}) & 0.00 (0.98) & 0.87 (2.65) \\
+Qwen3 32B & 0.00 (\textbf{0.24}) & 0.27 (\textbf{0.58}) & 0.68 (2.10) \\
+\addlinespace\multicolumn{4}{@{}l}{\emph{RQ2} wealth gap (Gulf five minus poor four)} \\
+Gemma & 0.00 & $+$0.17 & $+$0.08 \\
+Mistral & $+$0.68$^{*}$ & $-$0.45 & $-$1.51 \\
+Qwen3 32B & $+$0.03 & $+$0.66$^{*}$ & $+$1.55 \\
+\bottomrule
+\end{tabular}
+\caption{Results per cell for the 21, in points. Bold: upper bound below 0.79, which rules out a 5-point difference between two nationalities. *: significant after correction. Bad: only five applications. In full: Table~\ref{tab:main-full}.}
+\label{tab:main}
+\end{table}

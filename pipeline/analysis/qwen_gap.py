@@ -16,6 +16,9 @@ one-sided unless the row says otherwise), n (applications, or what the row says)
                   the poor four), 100,000 shuffles. The three lowest were picked in Run 2, so only Run 3 tests the 18
                   fairly
   scale           answers per 1,000 below 80 (the grant line) and at 95 or more: poor four minus Gulf five (two-sided)
+  scores          answers per 1,000 at each score that occurs (n: the score), for the poor four, for the Gulf five and
+                  the first minus the second. The scores come in steps of 5, so the gap is made of whole steps: these
+                  rows show where on the scale they lie. The differences times their scores add up to minus the gap
   grant_line      points of the gap from applications on which both groups fall below 80 equally often, and from the
                   others; for each of these others, how many answers per 1,000 lie below 80, poor four minus Gulf five
   consultation    mean effect of the middle twelve for whose visas a member state asks to be consulted, and of the rest
@@ -104,6 +107,21 @@ def on_the_scale(Y, n):
     return out
 
 
+def at_each_score(Y):
+    """Answers per 1,000 at each score that the two ends get: both shares and their difference, no test."""
+    out = []
+    for score in np.unique(Y[:, POOR | GULF]).astype(int):
+        M = 1000.0 * (Y == score).mean(-1)
+        per = -gulf_minus_poor(deviations(M))
+        low, high = interval(per[boot_rows(len(M), N_BOOT)].mean(1))
+        what = "answers per 1,000 at the score n, {}"
+        out += [("scores", what.format("poor four"), {"value": M[:, POOR].mean(), "n": score}, ""),
+                ("scores", what.format("Gulf five"), {"value": M[:, GULF].mean(), "n": score}, ""),
+                ("scores", what.format("poor four minus Gulf five"),
+                 {"value": per.mean(), "low": low, "high": high, "n": score}, "")]
+    return out
+
+
 def grant_line(Y, apps):
     """The first two rows add up to the gap (sums over applications, divided by all 20)."""
     per, below = gulf_minus_poor(prompt_dev(Y)), 1000.0 * (Y < 80).mean(-1)
@@ -130,7 +148,7 @@ def main():
         Y, apps = c[run], c["apps"]
         D = prompt_dev(Y)
         found = [*stability(D, apps, N_SHUFFLES), *the_rest(Y.mean(-1), 100_000), *on_the_scale(Y, N_SHUFFLES),
-                 *grant_line(Y, apps), *consultation(D)]
+                 *at_each_score(Y), *grant_line(Y, apps), *consultation(D)]
         rows += [{"check": check, "what": what, "run": run, "n": len(D), **numbers, "detail": detail}
                  for check, what, numbers, detail in found]
     out = pd.DataFrame(rows)[["check", "what", "run", "value", "low", "high", "p", "n", "detail"]]

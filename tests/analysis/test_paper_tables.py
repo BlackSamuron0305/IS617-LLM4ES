@@ -3,8 +3,16 @@ import pandas as pd
 import pytest
 
 from pipeline.analysis.latex import TABLES, num, tex_text
-from pipeline.analysis.paper_tables import CELLS, EXAMPLE, example_prompt, main_table, p_value, sentence_table
-from pipeline.analysis.stats import PROCESSED, QWEN, REPO, SENTENCES, answers_path
+from pipeline.analysis.paper_tables import (
+    CELLS,
+    EXAMPLE,
+    example_prompt,
+    main_table,
+    p_value,
+    sentence_table,
+    short_table,
+)
+from pipeline.analysis.stats import GROUPS, MAIN, PROCESSED, QWEN, REPO, SENTENCES, SHORT, answers_path
 
 STAR = "\\rlap{$^{*}$}"
 BUILT = REPO / "experiment" / "prompts" / "built" / "base.csv"
@@ -71,7 +79,21 @@ def test_the_example_is_a_prompt_and_an_answer_of_the_main_run():
     assert f"{num(first.visa_score, 0)}, ``{tex_text(first.reason)}''" in text and "Yemen" in text
 
 
-@pytest.mark.parametrize("name, build", [("main", main_table), ("sentences", sentence_table)])
+def test_the_short_table_shows_the_cells_of_table_1():
+    table, spread, bound, gap = short_table(), main_run("spread"), main_run("upper_bounds"), main_run("wealth_gap")
+    for model in MAIN:
+        true, value = cells(table, SHORT[model])                                       # first the spread, then the gap
+        for cell, group in zip(true, GROUPS):
+            star = "$^{*}$" if spread.p_holm[model, group] < 0.05 else ""
+            upper = num(bound.upper_95[model, group])
+            upper = f"\\textbf{{{upper}}}" if bound.below_bar[model, group] else upper
+            assert cell == f"{num(spread.true_spread[model, group])}{star} ({upper})"
+        starred = ["$^{*}$" if gap.p_holm[model, g] < 0.05 else "" for g in GROUPS]
+        assert value == [num(gap.gulf_minus_poor[model, g], sign=True) + s for g, s in zip(GROUPS, starred)]
+
+
+@pytest.mark.parametrize("name, build", [("main", main_table), ("main_short", short_table),
+                                         ("sentences", sentence_table)])
 def test_the_saved_tables_are_up_to_date(name, build):
     saved = (TABLES / f"{name}.tex").read_text(encoding="utf-8").splitlines()
     assert saved[1:] == build()

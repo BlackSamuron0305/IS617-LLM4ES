@@ -28,7 +28,7 @@ Paths are under `results/processed/`, whose [README](../results/processed/README
 | 7. RQ1 and RQ2, each run alone | `analysis.main_tests` | answers of the main run and of Run 2, `run1/base.parquet` | `spread`, `wealth_gap`, `effects` and `order_as_in_*.csv` of each run |
 | 8. The five tests fixed for the main run | `analysis.fixed_tests` | answers of the main run and of Run 2 | `run3/fixed_tests.csv` |
 | 9. Upper bounds, power, standard tests | `analysis.power` | answers of the main run and of Run 2 | `upper_bounds.csv` of both runs, `run2/smallest_effects.csv`, `run2/standard_tests.csv` |
-| 10. RQ4 and single numbers of the main run | `analysis.main_run` | answers of the main run, `run3/doubt_labels.csv` | `run3/main_run.csv`, `run3/reason_doubts.csv`, `run3/doubt_check.csv` |
+| 10. RQ4 and single numbers of the main run | `analysis.main_run` | answers of the main run, `run3/doubt_labels.csv`, for one single case also the answers of Runs 1 and 2 | `run3/main_run.csv`, `run3/reason_doubts.csv`, `run3/doubt_check.csv` |
 | 11. Qwen3 32B's gap in detail | `analysis.qwen_gap` | answers of the main run and of Run 2 | `runs_2_and_3/qwen_gap.csv` |
 | 12. Single exploratory numbers | `analysis.exploratory` | answers of the main run and of Run 2 | `runs_2_and_3/exploratory.csv` |
 | 13. The controls | `analysis.controls` | answers of the main run and of Run 2 | `controls_*.csv` and `other_poor_countries.csv` of both runs |
@@ -37,9 +37,11 @@ Paths are under `results/processed/`, whose [README](../results/processed/README
 | 16. The yes/no run (RQ1, RQ2) | `analysis.yes_no` | its answers, those of Run 2 | `yes_no/*.csv` |
 | 17. Every application, and both runs together | `analysis.runs_2_and_3` | answers of the main run and of Run 2 | `cells`, `effects`, `per_application`, `per_kind` and `chance_passes.csv` in `runs_2_and_3/` |
 | 18. Tables on nationalities and applications | `analysis.input_tables` | `experiment/`, `runs_2_and_3/per_application.csv`, `run1/version_tests.csv` | `tables/{countries_full,applications}.tex`, `figures/inputs/`, also `tables/{nationality_groups,prompts}.tex` (not in the paper) |
-| 19. Table 1, the table of the reminders, the example prompt | `analysis.paper_tables` | results of steps 7, 9 and 15, `built/base.csv`, answers of the main run | `tables/{main,sentences,example}.tex` |
-| 20. Result figures | `analysis.result_figures` | answers of the main run, `run3/effects.csv` | `figures/results/{paper_scores,paper_effects}.pdf` |
+| 19. The results table (short for the main part, in full for the appendix), the table of the reminders, the example prompt | `analysis.paper_tables` | results of steps 7, 9 and 15, `built/base.csv`, answers of the main run | `tables/{main_short,main,sentences,example}.tex` |
+| 20. Result figures | `analysis.result_figures` | answers of the main run, `run3/effects.csv`, `wealth_gap.csv` of Runs 1, 2 and 3. For the appendices also `run3/upper_bounds.csv`, `run3/order_as_in_run2.csv`, `runs_2_and_3/{effects,per_application,qwen_gap}.csv`, `sentence_check/gap.csv`, `yes_no/rates.csv` (steps 7, 9, 11, 15, 16, 17) | `figures/results/{paper_scores,paper_effects,paper_runs}.pdf` for the main part, `figures/results/appendix_{effects_good,bounds,return,applications,steps,reminders,yes_no}.pdf` for the appendices |
 | 21. The PDF (PowerShell, TeX Live) | `.\build.ps1` in `report/4_final_report/` | `paper.tex`, `custom.bib`, tables, figures | `paper.pdf` |
+
+The four workflow figures of the appendices (`figures/diagrams/{design,runs,analysis,reasons}.pdf`) are not computed. They are drawn with [draw.io](https://www.drawio.com/), and the `.drawio` file next to each PDF is its source. After a change, export it again in that folder: `draw.io --export --format pdf --crop --border 1 --output design.pdf design.drawio`. The numbers in them are typed by hand from the paper.
 
 ### Earlier runs and the judge: not in the paper
 
@@ -62,20 +64,24 @@ Shared code: `analysis/stats.py` (constants, shuffles, p values, corrections, in
 
 | In the paper | Files under `results/processed/` |
 |---|---|
-| Data | `run3/answers.csv` (figure of the scores), `run3/spread.csv` (same score five times), `run3/main_run.csv` (steps of 5, applications at 80 or more) |
-| Table 1 | `run3/spread.csv`, `run3/upper_bounds.csv`, `run3/wealth_gap.csv` |
-| RQ1, RQ2 | the same files, `run3/effects.csv` (also the figure of the effects), `run3/fixed_tests.csv`, `run3/controls_difference.csv`, rows `run3` of `runs_2_and_3/qwen_gap.csv`, rows `power` of `runs_2_and_3/exploratory.csv` (spreads the tests overlook), `run2/wealth_gap.csv` (Mistral's gap in the earlier run), `yes_no/*.csv` |
+| Data | `run3/answers.csv` (figure of the scores), `run3/spread.csv` (mean score of the borderline applications per model), `run3/main_run.csv` (steps of 5) |
+| Table 1 (the 35 nationalities) | typed by hand in `paper.tex` from `experiment/countries/nationalities.csv` |
+| Table 2 (results per cell) and its full version in the appendix | `run3/spread.csv`, `run3/upper_bounds.csv`, `run3/wealth_gap.csv` |
+| Figure 3 (the gap in each run) | `wealth_gap.csv` of `run1/`, `run2/` and `run3/` |
+| RQ1, RQ2 | the same files, `run3/effects.csv` (also the figure of the effects), `run3/fixed_tests.csv`, `run3/controls_difference.csv` (the 21 and the conflict references against the controls), rows `run3` of `runs_2_and_3/qwen_gap.csv` (also the answers below the grant line, check `scale`), `wealth_gap.csv` of `run1/` and `run2/` (the gap in the earlier runs), `run3/main_run.csv` (rows `crossing`: the Syrian case with Gemma) |
 | RQ3 | `sentence_check/{tests_main_run,gap,power}.csv`, `sentence_check/tests.csv` (against the earlier run, as planned) |
 | RQ4 | `run3/main_run.csv` (reasons that refer to the nationality), `run3/reason_doubts.csv`, `run3/doubt_check.csv` (word rules against two readers) |
-| Conclusion and Discussion | rows `run3` of `runs_2_and_3/qwen_gap.csv`, `run3/main_run.csv` (names), `run1/wealth_gap.csv` and `run1/side_runs.csv` (other settings) |
-| Appendix: Nationalities | `experiment/countries/nationalities.csv` |
-| Appendix: Applications | `experiment/applicants/applicants.csv`, column `mean_score_run3` of `runs_2_and_3/per_application.csv`, `run3/main_run.csv` |
-| Appendix: Prompts | `experiment/prompts/` |
-| Appendix: Models, software and settings | `experiment/config/models.csv`, `experiment/config/run_settings.csv` |
-| Appendix: Statistics | `run3/upper_bounds.csv`, rows `power` of `run3/main_run.csv` (gap) and of `runs_2_and_3/exploratory.csv` (spread) |
-| Appendix: Further results | `run3/*.csv`, rows `run3` of `runs_2_and_3/{qwen_gap,visa_free}.csv`, rows `wealth_rank` of `runs_2_and_3/exploratory.csv` (rank test, both runs), `sentence_check/*.csv`, `yes_no/*.csv`, `judge/coverage_validation.csv` (hand check of the word rules) |
-| Appendix: Further limitations | earlier runs: `run2/wealth_gap.csv`, `run2/spread.csv`, `run1/wealth_gap.csv`, `run1/side_runs.csv`, `run1/shared_seed*.csv`, `sentence_check/tests.csv`, rows `wealth_rank` of `runs_2_and_3/exploratory.csv`. Other numbers: `run3/effects.csv`, `runs_2_and_3/qwen_gap.csv`, column `gulf_minus_poor_run3` of `runs_2_and_3/per_application.csv` |
-| Appendix: One full prompt with an answer | `experiment/prompts/built/base.csv`, `run3/answers.csv` |
+| Conclusion and Discussion | rows `run3` of `runs_2_and_3/qwen_gap.csv` (conflict without poverty), `run3/main_run.csv` (names, rows `crossing`: the Syrian case with Gemma). "A whole step in about one answer of eight" is the gap of 0.66 (`run3/wealth_gap.csv`) divided by the step of 5 |
+| Appendix A: Design and runs | Run 1: `run1/wealth_gap.csv`, `run1/side_runs.csv`, `run1/shared_seed*.csv`. Run 2: `run2/wealth_gap.csv`, `run2/spread.csv`. Between Runs 2 and 3: `sentence_check/tests.csv`, rows `wealth_rank` of `runs_2_and_3/exploratory.csv` |
+| Appendix B: Nationalities | `experiment/countries/nationalities.csv` |
+| Appendix C: Applications | `experiment/applicants/applicants.csv`, column `mean_score_run3` of `runs_2_and_3/per_application.csv`, `run3/main_run.csv` |
+| Appendix D: Prompts | `experiment/prompts/` |
+| Appendix E: Models, software and settings | `experiment/config/models.csv`, `experiment/config/run_settings.csv` |
+| Appendix F: Statistics | `run3/upper_bounds.csv` (also the figure of the bounds), rows `power` of `run3/main_run.csv` (gap) and of `runs_2_and_3/exploratory.csv` (spread) |
+| Appendix G: Further results on the scores | `run3/*.csv`, rows `run3` of `runs_2_and_3/{qwen_gap,visa_free}.csv`, rows `wealth_rank` of `runs_2_and_3/exploratory.csv` (rank test, both runs), `sentence_check/*.csv`, `yes_no/*.csv`, `runs_2_and_3/effects.csv` (figure of both runs). Steps and grant line: checks `scores` (figure of the steps), `scale` and `grant_line` of `runs_2_and_3/qwen_gap.csv`, there also the rows `run2`. Four applications with two thirds of the dip: column `gulf_minus_poor_run3` of `runs_2_and_3/per_application.csv` (also the figure of the applications) |
+| Appendix H: The reasons (RQ4) | `run3/main_run.csv`, `run3/reason_doubts.csv`, `run3/doubt_check.csv`, `judge/coverage_validation.csv` (hand check of the word rules) |
+| Appendix I: Further limitations | `run3/effects.csv`, `runs_2_and_3/qwen_gap.csv`, column `gulf_minus_poor_run3` of `runs_2_and_3/per_application.csv` |
+| Appendix J: One full prompt with an answer | `experiment/prompts/built/base.csv`, `run3/answers.csv` |
 
 ## Good to know
 

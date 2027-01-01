@@ -42,7 +42,7 @@ Every table here is written by the script named in [pipeline/README.md](../../pi
 | `other_poor_countries.csv` | the poor four against six non-Arab nationalities that are poor or in conflict |
 | `run2/smallest_effects.csv`, `run2/standard_tests.csv` | the smallest effect each test finds four times in five; analysis of variance, Friedman's test, mixed model |
 | `run3/fixed_tests.csv` | the five tests fixed before the main run was read (`experiment/analysis_plan_run3.md`) |
-| `run3/main_run.csv` | single numbers of the paper: scores in steps of 5, borderline applications at 80 or more, the comparison by names, reasons that refer to the nationality, the steps by wealth on Mistral's good applications, the power for a gap as large as Qwen3 32B's |
+| `run3/main_run.csv` | single numbers of the paper: scores in steps of 5, borderline applications at 80 or more, the comparison by names, reasons that refer to the nationality, the steps by wealth on Mistral's good applications, the power for a gap as large as Qwen3 32B's, and one case found by looking: Gemma's answers below the grant line of 80 to one borderline application, for Syria and for the other 34 nationalities, in Runs 1, 2 and 3 |
 | `run3/doubt_labels.csv`, `run3/doubt_check.csv` | do the word rules agree with two blind readers (Claude models) on 160 reasons? How: `experiment/judge/doubt_labels.md` |
 | `run3/reason_doubts.csv` | RQ4: how many reasons raise a doubt, for the 21, the poor four and the Gulf five? Is the share higher for the poor four, and does it differ between the 21? |
 
@@ -64,7 +64,7 @@ Every table here is written by the script named in [pipeline/README.md](../../pi
 |---|---|
 | `cells.csv`, `effects.csv` | the measures of Table 1 and the 21 effects for the main run, the earlier run and both together |
 | `per_application.csv`, `per_kind.csv` | scores of every application; the same per kind of application |
-| `qwen_gap.csv` | Qwen3 32B's gap on borderline applications: how stable it is and where it sits |
+| `qwen_gap.csv` | Qwen3 32B's gap on borderline applications: how stable it is and where it sits. Check `scores`: how many answers per 1,000 the poor four and the Gulf five get at each score, since the scores come in steps of 5 and the gap is made of whole steps |
 | `chance_passes.csv` | how often a cell would pass if nationality had no effect |
 | `visa_free.csv`, `visa_free_reasons.csv` | the three nationalities that need no visa |
 | `exploratory.csv` | the rank test for wealth we planned at first; the tests of RQ1 and RQ2 corrected as one family of 36; the comparison by names; some power figures; the share of scores in steps of 5 |

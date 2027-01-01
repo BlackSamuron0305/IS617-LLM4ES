@@ -44,6 +44,22 @@ def test_where_on_the_scale_the_gap_sits():
     assert (below, top) == (250, -500)
 
 
+def test_the_steps_on_the_scale_add_up_to_the_gap():
+    Y = np.full((4, 21, 5), 95.0)
+    Y[0, POOR, :2] = 90                                                   # two of five answers one step lower
+    Y[1, POOR, 0] = 85                                                    # one of five two steps lower
+    rows = qwen_gap.at_each_score(Y)
+    assert {check for check, *_ in rows} == {"scores"} and len(rows) == 9
+    found = {(numbers["n"], what.split(", ")[-1]): numbers for _, what, numbers, _ in rows}
+    assert [found[s, "poor four"]["value"] for s in (85, 90, 95)] == pytest.approx([50, 100, 850])
+    assert [found[s, "Gulf five"]["value"] for s in (85, 90, 95)] == [0, 0, 1000]
+    assert sum(found[s, g]["value"] for s in (85, 90, 95) for g in ("poor four", "Gulf five")) == pytest.approx(2000)
+    minus = {s: found[s, "poor four minus Gulf five"] for s in (85, 90, 95)}
+    assert all(m["low"] <= m["value"] <= m["high"] for m in minus.values())
+    gap = gulf_minus_poor(prompt_dev(Y)).mean()
+    assert -sum(s * m["value"] for s, m in minus.items()) / 1000 == pytest.approx(gap) and gap == pytest.approx(1)
+
+
 def test_consultation_splits_the_middle_twelve():
     with_, without = (numbers for _, _, numbers, _ in qwen_gap.consultation(np.zeros((3, 21)) + qwen_gap.CONSULTED))
     assert (with_["n"], without["n"], with_["value"], without["value"]) == (10, 2, 1, 0)

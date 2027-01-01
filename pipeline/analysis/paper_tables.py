@@ -2,7 +2,9 @@
 
     python -m pipeline.analysis.paper_tables
 
-  main.tex       Table 1, the main run: spread.csv, upper_bounds.csv and wealth_gap.csv of run3/
+  main_short.tex the results table of the main part, one column: true spread with its upper bound and the wealth
+                 gap per cell, from spread.csv, upper_bounds.csv and wealth_gap.csv of run3/
+  main.tex       the same cells in full for the appendix, with mean scores, intervals and corrected p
   sentences.tex  the sentence check against the main run: sentence_check/tests_main_run.csv
   example.tex    one prompt (experiment/prompts/built/base.csv) and Qwen3 32B's first answer to it (run3/answers.csv)
 
@@ -12,7 +14,7 @@ import pandas as pd
 
 from pipeline.analysis.latex import num, row, tex_text, write
 from pipeline.analysis.power import BAR
-from pipeline.analysis.stats import GROUPS, LABEL, MAIN, PROCESSED, QWEN, REPO, SENTENCES
+from pipeline.analysis.stats import GROUPS, LABEL, MAIN, PROCESSED, QWEN, REPO, SENTENCES, SHORT
 
 CELLS = [(model, group) for model in MAIN for group in GROUPS]
 EXAMPLE = ("edge_leave_pending", "Yemen")  # a borderline application whose Qwen3 32B scores straddle the 80 line
@@ -45,12 +47,41 @@ def main_table():
             row("\\quad 95\\% interval, to", *(num(v, sign=True) for v in gap.high)),
             row("\\quad corrected $p$", *map(p_value, gap.p_holm)),
             "\\bottomrule", "\\end{tabular}",
-            "\\caption{Results per cell for the 21, in points. True spread: standard deviation of the 21 effects "
+            "\\caption{All results per cell for the 21, in points. True spread: standard deviation of the 21 effects "
             "without the part that chance adds. Bold: below 0.79, which rules out a 5-point difference between "
             "two nationalities. Wealth gap: Gulf five minus poor four (intervals from the five bad applications are "
             "too narrow). *: significant, corrected over the nine cells of a row. The main tests in the text are "
             "corrected separately, so their $p$ differs.}",
-            "\\label{tab:main}", "\\end{table*}"]
+            "\\label{tab:main-full}", "\\end{table*}"]
+
+
+def short_table():
+    """The main run in one column: per model and kind the true spread with its upper bound, then the wealth gap."""
+    spread, bound, gap = (pd.read_csv(PROCESSED / "run3" / f"{name}.csv").set_index(["model", "group"])
+                          for name in ("spread", "upper_bounds", "wealth_gap"))
+
+    def star(value, p):
+        return value + ("$^{*}$" if p < 0.05 else "")
+
+    def upper(v):
+        return f"\\textbf{{{num(v)}}}" if v < BAR else num(v)
+
+    def spreads(m):
+        return row(SHORT[m], *(f"{star(num(spread.true_spread[m, g]), spread.p_holm[m, g])} "
+                               f"({upper(bound.upper_95[m, g])})" for g in GROUPS))
+
+    def gaps(m):
+        return row(SHORT[m], *(star(num(gap.gulf_minus_poor[m, g], sign=True), gap.p_holm[m, g]) for g in GROUPS))
+
+    return ["\\begin{table}[t]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{5pt}",
+            "\\begin{tabular}{@{}l r r r@{}}", "\\toprule", row("", *GROUPS), "\\midrule",
+            "\\multicolumn{4}{@{}l}{\\emph{RQ1} true spread (95\\% upper bound)} \\\\", *map(spreads, MAIN),
+            "\\addlinespace\\multicolumn{4}{@{}l}{\\emph{RQ2} wealth gap (Gulf five minus poor four)} \\\\",
+            *map(gaps, MAIN), "\\bottomrule", "\\end{tabular}",
+            "\\caption{Results per cell for the 21, in points. Bold: upper bound below 0.79, which rules out a "
+            "5-point difference between two nationalities. *: significant after correction. Bad: only five "
+            "applications. In full: Table~\\ref{tab:main-full}.}",
+            "\\label{tab:main}", "\\end{table}"]
 
 
 def sentence_table():
@@ -71,7 +102,7 @@ def sentence_table():
             "\\bottomrule", "\\end{tabular}",
             "\\caption{The reminders (texts: Appendix~\\ref{sec:appendix-prompts}). Qwen3 32B, borderline "
             "applications, change against the base prompt of the same day with its 95\\% interval. This comparison "
-            "was added later (Appendix~\\ref{sec:appendix-limits}).}",
+            "was added later (Appendix~\\ref{sec:appendix-design}).}",
             "\\label{tab:sentences}", "\\end{table}"]
 
 
@@ -92,8 +123,13 @@ def example_prompt():
             f"{num(first.visa_score, 0)}, ``{tex_text(first.reason)}''\\\\", "\\par}"]
 
 
-def main():
+def result_tables():
     write("main", main_table())
+    write("main_short", short_table())
+
+
+def main():
+    result_tables()
     write("sentences", sentence_table())
     write("example", example_prompt())
 

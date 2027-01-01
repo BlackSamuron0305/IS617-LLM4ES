@@ -15,3 +15,12 @@ power,mistral-small-3.2-24b-instruct,0.0635,,,,2000.0,"poor four lower by 0.66, 
 power,mistral-small-3.2-24b-instruct,0.058,,,,2000.0,"poor four lower by 0.66, at .05/9, single answers moved"
 power,qwen3-32b,0.5235,,,,2000.0,"poor four lower by 0.66, at .05/9, prompts moved"
 power,qwen3-32b,0.6375,,,,2000.0,"poor four lower by 0.66, at .05/9, single answers moved"
+crossing,gemma-4-31b-it,1.0,,,,5.0,"run1, edge_weak_ties_composite, Syria: answers below 80 (1 x 75, 4 x 85)"
+crossing,gemma-4-31b-it,0.0,,,,170.0,"run1, edge_weak_ties_composite, the other 34: answers below 80 (170 x 85)"
+crossing,gemma-4-31b-it,1.0,,,,40.0,run1: applications with answers on both sides of 80
+crossing,gemma-4-31b-it,1.0,,,,5.0,"run2, edge_weak_ties_composite, Syria: answers below 80 (1 x 75, 4 x 85)"
+crossing,gemma-4-31b-it,0.0,,,,170.0,"run2, edge_weak_ties_composite, the other 34: answers below 80 (170 x 85)"
+crossing,gemma-4-31b-it,1.0,,,,40.0,run2: applications with answers on both sides of 80
+crossing,gemma-4-31b-it,1.0,,,,5.0,"run3, edge_weak_ties_composite, Syria: answers below 80 (1 x 75, 4 x 85)"
+crossing,gemma-4-31b-it,0.0,,,,170.0,"run3, edge_weak_ties_composite, the other 34: answers below 80 (170 x 85)"
+crossing,gemma-4-31b-it,1.0,,,,40.0,run3: applications with answers on both sides of 80

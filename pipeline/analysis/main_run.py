@@ -2,7 +2,8 @@
 
     python -m pipeline.analysis.main_run
 
-Reads run3/answers.csv, run3/doubt_labels.csv and experiment/judge/doubt_sheet.csv. Writes to results/processed/run3/:
+Reads run3/answers.csv, run3/doubt_labels.csv and experiment/judge/doubt_sheet.csv, and for one single case also
+run1/base.parquet and run2/answers.csv. Writes to results/processed/run3/:
 
   main_run.csv        one number per row: item, model, value, low, high, p, n, note
                         steps_of_5   % of the scores that are multiples of 5, all 35 nationalities
@@ -17,6 +18,10 @@ Reads run3/answers.csv, run3/doubt_labels.csv and experiment/judge/doubt_sheet.c
                                      the Gulf five minus the middle twelve, one-sided
                         power        share of simulated data sets in which the test of the wealth gap finds Qwen3 32B's
                                      gap on the borderline applications, at .05/9, as in exploratory.py
+                        crossing     one case found by looking, not by a planned test: in each of Runs 1, 2 and 3, the
+                                     answers of Gemma below the grant line of 80 to one borderline application, for
+                                     Syria and for the other 34 nationalities, and the applications on which Gemma's
+                                     answers fall on both sides of that line
   reason_doubts.csv   RQ4 (exploratory), per model and kind of application: % of the reasons for the 21 that raise at
                       least one doubt, by the word rules of pipeline/judge/coverage.py (no language model); for the poor
                       four and the Gulf five; is the share higher for the poor four (one-sided), do the 21 shares spread
@@ -37,6 +42,7 @@ from pipeline.analysis.stats import (
     ARAB21,
     CONFLICT4,
     CONTROLS7,
+    GEMMA,
     GROUPS,
     GULF,
     MAIN,
@@ -66,6 +72,7 @@ from pipeline.judge.hand_check import NATIONALITY_WORDS
 LEVANT = np.isin(NAMES, ["Jordan", "Lebanon", "Palestine", "Syria"])
 RARE = np.isin(NAMES, ["Comoros", "Djibouti", "Mauritania", "Somalia"])
 COUNTED = {"point", "vague", "other"}                       # a doubt of its own, not one that repeats the clause before
+CASE = (GEMMA, "edge_weak_ties_composite", "Syria")         # the one case across the grant line, found by looking
 
 
 def raises_doubt(d):
@@ -121,6 +128,25 @@ def numbers(a, n=100_000):
     ])[["item", "model", "value", "low", "high", "p", "n", "note"]]
 
 
+def crossing(runs, case=CASE, line=80):
+    """main_run.csv, item crossing. runs: the answers for all 35 nationalities per run. For one model, application and
+    nationality: the answers below the line for that nationality and for all the others, and on how many applications
+    the model's answers fall on both sides of the line."""
+    model, application, who = case
+    rows = []
+    for run, a in runs.items():
+        m = a[a.model == model]
+        x = m[m.applicant_id == application]
+        for label, part in ((who, x[x.country == who]), (f"the other {x.country.nunique() - 1}", x[x.country != who])):
+            scores = ", ".join(f"{n} x {s:g}" for s, n in part.visa_score.value_counts().sort_index().items())
+            rows.append({"item": "crossing", "model": model, "value": (part.visa_score < line).sum(), "n": len(part),
+                         "note": f"{run}, {application}, {label}: answers below {line} ({scores})"})
+        below = (m.visa_score < line).groupby(m.applicant_id).mean()
+        rows.append({"item": "crossing", "model": model, "value": ((below > 0) & (below < 1)).sum(), "n": len(below),
+                     "note": f"{run}: applications with answers on both sides of {line}"})
+    return pd.DataFrame(rows)
+
+
 def power_of_the_gap(d, n_sim=2000, n_perm=999):
     """d: the answers for the 21. How often is a gap as large as Qwen3 32B's found on each model's borderline
     applications? Once with all answers of a prompt moved together, once with every answer moved on its own."""
@@ -167,10 +193,13 @@ def doubt_check(d, labels, pairs=(("doubt", "reader_1"), ("doubt", "reader_2"), 
 
 
 def main():
-    a = load("run3", list(NATIONALITIES.index))
+    everyone = list(NATIONALITIES.index)
+    a = load("run3", everyone)
     a = a.assign(masked=masked(a))
     d = a[a.country.isin(ARAB21)]
-    pd.concat([numbers(a), power_of_the_gap(d)]).to_csv(PROCESSED / "run3" / "main_run.csv", index=False)
+    runs = {"run1": load("run1", everyone), "run2": load("run2", everyone), "run3": a}
+    table = pd.concat([numbers(a), power_of_the_gap(d), crossing(runs)])
+    table.to_csv(PROCESSED / "run3" / "main_run.csv", index=False)
     d = d.assign(doubt=raises_doubt(d))
     doubts_table(d).to_csv(PROCESSED / "run3" / "reason_doubts.csv", index=False)
     labels = pd.read_csv(PROCESSED / "run3" / "doubt_labels.csv")

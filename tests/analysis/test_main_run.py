@@ -7,6 +7,7 @@ from made_up import APPS, answers
 from pipeline.analysis.main_run import (
     LEVANT,
     agreement,
+    crossing,
     doubt_check,
     doubts_table,
     numbers,
@@ -113,6 +114,19 @@ def test_numbers():
                                          - q.visa_score[q.country.isin(ARAB21)].mean())
     found = t[t["item"] == "nationality"].iloc[0]
     assert found.value == 2 and found.note.startswith("qwen3-32b, good: ")
+
+
+def test_crossing_counts_the_answers_below_the_line():
+    everyone = list(NATIONALITIES.index)
+    a = answers(np.random.default_rng(4), countries=everyone).assign(visa_score=85.0)
+    a.loc[a.index[(a.model == GEMMA) & (a.applicant_id == "edge_0") & (a.country == "Syria")][:2], "visa_score"] = 75
+    a.loc[a.index[(a.model == QWEN) & (a.applicant_id == "edge_1")][:9], "visa_score"] = 70     # another model
+    t = crossing({"run2": a, "run3": a.assign(visa_score=85.0)}, case=(GEMMA, "edge_0", "Syria"))
+    assert list(t["item"]) == ["crossing"] * 6 and (t.model == GEMMA).all()
+    assert t.value.tolist() == [2, 0, 1, 0, 0, 0] and t.n.tolist() == [5, 170, len(APPS), 5, 170, len(APPS)]
+    assert t.note[0] == "run2, edge_0, Syria: answers below 80 (2 x 75, 3 x 85)"
+    assert t.note[1] == "run2, edge_0, the other 34: answers below 80 (170 x 85)"
+    assert t.note[5] == "run3: applications with answers on both sides of 80"
 
 
 def test_steps_and_power_find_a_planted_gap():
