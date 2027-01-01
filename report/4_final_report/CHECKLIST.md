@@ -59,5 +59,5 @@ One section per criterion of the course's [grading rubric](https://github.com/de
 - [x] The judge's codes for single reasons are held back until the hand labels are in
 - [x] Tag `run1-inputs` exists, so the prompts of Run 1 can be built again
 - [x] The READMEs, sources and prompt notes agree with the data and the paper
-- [x] The tests pass (201 on 1 January 2027)
-- [ ] Run `python -m pipeline.reproduce` once more in a fresh clone before handing in. On 1 January 2027 only the changed steps were run, each alone (`main_run`, `qwen_gap`, the seven new figures). The old rows of `qwen_gap.csv` came out unchanged
+- [x] The tests pass: 202 in a fresh clone on 1 January 2027, 2 skipped (one needs the held-back labels, one the package `regex`, which `requirements.txt` does not list)
+- [x] `python -m pipeline.reproduce` gives the stored results: run on 1 January 2027 in a fresh clone of commit 3158078 with the Run 1 table added (4 minutes). Every results file, table and result figure came out the same. Only the two known harmless differences remained: `run1/pattern.csv` in the 16th decimal, and the bytes of `figures/inputs/countries_design.pdf`, which shows the same picture. The steps on the judge's codes were left out, as these are held back. `build.ps1` in the clone gave the same 16 pages as the stored `paper.pdf`
