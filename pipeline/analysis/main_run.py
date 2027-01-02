@@ -25,7 +25,10 @@ run1/base.parquet and run2/answers.csv. Writes to results/processed/run3/:
   reason_doubts.csv   RQ4 (exploratory), per model and kind of application: % of the reasons for the 21 that raise at
                       least one doubt, by the word rules of pipeline/judge/coverage.py (no language model); for the poor
                       four and the Gulf five; is the share higher for the poor four (one-sided), do the 21 shares spread
-                      more than chance? 100,000 whole-prompt shuffles, Holm over the nine cells
+                      more than chance? 100,000 whole-prompt shuffles, Holm over the nine cells. p_gap_two_sided: do the
+                      two groups differ in either direction (raw)? doubt_per_point: do the reasons follow the score at
+                      all? Change of the share, in percentage points, per point of score between the answers on the same
+                      application, with its interval over applications (empty where the scores never differ)
   doubt_check.csv     do the word rules agree with the two readers of doubt_labels.csv (two Claude models, blind; see
                       experiment/judge/doubt_labels.md)? Share of the same answer and Cohen's kappa for every pair.
                       Once a person has filled in doubt_sheet.csv, three more rows compare that person with the rules
@@ -48,6 +51,7 @@ from pipeline.analysis.stats import (
     MAIN,
     MIDDLE,
     MISTRAL,
+    N_BOOT,
     NAMES,
     NATIONALITIES,
     POOR,
@@ -55,10 +59,12 @@ from pipeline.analysis.stats import (
     QWEN,
     REPO,
     SEED,
+    boot_rows,
     deviations,
     difference_test,
     gulf_minus_poor,
     holm,
+    interval,
     load,
     matrix,
     null_effects,
@@ -83,18 +89,36 @@ def raises_doubt(d):
             for text, app, trip in zip(d.masked, d.applicant_id, travelled)]
 
 
+def doubt_per_point(d):
+    """d: one cell. Slope of doubt (in percentage points) on the score within applications, and its interval."""
+    of_app = d.groupby("applicant_id")[["visa_score", "doubt"]].transform("mean")
+    x, y = d.visa_score - of_app.visa_score, 100 * (d.doubt - of_app.doubt)
+    s = pd.DataFrame({"xy": x * y, "xx": x * x}).groupby(d.applicant_id).sum().to_numpy()
+    if not s[:, 1].any():
+        return np.nan, np.nan, np.nan
+    b = s[boot_rows(len(s), N_BOOT)].sum(1)
+    b = b[b[:, 1] > 0]
+    return s[:, 0].sum() / s[:, 1].sum(), *interval(b[:, 0] / b[:, 1])
+
+
 def doubts_table(d, n=100_000):
     """d: the answers for the 21 with the column doubt (0 or 1)."""
     rows = []
     for model in MAIN:
         for g in GROUPS:
-            M = 100 * matrix(d[(d.model == model) & (d.group == g)], "doubt")[0]
+            cell = d[(d.model == model) & (d.group == g)]
+            M = 100 * matrix(cell, "doubt")[0]
             D = deviations(M)
             gap = difference_test(D, POOR, GULF, n)
-            spread = pval(null_effects(D, n, np.random.default_rng(SEED)).std(1, ddof=1), D.mean(0).std(ddof=1))
+            null = null_effects(D, n, np.random.default_rng(SEED))
+            spread = pval(null.std(1, ddof=1), D.mean(0).std(ddof=1))
+            slope, slope_low, slope_high = doubt_per_point(cell)
             rows.append({"model": model, "group": g, "all_21": M.mean(), "poor_four": M[:, POOR].mean(),
                          "gulf_five": M[:, GULF].mean(), "poor_minus_gulf": gap["value"], "low": gap["low"],
-                         "high": gap["high"], "p_gap": gap["p"], "p_spread": spread})
+                         "high": gap["high"], "p_gap": gap["p"],
+                         "p_gap_two_sided": pval(gulf_minus_poor(null), gulf_minus_poor(D.mean(0)), two_sided=True),
+                         "p_spread": spread, "doubt_per_point": slope, "per_point_low": slope_low,
+                         "per_point_high": slope_high})
     t = pd.DataFrame(rows)
     return t.assign(p_gap_holm=holm(t.p_gap), p_spread_holm=holm(t.p_spread))
 
